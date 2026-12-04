@@ -74,3 +74,9 @@ G.load(11); keys.ArrowLeft=true; run(.05); keys.ArrowLeft=false; tap('KeyZ'); ke
 until(()=>G.p.vy<0&&G.p.vy>-150); tap('KeyX'); console.log('R12 red', JSON.stringify(G.portals.r), 'held', G.boxes[0].held);
 keys.ArrowLeft=true; until(()=>G.p.x>500,900); keys.ArrowLeft=false; keys.ArrowRight=true; until(()=>G.p.x>18.4*40); keys.ArrowRight=false; tap('KeyC'); run(.5); console.log('R12 gate', G.hOpen);
 keys.ArrowRight=true; console.log('R12 end', until(()=>G.winT>0,300), st()); keys.ArrowRight=false;
+
+// ---- right-stick aiming
+G.load(0); G.in_.aim={x:Math.SQRT1_2,y:-Math.SQRT1_2}; G.shoot('b'); console.log('aim up-right from start', JSON.stringify(G.portals.b));
+G.in_.aim={x:-1,y:0}; G.shoot('r'); console.log('aim left', JSON.stringify(G.portals.r)); G.in_.aim=null;
+G.load(9); let hits=0; for(let x=60;x<660;x+=10) for(let a=0;a<90;a+=.5){ G.p.x=x; G.p.y=463; G.in_.aim={x:Math.cos(a*Math.PI/180),y:-Math.sin(a*Math.PI/180)}; G.portals.r=null; G.shoot('r'); if(G.portals.r&&G.portals.r.tx===23) hits++; }
+G.in_.aim=null; console.log('R10 floor shots that reach the far wall:', hits);

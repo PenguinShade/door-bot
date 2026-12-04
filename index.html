@@ -187,8 +187,8 @@ const LEVELS = [
 		'X......................X',
 		'X......................X',
 		'X......................X',
-		'X......................#',
-		'X......................#',
+		'X......................X',
+		'X......................X',
 		'X..................*...#',
 		'X....................E.#',
 		'X................XXXXXXX',
@@ -294,7 +294,7 @@ for (const el of document.querySelectorAll('.tb')) {
 	el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
 }
 function readInput() {
-	let ax = 0, ay = 0, jumpHeld = false, jump = false, blue = false, red = false, restart = false, next = false, prev = false, grab = false, any = kq.length > 0;
+	let ax = 0, ay = 0, jumpHeld = false, jump = false, blue = false, red = false, restart = false, next = false, prev = false, grab = false, aim = null, any = kq.length > 0;
 	if (keys.ArrowLeft || keys.KeyA) ax -= 1;
 	if (keys.ArrowRight || keys.KeyD) ax += 1;
 	if (keys.ArrowUp || keys.KeyW) ay -= 1;
@@ -318,6 +318,8 @@ function readInput() {
 		const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > .5));
 		const edge = i => b(i) && !padPrev[i];
 		const sx = gp.axes[0] || 0, sy = gp.axes[1] || 0;
+		const rx = gp.axes[2] || 0, ry = gp.axes[3] || 0, rm = Math.hypot(rx, ry);
+		if (rm > .4) { aim = { x: rx / rm, y: ry / rm }; }
 		if (Math.abs(sx) > .3) ax += sx;
 		if (b(14)) ax -= 1;
 		if (b(15)) ax += 1;
@@ -334,19 +336,33 @@ function readInput() {
 		padPrev = gp.buttons.map((_, i) => b(i));
 	}
 	in_.ax = Math.max(-1, Math.min(1, ax)); in_.ay = Math.max(-1, Math.min(1, ay));
-	in_.jump = jump; in_.jumpHeld = jumpHeld; in_.blue = blue; in_.red = red; in_.restart = restart; in_.next = next; in_.prev = prev; in_.any = any; in_.grab = grab;
+	in_.jump = jump; in_.jumpHeld = jumpHeld; in_.blue = blue; in_.red = red; in_.restart = restart; in_.next = next; in_.prev = prev; in_.any = any; in_.grab = grab; in_.aim = aim;
 }
 
 /* ---------- doors ---------- */
-function shoot(k) {
-	let dx = p.face, dy = 0;
-	if (in_.ay < -.5) { dx = 0; dy = -1; } else if (in_.ay > .5) { dx = 0; dy = 1; }
-	let tx = Math.floor(p.x / T), ty = Math.floor(p.y / T), ok = false;
-	for (let i = 0; i < 40; i++) {
-		tx += dx; ty += dy;
-		if (blocksShot(tx, ty)) { ok = cell(tx, ty) === '#' && !solid(tx - dx, ty - dy) && tx >= 0 && ty >= 0 && tx < W && ty < H; break; }
+function aimDir() {
+	if (in_.aim) return in_.aim;
+	if (in_.ay < -.5) return { x: 0, y: -1 };
+	if (in_.ay > .5) return { x: 0, y: 1 };
+	return { x: p.face, y: 0 };
+}
+function cast(ox, oy, dx, dy) {
+	let tx = Math.floor(ox / T), ty = Math.floor(oy / T), nx = 0, ny = 0, dist = 0;
+	const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1;
+	const ddx = dx ? Math.abs(T / dx) : Infinity, ddy = dy ? Math.abs(T / dy) : Infinity;
+	let mx = dx ? (dx > 0 ? (tx + 1) * T - ox : ox - tx * T) / Math.abs(dx) : Infinity;
+	let my = dy ? (dy > 0 ? (ty + 1) * T - oy : oy - ty * T) / Math.abs(dy) : Infinity;
+	for (let i = 0; i < 80; i++) {
+		if (mx < my) { dist = mx; mx += ddx; tx += sx; nx = -sx; ny = 0; } else { dist = my; my += ddy; ty += sy; nx = 0; ny = -sy; }
+		if (blocksShot(tx, ty)) break;
 	}
-	const hx = (tx + .5) * T - dx * T / 2, hy = (ty + .5) * T - dy * T / 2;
+	const ok = cell(tx, ty) === '#' && tx >= 0 && ty >= 0 && tx < W && ty < H && !solid(tx + nx, ty + ny);
+	return { tx, ty, nx, ny, ok, hx: ox + dx * dist, hy: oy + dy * dist };
+}
+function shoot(k) {
+	const d = aimDir(), c = cast(p.x, p.y, d.x, d.y), { tx, ty, ok } = c, dx = -c.nx, dy = -c.ny;
+	const hx = ok ? (tx + .5) * T + c.nx * T / 2 : c.hx, hy = ok ? (ty + .5) * T + c.ny * T / 2 : c.hy;
+	if (d.x) p.face = Math.sign(d.x);
 	beams.push({ x0: p.x, y0: p.y, x1: hx, y1: hy, c: k === 'b' ? BLUE : RED, t: .18 });
 	if (!ok) { beep(180, 90, .15, 'square', .06); burst(hx, hy, '#888', 6); return; }
 	const other = k === 'b' ? 'r' : 'b';
@@ -547,17 +563,23 @@ function drawPortal(k) {
 function drawBot() {
 	const sq = p.squash * 2, w = p.w * (1 + sq * .3), h = p.h * (1 - sq * .25), x = p.x, y = p.y + (p.h - h) / 2;
 	g.strokeStyle = '#555'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - h / 2); g.lineTo(x, y - h / 2 - 8); g.stroke();
-	g.fillStyle = (in_.ay < -.5 || in_.ay > .5) ? '#51cf66' : '#ff922b'; g.beginPath(); g.arc(x, y - h / 2 - 9, 3.5, 0, 7); g.fill();
+	g.fillStyle = (in_.aim || in_.ay < -.5 || in_.ay > .5) ? '#51cf66' : '#ff922b'; g.beginPath(); g.arc(x, y - h / 2 - 9, 3.5, 0, 7); g.fill();
 	g.fillStyle = '#ffd43b'; rr(x - w / 2, y - h / 2, w, h, 9); g.fill(); g.strokeStyle = '#e8a700'; g.lineWidth = 2; g.stroke();
-	const ex = p.face * 4, ey = in_.ay < -.5 ? -3 : in_.ay > .5 ? 3 : 0;
+	const ad = aimDir(), ex = in_.aim ? ad.x * 4 : p.face * 4, ey = ad.y * 3;
 	g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 6 + ex * .5, y - 5, 5.5, 0, 7); g.arc(x + 6 + ex * .5, y - 5, 5.5, 0, 7); g.fill();
 	g.fillStyle = '#222'; g.beginPath(); g.arc(x - 6 + ex, y - 5 + ey, 2.5, 0, 7); g.arc(x + 6 + ex, y - 5 + ey, 2.5, 0, 7); g.fill();
 	g.strokeStyle = '#222'; g.lineWidth = 2; g.beginPath(); g.arc(x + ex * .5, y + 5, 5, .2, Math.PI - .2); g.stroke();
-	// aim arrow
-	let dx = p.face, dy = 0; if (in_.ay < -.5) { dx = 0; dy = -1; } else if (in_.ay > .5) { dx = 0; dy = 1; }
-	g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath();
-	const ax = x + dx * 26, ay = p.y + dy * 30;
-	g.moveTo(ax + dx * 7, ay + dy * 7); g.lineTo(ax - dy * 5 - dx * 2, ay + dx * 5 - dy * 2); g.lineTo(ax + dy * 5 - dx * 2, ay - dx * 5 - dy * 2); g.fill();
+	// aim arrow, and a sight line while the right stick is held
+	const d = aimDir(), dx = d.x, dy = d.y;
+	if (in_.aim) {
+		const c = cast(p.x, p.y, dx, dy);
+		g.save(); g.setLineDash([6, 8]); g.strokeStyle = c.ok ? 'rgba(40,160,70,.8)' : 'rgba(90,90,90,.5)'; g.lineWidth = 3;
+		g.beginPath(); g.moveTo(p.x + dx * 24, p.y + dy * 24); g.lineTo(c.hx, c.hy); g.stroke(); g.restore();
+		g.fillStyle = c.ok ? '#2f9e44' : '#888'; g.beginPath(); g.arc(c.hx, c.hy, 6, 0, 7); g.fill();
+	}
+	g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath();
+	const ax = x + dx * 28, ay = p.y + dy * 30;
+	g.moveTo(ax + dx * 8, ay + dy * 8); g.lineTo(ax - dy * 5 - dx * 2, ay + dx * 5 - dy * 2); g.lineTo(ax + dy * 5 - dx * 2, ay - dx * 5 - dy * 2); g.fill();
 }
 function text(s, x, y, size, col, align) { g.font = `700 ${size}px system-ui, sans-serif`; g.textAlign = align || 'left'; g.lineWidth = Math.max(3, size / 6); g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(s, x, y); g.fillStyle = col || '#fff'; g.fillText(s, x, y); }
 function pill(label, col, x, y) { g.fillStyle = col; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); g.font = '700 16px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(label, x, y + 6); }
@@ -586,7 +608,7 @@ function draw() {
 		if (allDone) { text('Press any button to play again', 480, 230, 24, '#fff', 'center'); return; }
 		const isT = document.body.classList.contains('touch');
 		if (isT) { text('Tap to start!', 480, 300, 40, '#fff', 'center'); text('Arrows move and aim. Blue and red buttons shoot doors.', 480, 350, 20, '#bcd', 'center'); return; }
-		const rows = [['Move', 'Stick or arrows'], ['Jump', 'A or Space'], ['Blue door', 'X (blue button) or Z'], ['Red door', 'B (red button) or X key'], ['Aim up or down', 'Hold the stick up or down'], ['Pick up or drop a box', 'Y or C'], ['Start the room over', 'Start button or R']];
+		const rows = [['Move', 'Stick or arrows'], ['Jump', 'A or Space'], ['Blue door', 'Left trigger, X button, or Z'], ['Red door', 'Right trigger, B button, or X key'], ['Aim', 'Right stick, any direction'], ['Pick up or drop a box', 'Y or C'], ['Start the room over', 'Start button or R']];
 		rows.forEach((r, i) => { text(r[0], 440, 205 + i * 34, 20, '#fff', 'right'); text(r[1], 470, 205 + i * 34, 20, '#bcd', 'left'); });
 		pill('X', BLUE, 250, 266); pill('B', RED, 250, 300);
 		text(padName ? 'Controller found. Press any button to start!' : 'Press a button on your controller, or any key', 480, 470, 22, padName ? '#8f8' : '#ffd43b', 'center');

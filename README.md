@@ -9,10 +9,10 @@ The whole game is `index.html`. Open it in a browser to play.
 | Action | Controller | Keyboard | Phone (held sideways) |
 | --- | --- | --- | --- |
 | Move | Left stick or d-pad | Arrow keys | Left and right arrows |
-| Aim up or down | Hold the stick up or down | Up and down arrows | Up and down arrows |
+| Aim | Right stick, any direction (or hold the left stick up or down) | Up and down arrows | Up and down arrows |
 | Jump | A | Space | Jump |
-| Blue door | X | Z | Blue button |
-| Red door | B | X | Red button |
+| Blue door | Left trigger or X | Z | Blue button |
+| Red door | Right trigger or B | X | Red button |
 | Pick up or drop a box | Y | C | Box |
 | Start the room over | Start | R | Round arrow |
 
