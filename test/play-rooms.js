@@ -36,3 +36,9 @@ G.load(4); G.portals.b={tx:landed,ty:12,nx:0,ny:-1}; G.portals.r={tx:16,ty:12,nx
 G.load(5); keys.ArrowLeft=true; run(.4); keys.Space=true; tap('Space'); run(.8); tap('Space'); run(.8); keys.Space=false; run(.3); tap('KeyZ'); keys.ArrowLeft=false; console.log('L6 on platform', st(), JSON.stringify(G.portals.b));
 keys.ArrowRight=true; run(.05); keys.ArrowRight=false; tap('KeyX'); console.log('L6 red', JSON.stringify(G.portals.r));
 keys.ArrowLeft=true; run(1); keys.ArrowLeft=false; console.log('L6 in booth', st()); keys.ArrowLeft=true; run(1.2); keys.ArrowLeft=false; keys.ArrowRight=true; run(5); console.log('L6 back', st()); 
+
+// L5 again, jumping off the platform with a quick tap (jump button not held)
+G.load(4); G.portals.b={tx:9,ty:12,nx:0,ny:-1}; G.portals.r={tx:16,ty:12,nx:0,ny:-1};
+keys.ArrowRight=true; run(.45); tap('Space');
+for(let i=0;i<150&&!(G.winT>0);i++){update(1/60); if(G.p.x>9.5*40&&G.p.x<12*40){G.p.x=9.5*40;G.p.vx=0;keys.ArrowRight=false;} if(G.p.x>15*40) keys.ArrowRight=true;}
+keys.ArrowRight=false; console.log('L5 jump-in end', st());

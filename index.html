@@ -42,7 +42,7 @@
 'use strict';
 const T = 40, W = 24, H = 14;
 const BLUE = '#2f8cff', RED = '#ff4d4d';
-const GRAV = 1800, RUN = 240, JUMP = 620, VMAX = 1000;
+const GRAV = 1800, RUN = 240, JUMP = 620, VMAX = 1500;
 
 const LEVELS = [
 	{ name: 'Two doors', hint: 'Blue door on one wall, red door on the far wall. Walk in!', map: [
@@ -268,7 +268,7 @@ function teleport(k, speed) {
 	p.y = (to.ty + .5) * T + to.ny * (T / 2 + p.h / 2 + .5);
 	p.vx = to.nx * s; p.vy = to.ny * s;
 	if (to.nx) p.face = to.nx;
-	p.ground = false; p.coyote = 0; p.squash = .25;
+	p.ground = false; p.coyote = 0; p.squash = .25; p.jumping = false;
 	burst(p.x, p.y, k === 'b' ? RED : BLUE, 8);
 	beep(300 + s * .6, 700 + s * .8, .12, 'sine', .1);
 }
@@ -297,6 +297,7 @@ function step(dt) {
 	p.coyote -= dt; p.buf -= dt;
 	if (p.ground) p.coyote = .1;
 	if (p.buf > 0 && p.coyote > 0) { p.vy = -JUMP; p.buf = 0; p.coyote = 0; p.ground = false; p.squash = .2; beep(330, 660, .12, 'square', .05); }
+	if (p.vy >= 0) p.jumping = false;
 	if (!in_.jumpHeld && p.vy < -260 && p.jumping) p.vy = -260;
 	p.vy = Math.min(VMAX, p.vy + GRAV * dt);
 	p.vx = Math.max(-VMAX, Math.min(VMAX, p.vx));
@@ -347,7 +348,7 @@ function update(dt) {
 	if (in_.jump) { p.buf = .12; p.jumping = true; }
 	if (in_.blue) shoot('b');
 	if (in_.red) shoot('r');
-	const n = Math.max(1, Math.ceil(dt / (1 / 120)));
+	const n = Math.max(1, Math.ceil(dt / (1 / 240)));
 	for (let i = 0; i < n; i++) step(dt / n);
 	p.squash = Math.max(0, p.squash - dt);
 	for (const s of stars) if (!s.got && Math.abs(s.x - p.x) < 26 && Math.abs(s.y - p.y) < 30) { s.got = true; starsGot++; burst(s.x, s.y, '#ffd43b', 14); beep(880, 1760, .25, 'triangle'); }
@@ -420,7 +421,9 @@ function drawBot() {
 }
 function text(s, x, y, size, col, align) { g.font = `700 ${size}px system-ui, sans-serif`; g.textAlign = align || 'left'; g.lineWidth = Math.max(3, size / 6); g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(s, x, y); g.fillStyle = col || '#fff'; g.fillText(s, x, y); }
 function pill(label, col, x, y) { g.fillStyle = col; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); g.font = '700 16px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(label, x, y + 6); }
+let K = 1;
 function draw() {
+	g.setTransform(K, 0, 0, K, 0, 0);
 	drawTiles(); drawExit();
 	for (const s of stars) if (!s.got) { g.fillStyle = '#ffd43b'; star(s.x, s.y + Math.sin(time * 3 + s.x) * 3, 13, Math.sin(time * 2) * .3); g.strokeStyle = '#e8a700'; g.lineWidth = 2; g.stroke(); }
 	drawPortal('b'); drawPortal('r');
@@ -455,6 +458,9 @@ function frame(now) {
 function fit() {
 	const s = Math.min(innerWidth / 960, innerHeight / 560) * .98;
 	cv.style.width = 960 * s + 'px'; cv.style.height = 560 * s + 'px';
+	K = Math.max(1, Math.min(4, s * (window.devicePixelRatio || 1)));
+	const w = Math.round(960 * K), h = Math.round(560 * K);
+	if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
 }
 addEventListener('resize', fit); fit();
 document.getElementById('fs').addEventListener('click', () => { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} cv.focus(); });
