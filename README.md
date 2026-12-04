@@ -13,6 +13,7 @@ The whole game is `index.html`. Open it in a browser to play.
 | Jump | A | Space | Jump |
 | Blue door | X | Z | Blue button |
 | Red door | B | X | Red button |
+| Pick up or drop a box | Y | C | Box |
 | Start the room over | Start | R | Round arrow |
 
 ## Test

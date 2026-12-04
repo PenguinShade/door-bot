@@ -42,3 +42,35 @@ G.load(4); G.portals.b={tx:9,ty:12,nx:0,ny:-1}; G.portals.r={tx:16,ty:12,nx:0,ny
 keys.ArrowRight=true; run(.45); tap('Space');
 for(let i=0;i<150&&!(G.winT>0);i++){update(1/60); if(G.p.x>9.5*40&&G.p.x<12*40){G.p.x=9.5*40;G.p.vx=0;keys.ArrowRight=false;} if(G.p.x>15*40) keys.ArrowRight=true;}
 keys.ArrowRight=false; console.log('L5 jump-in end', st());
+
+// ---- rooms 7 to 12
+const hold=(k,s)=>{keys[k]=true; run(s); keys[k]=false;};
+const until=(fn,max=600)=>{for(let i=0;i<max;i++){update(1/60); if(fn()) return true;} return false;};
+// 7 Boing: walk onto the pad, hold right
+G.load(6); keys.ArrowRight=true; console.log('R7 end', until(()=>G.winT>0), st()); keys.ArrowRight=false;
+// 8 Heavy box
+G.load(7); keys.ArrowRight=true; until(()=>G.p.x>6.4*40); tap('KeyC'); until(()=>G.p.x>12.4*40); keys.ArrowRight=false; tap('KeyC'); run(.5);
+console.log('R8 box on button', G.hOpen, Math.floor(G.boxes[0].x/40)); keys.ArrowRight=true; console.log('R8 end', until(()=>G.winT>0), st()); keys.ArrowRight=false;
+G.load(7); keys.ArrowRight=true; run(5); keys.ArrowRight=false; console.log('R8 without box (should be false)', G.winT>0, st());
+// 9 Special delivery
+G.load(8); keys.ArrowRight=true; until(()=>G.p.x>10.3*40); keys.ArrowRight=false; tap('KeyC');
+keys.ArrowLeft=true; until(()=>G.p.x<300); keys.Space=true; tap('Space'); run(.8); tap('Space'); run(.8); keys.Space=false; run(.4); tap('KeyZ'); keys.ArrowLeft=false;
+keys.ArrowRight=true; run(.05); keys.ArrowRight=false; tap('KeyX'); console.log('R9 doors', JSON.stringify(G.portals));
+keys.ArrowLeft=true; until(()=>G.p.x>800); until(()=>G.p.x<18.6*40); keys.ArrowLeft=false; tap('KeyC'); run(.5); console.log('R9 gate', G.hOpen);
+keys.ArrowRight=true; until(()=>G.p.x<200); console.log('R9 end', until(()=>G.winT>0), st(), 'gate', G.hOpen); keys.ArrowRight=false;
+// 10 Bounce shot: bounce, shoot right near the top
+G.load(9); keys.ArrowLeft=true; run(.05); keys.ArrowLeft=false; tap('KeyZ'); keys.ArrowRight=true; until(()=>G.p.x>4.6*40); keys.ArrowRight=false; G.p.vx=0;
+let pk=999; until(()=>{pk=Math.min(pk,G.p.y); return G.p.vy<0&&G.p.vy>-150;}); tap('KeyX'); console.log('R10 peak', Math.round(pk), 'red', JSON.stringify(G.portals.r));
+keys.ArrowLeft=true; until(()=>G.p.x>800,900); keys.ArrowLeft=false; console.log('R10 end', until(()=>G.winT>0,300), st());
+G.load(9); keys.ArrowRight=true; run(6); keys.ArrowRight=false; console.log('R10 just bouncing (should be false)', G.winT>0);
+// 11 Faster and faster
+G.load(10); hold('ArrowRight',.6); keys.ArrowUp=true; tap('KeyZ'); keys.ArrowUp=false; keys.ArrowDown=true; tap('KeyX'); keys.ArrowDown=false;
+keys.ArrowLeft=true; run(.02); keys.ArrowLeft=false; G.p.vx=0; G.p.x=(Math.floor(G.p.x/40)+.5)*40;
+let n=0; until(()=>{ if(G.p.vy>1200&&G.p.y<170&&G.p.y>50){tap('KeyZ'); return true;} return false;},900); console.log('R11 blue', JSON.stringify(G.portals.b), 'vy', Math.round(G.p.vy));
+until(()=>G.p.x<100,300); console.log('R11 exit speed', Math.round(G.p.vx)); keys.ArrowRight=true; console.log('R11 end', until(()=>G.winT>0,400), st()); keys.ArrowRight=false;
+G.load(10); G.portals.b={tx:0,ty:2,nx:1,ny:0}; G.portals.r={tx:3,ty:12,nx:0,ny:-1}; keys.ArrowRight=true; tap('Space'); run(4); keys.ArrowRight=false; console.log('R11 slow walk-in (should be false)', G.winT>0);
+// 12 All together
+G.load(11); keys.ArrowLeft=true; run(.05); keys.ArrowLeft=false; tap('KeyZ'); keys.ArrowRight=true; until(()=>G.p.x>3.3*40); tap('KeyC'); until(()=>G.p.x>4.9*40); keys.ArrowRight=false; G.p.vx=0;
+until(()=>G.p.vy<0&&G.p.vy>-150); tap('KeyX'); console.log('R12 red', JSON.stringify(G.portals.r), 'held', G.boxes[0].held);
+keys.ArrowLeft=true; until(()=>G.p.x>500,900); keys.ArrowLeft=false; keys.ArrowRight=true; until(()=>G.p.x>18.4*40); keys.ArrowRight=false; tap('KeyC'); run(.5); console.log('R12 gate', G.hOpen);
+keys.ArrowRight=true; console.log('R12 end', until(()=>G.winT>0,300), st()); keys.ArrowRight=false;
