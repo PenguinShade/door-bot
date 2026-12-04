@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Door Bot</title>
+<style>
+	html, body { margin: 0; height: 100%; background: #1d2433; overflow: hidden; }
+	body { display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; }
+	canvas { background: #cfe8f7; image-rendering: auto; border-radius: 10px; box-shadow: 0 8px 40px rgba(0,0,0,.5); }
+	body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+	#touch { display: none; }
+	body.touch #touch { display: block; }
+	body.touch #fs { top: 8px; bottom: auto; right: 50%; transform: translateX(50%); opacity: .6; }
+	.tb { position: fixed; width: 64px; height: 64px; border-radius: 50%; border: 3px solid #ffffffaa; background: #00000055; color: #fff; font: 700 26px system-ui, sans-serif; display: flex; align-items: center; justify-content: center; touch-action: none; }
+	.tb.on { background: #ffffff88; }
+	#tl { left: 14px; bottom: 70px; } #tr { left: 150px; bottom: 70px; }
+	#tu { left: 82px; bottom: 132px; } #td { left: 82px; bottom: 8px; }
+	#tj { right: 82px; bottom: 14px; width: 80px; height: 80px; background: #2f9e44aa; }
+	#tz { right: 150px; bottom: 100px; background: #2f8cffcc; } #tx { right: 14px; bottom: 100px; background: #ff4d4dcc; }
+	#tre { right: 14px; top: 8px; width: 44px; height: 44px; font-size: 20px; }
+	#turn { display: none; position: fixed; inset: 0; background: #1d2433; color: #fff; font: 700 24px system-ui, sans-serif; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+	@media (orientation: portrait) { body.touch #turn { display: flex; } }
+	#fs { position: fixed; right: 10px; bottom: 10px; font-size: 14px; padding: 6px 10px; z-index: 2; border-radius: 8px; border: 0; background: #ffffff22; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="960" height="560" tabindex="0"></canvas>
+<button id="fs">Full screen</button>
+<div id="touch">
+	<div class="tb" id="tl" data-k="ArrowLeft">&#9664;</div>
+	<div class="tb" id="tr" data-k="ArrowRight">&#9654;</div>
+	<div class="tb" id="tu" data-k="ArrowUp">&#9650;</div>
+	<div class="tb" id="td" data-k="ArrowDown">&#9660;</div>
+	<div class="tb" id="tj" data-k="Space">Jump</div>
+	<div class="tb" id="tz" data-k="KeyZ"></div>
+	<div class="tb" id="tx" data-k="KeyX"></div>
+	<div class="tb" id="tre" data-k="KeyR">&#8635;</div>
+	<div id="turn">Turn your phone sideways to play</div>
+</div>
+<script>
+'use strict';
+const T = 40, W = 24, H = 14;
+const BLUE = '#2f8cff', RED = '#ff4d4d';
+const GRAV = 1800, RUN = 240, JUMP = 620, VMAX = 1000;
+
+const LEVELS = [
+	{ name: 'Two doors', hint: 'Blue door on one wall, red door on the far wall. Walk in!', map: [
+		'########################',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#...*..............*...#',
+		'#.P.................E..#',
+		'######............######',
+		'######............######',
+		'########..........######',
+		'##########........######',
+		'############..*...######',
+		'########################' ] },
+	{ name: 'Look up', hint: 'Hold UP and shoot through the glass. Hold DOWN to put a door under you.', map: [
+		'########################',
+		'#......................#',
+		'#......................#',
+		'#...*.......*......E...#',
+		'XXXX======XXXXXXXXXXXXXX',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#.P....*...............#',
+		'########################',
+		'########################' ] },
+	{ name: 'Falling forever', hint: 'One door on the floor, one on the ceiling right above it.', map: [
+		'########################',
+		'#......................#',
+		'#..........*...........#',
+		'#......................#',
+		'#..........*...........#',
+		'#......................#',
+		'#..........*...........#',
+		'#......................#',
+		'#..........*...........#',
+		'#......................#',
+		'#......................#',
+		'#.P..................E.#',
+		'########################',
+		'########################' ] },
+	{ name: 'Big jump', hint: 'Door on the wall behind you. Door on the floor far below. Now jump down into it!', map: [
+		'########################',
+		'#......................X',
+		'#P......*..............X',
+		'###....................X',
+		'###....................X',
+		'###....................X',
+		'###....................X',
+		'###...............*....X',
+		'###.................E..X',
+		'###.........############',
+		'###.........############',
+		'###...*.....############',
+		'########################',
+		'########################' ] },
+	{ name: 'Pop up', hint: 'Two doors on the floor. Drop into one from up high and pop out of the other.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X......................X',
+		'X......................X',
+		'X..............*.......X',
+		'X......................X',
+		'X.P................*...X',
+		'XXXXX..................X',
+		'XXXXX...............E..X',
+		'XXXXXX............XXXXXX',
+		'XXXXXX............XXXXXX',
+		'XXXXXXX...........XXXXXX',
+		'XXXXXXX...........XXXXXX',
+		'########################',
+		'########################' ] },
+	{ name: 'The red button', hint: 'Climb up, shoot a door through the glass, and step on the button.', map: [
+		'########################',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#..............XXXXXXXXX',
+		'#..............=.......#',
+		'#..............=..B..*.#',
+		'#####..........XXXXXXXXX',
+		'#####...............G..#',
+		'#######.............G..#',
+		'#######.P...........G.E#',
+		'########################',
+		'########################' ] },
+];
+
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let grid, stars, exitPos, buttons, gateOpen, portals, parts, beams, levelIdx = 0, starsGot, winT, started = false, allDone = false, time = 0;
+const p = { x: 0, y: 0, vx: 0, vy: 0, w: 26, h: 34, face: 1, ground: false, coyote: 0, buf: 0, squash: 0 };
+
+function load(i) {
+	levelIdx = (i + LEVELS.length) % LEVELS.length;
+	const L = LEVELS[levelIdx];
+	grid = L.map.map(r => r.padEnd(W, '#').slice(0, W).split(''));
+	stars = []; buttons = []; gateOpen = false; portals = { b: null, r: null }; parts = []; beams = []; starsGot = 0; winT = 0;
+	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+		const c = grid[y][x];
+		if (c === 'P') { p.x = (x + .5) * T; p.y = (y + 1) * T - p.h / 2; grid[y][x] = '.'; }
+		if (c === '*') { stars.push({ x: (x + .5) * T, y: (y + .5) * T, got: false }); grid[y][x] = '.'; }
+		if (c === 'E') { exitPos = { x: (x + .5) * T, y: (y + .5) * T }; grid[y][x] = '.'; }
+		if (c === 'B') { buttons.push({ tx: x, ty: y, down: false }); grid[y][x] = '.'; }
+	}
+	p.vx = p.vy = 0; p.face = 1; p.ground = false;
+}
+const cell = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 'X' : grid[y][x];
+function solid(x, y) { const c = cell(x, y); return c === '#' || c === 'X' || c === '=' || (c === 'G' && !gateOpen); }
+function blocksShot(x, y) { const c = cell(x, y); return c === '#' || c === 'X' || (c === 'G' && !gateOpen); }
+const linked = () => portals.b && portals.r;
+function portalAt(tx, ty, nx, ny) {
+	for (const k of ['b', 'r']) { const q = portals[k]; if (q && q.tx === tx && q.ty === ty && q.nx === nx && q.ny === ny) return k; }
+	return null;
+}
+
+/* ---------- sound ---------- */
+let ac = null;
+function wake() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+function beep(f0, f1, dur, type, vol) {
+	if (!ac || ac.state !== 'running') return;
+	try {
+		const o = ac.createOscillator(), a = ac.createGain(), t = ac.currentTime;
+		o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+		a.gain.setValueAtTime(vol || .12, t); a.gain.exponentialRampToValueAtTime(.001, t + dur);
+		o.connect(a); a.connect(ac.destination); o.start(t); o.stop(t + dur);
+	} catch (e) {}
+}
+
+/* ---------- input ---------- */
+const keys = {}, in_ = { ax: 0, ay: 0, jump: false, jumpHeld: false, blue: false, red: false, restart: false, next: false, prev: false, any: false };
+let kq = [], padPrev = [], padName = '';
+addEventListener('keydown', e => {
+	if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+	if (!keys[e.code]) kq.push(e.code);
+	keys[e.code] = true; wake();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+addEventListener('pointerdown', () => { wake(); kq.push('Click'); });
+function touchOn() { document.body.classList.add('touch'); fit(); }
+if (matchMedia('(pointer: coarse)').matches) document.addEventListener('DOMContentLoaded', touchOn);
+addEventListener('touchstart', touchOn, { once: true, passive: true });
+addEventListener('contextmenu', e => e.preventDefault());
+for (const el of document.querySelectorAll('.tb')) {
+	const k = el.dataset.k;
+	const down = e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} if (!keys[k]) kq.push(k); keys[k] = true; el.classList.add('on'); wake(); };
+	const up = e => { e.preventDefault(); keys[k] = false; el.classList.remove('on'); };
+	el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+}
+function readInput() {
+	let ax = 0, ay = 0, jumpHeld = false, jump = false, blue = false, red = false, restart = false, next = false, prev = false, any = kq.length > 0;
+	if (keys.ArrowLeft || keys.KeyA) ax -= 1;
+	if (keys.ArrowRight || keys.KeyD) ax += 1;
+	if (keys.ArrowUp || keys.KeyW) ay -= 1;
+	if (keys.ArrowDown || keys.KeyS) ay += 1;
+	jumpHeld = !!keys.Space;
+	for (const k of kq) {
+		if (k === 'Space') jump = true;
+		if (k === 'KeyZ' || k === 'KeyJ') blue = true;
+		if (k === 'KeyX' || k === 'KeyK') red = true;
+		if (k === 'KeyR') restart = true;
+		if (k === 'KeyN') next = true;
+		if (k === 'KeyP') prev = true;
+	}
+	kq = [];
+	let pads = [];
+	try { pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : []; } catch (e) {}
+	const gp = pads.find(q => q && q.connected && q.buttons.length);
+	padName = gp ? gp.id : '';
+	if (gp) {
+		const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > .5));
+		const edge = i => b(i) && !padPrev[i];
+		const sx = gp.axes[0] || 0, sy = gp.axes[1] || 0;
+		if (Math.abs(sx) > .3) ax += sx;
+		if (b(14)) ax -= 1;
+		if (b(15)) ax += 1;
+		if (Math.abs(sy) > .6 && Math.abs(sy) > Math.abs(sx)) ay += Math.sign(sy);
+		if (b(12)) ay -= 1;
+		if (b(13)) ay += 1;
+		jumpHeld = jumpHeld || b(0);
+		if (edge(0)) jump = true;
+		if (edge(2) || edge(4) || edge(6)) blue = true;
+		if (edge(1) || edge(5) || edge(7)) red = true;
+		if (edge(9)) restart = true;
+		if (edge(3)) next = false;
+		for (let i = 0; i < gp.buttons.length; i++) if (edge(i)) { any = true; wake(); }
+		padPrev = gp.buttons.map((_, i) => b(i));
+	}
+	in_.ax = Math.max(-1, Math.min(1, ax)); in_.ay = Math.max(-1, Math.min(1, ay));
+	in_.jump = jump; in_.jumpHeld = jumpHeld; in_.blue = blue; in_.red = red; in_.restart = restart; in_.next = next; in_.prev = prev; in_.any = any;
+}
+
+/* ---------- doors ---------- */
+function shoot(k) {
+	let dx = p.face, dy = 0;
+	if (in_.ay < -.5) { dx = 0; dy = -1; } else if (in_.ay > .5) { dx = 0; dy = 1; }
+	let tx = Math.floor(p.x / T), ty = Math.floor(p.y / T), ok = false;
+	for (let i = 0; i < 40; i++) {
+		tx += dx; ty += dy;
+		if (blocksShot(tx, ty)) { ok = cell(tx, ty) === '#' && !solid(tx - dx, ty - dy) && tx >= 0 && ty >= 0 && tx < W && ty < H; break; }
+	}
+	const hx = (tx + .5) * T - dx * T / 2, hy = (ty + .5) * T - dy * T / 2;
+	beams.push({ x0: p.x, y0: p.y, x1: hx, y1: hy, c: k === 'b' ? BLUE : RED, t: .18 });
+	if (!ok) { beep(180, 90, .15, 'square', .06); burst(hx, hy, '#888', 6); return; }
+	const other = k === 'b' ? 'r' : 'b';
+	if (portalAt(tx, ty, -dx, -dy) === other) portals[other] = null;
+	portals[k] = { tx, ty, nx: -dx, ny: -dy };
+	beep(k === 'b' ? 520 : 390, k === 'b' ? 1040 : 780, .18, 'triangle');
+	burst(hx, hy, k === 'b' ? BLUE : RED, 10);
+}
+function teleport(k, speed) {
+	const to = portals[k === 'b' ? 'r' : 'b'];
+	const min = to.ny === -1 ? 320 : to.ny === 1 ? 0 : 260;
+	const s = Math.min(VMAX, Math.max(speed, min));
+	burst(p.x, p.y, k === 'b' ? BLUE : RED, 8);
+	p.x = (to.tx + .5) * T + to.nx * (T / 2 + p.w / 2 + .5);
+	p.y = (to.ty + .5) * T + to.ny * (T / 2 + p.h / 2 + .5);
+	p.vx = to.nx * s; p.vy = to.ny * s;
+	if (to.nx) p.face = to.nx;
+	p.ground = false; p.coyote = 0; p.squash = .25;
+	burst(p.x, p.y, k === 'b' ? RED : BLUE, 8);
+	beep(300 + s * .6, 700 + s * .8, .12, 'sine', .1);
+}
+function burst(x, y, c, n, conf) {
+	for (let i = 0; i < n; i++) {
+		const a = Math.random() * 6.283, s = (conf ? 150 : 60) + Math.random() * (conf ? 350 : 140);
+		parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (conf ? 200 : 0), c: conf ? ['#ff4d4d', '#2f8cff', '#ffd43b', '#51cf66', '#cc5de8'][i % 5] : c, t: conf ? 1.6 : .5, conf });
+	}
+}
+
+/* ---------- physics ---------- */
+function step(dt) {
+	const ix = Math.abs(in_.ax) > .3 ? in_.ax : 0;
+	if (ix) p.face = Math.sign(ix);
+	const target = ix * RUN, fast = Math.abs(p.vx) > RUN * 1.05, opposing = ix && Math.sign(ix) !== Math.sign(p.vx);
+	if (p.ground) {
+		const acc = (fast && !opposing) ? 600 : 3000;
+		p.vx += Math.max(-acc * dt, Math.min(acc * dt, target - p.vx));
+	} else if (fast && !opposing) {
+		p.vx *= 1 - .2 * dt;
+	} else if (ix) {
+		p.vx += Math.max(-1400 * dt, Math.min(1400 * dt, target - p.vx));
+	} else {
+		p.vx *= 1 - 1.5 * dt;
+	}
+	p.coyote -= dt; p.buf -= dt;
+	if (p.ground) p.coyote = .1;
+	if (p.buf > 0 && p.coyote > 0) { p.vy = -JUMP; p.buf = 0; p.coyote = 0; p.ground = false; p.squash = .2; beep(330, 660, .12, 'square', .05); }
+	if (!in_.jumpHeld && p.vy < -260 && p.jumping) p.vy = -260;
+	p.vy = Math.min(VMAX, p.vy + GRAV * dt);
+	p.vx = Math.max(-VMAX, Math.min(VMAX, p.vx));
+
+	// X
+	p.x += p.vx * dt;
+	if (p.vx) {
+		const d = Math.sign(p.vx), tx = Math.floor((p.x + d * p.w / 2) / T);
+		const y0 = Math.floor((p.y - p.h / 2) / T), y1 = Math.floor((p.y + p.h / 2 - .01) / T);
+		let hit = false;
+		for (let ty = y0; ty <= y1; ty++) if (solid(tx, ty)) hit = true;
+		if (hit) {
+			const k = portalAt(tx, Math.floor(p.y / T), -d, 0);
+			if (k && linked()) { teleport(k, Math.abs(p.vx)); return; }
+			p.x = d > 0 ? tx * T - p.w / 2 : (tx + 1) * T + p.w / 2; p.vx = 0;
+		}
+	}
+	// Y
+	p.y += p.vy * dt;
+	p.ground = false;
+	if (p.vy) {
+		const d = Math.sign(p.vy), ty = Math.floor((p.y + d * p.h / 2) / T);
+		const x0 = Math.floor((p.x - p.w / 2) / T), x1 = Math.floor((p.x + p.w / 2 - .01) / T);
+		let hit = false;
+		for (let tx = x0; tx <= x1; tx++) if (solid(tx, ty)) hit = true;
+		if (hit) {
+			const k = portalAt(Math.floor(p.x / T), ty, 0, -d);
+			if (k && linked()) { teleport(k, Math.abs(p.vy)); return; }
+			if (d > 0) { if (p.vy > 500) p.squash = .2; p.y = ty * T - p.h / 2; p.ground = true; p.jumping = false; }
+			else p.y = (ty + 1) * T + p.h / 2;
+			p.vy = 0;
+		}
+	}
+}
+function update(dt) {
+	time += dt;
+	readInput();
+	if (!started) { if (in_.any) { started = true; wake(); } return; }
+	if (allDone) { if (in_.any && winT > 1.5) { allDone = false; load(0); } winT += dt; tickParts(dt); return; }
+	if (in_.restart) load(levelIdx);
+	if (in_.next) load(levelIdx + 1);
+	if (in_.prev) load(levelIdx - 1);
+	if (winT > 0) {
+		winT += dt; tickParts(dt);
+		if (winT > 1.8) { if (levelIdx === LEVELS.length - 1) { allDone = true; winT = 0; } else load(levelIdx + 1); }
+		return;
+	}
+	if (in_.jump) { p.buf = .12; p.jumping = true; }
+	if (in_.blue) shoot('b');
+	if (in_.red) shoot('r');
+	const n = Math.max(1, Math.ceil(dt / (1 / 120)));
+	for (let i = 0; i < n; i++) step(dt / n);
+	p.squash = Math.max(0, p.squash - dt);
+	for (const s of stars) if (!s.got && Math.abs(s.x - p.x) < 26 && Math.abs(s.y - p.y) < 30) { s.got = true; starsGot++; burst(s.x, s.y, '#ffd43b', 14); beep(880, 1760, .25, 'triangle'); }
+	for (const b of buttons) if (!b.down && p.ground && Math.floor(p.x / T) === b.tx && Math.floor(p.y / T) === b.ty) { b.down = true; gateOpen = true; beep(200, 800, .4, 'sawtooth', .08); burst((b.tx + .5) * T, (b.ty + 1) * T, '#ff4d4d', 16); }
+	if (Math.abs(exitPos.x - p.x) < 22 && Math.abs(exitPos.y - p.y) < 28) {
+		winT = .001; burst(p.x, p.y, '', 70, true);
+		[523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, f, .25, 'triangle'), i * 110));
+	}
+	tickParts(dt);
+}
+function tickParts(dt) {
+	for (const q of parts) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.conf ? 500 : 200) * dt; }
+	parts = parts.filter(q => q.t > 0);
+	for (const b of beams) b.t -= dt;
+	beams = beams.filter(b => b.t > 0);
+}
+
+/* ---------- drawing ---------- */
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function drawTiles() {
+	const sky = g.createLinearGradient(0, 0, 0, 560); sky.addColorStop(0, '#bfe3f7'); sky.addColorStop(1, '#e8f6ff');
+	g.fillStyle = sky; g.fillRect(0, 0, 960, 560);
+	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+		const c = grid[y][x], px = x * T, py = y * T;
+		if (c === '#') { g.fillStyle = '#fff8e6'; g.fillRect(px, py, T, T); g.strokeStyle = '#e3d6b5'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, T - 2, T - 2); }
+		else if (c === 'X') { g.fillStyle = '#4a5368'; g.fillRect(px, py, T, T); g.fillStyle = '#5d6780'; for (const [a, b] of [[8, 8], [32, 8], [8, 32], [32, 32]]) { g.beginPath(); g.arc(px + a, py + b, 3, 0, 7); g.fill(); } }
+		else if (c === '=') { g.fillStyle = 'rgba(120,200,255,.35)'; g.fillRect(px, py, T, T); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, T - 2, T - 2); g.beginPath(); g.moveTo(px + 8, py + 30); g.lineTo(px + 30, py + 8); g.stroke(); }
+		else if (c === 'G') {
+			g.globalAlpha = gateOpen ? .15 : 1; g.fillStyle = '#ffd43b'; g.fillRect(px + 8, py, T - 16, T);
+			g.fillStyle = '#333'; for (let i = 0; i < 4; i++) g.fillRect(px + 8, py + i * 10 + 2, T - 16, 4); g.globalAlpha = 1;
+		}
+	}
+	for (const b of buttons) { const px = b.tx * T, py = (b.ty + 1) * T; g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = b.down ? '#a33' : '#ff4d4d'; rr(px + 7, py - (b.down ? 7 : 13), T - 14, b.down ? 3 : 9, 3); g.fill(); }
+}
+function drawExit() {
+	const { x, y } = exitPos, pulse = .5 + .5 * Math.sin(time * 4);
+	g.fillStyle = `rgba(81,207,102,${.25 + .2 * pulse})`; g.beginPath(); g.arc(x, y, 28 + pulse * 4, 0, 7); g.fill();
+	g.fillStyle = '#2f9e44'; rr(x - 14, y - 20, 28, 40, 12); g.fill();
+	g.fillStyle = '#fff'; star(x, y - 2, 9, time);
+}
+function star(x, y, r, rot) {
+	g.beginPath();
+	for (let i = 0; i < 10; i++) { const a = rot + i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+	g.closePath(); g.fill();
+}
+function drawPortal(k) {
+	const q = portals[k]; if (!q) return;
+	const cx = (q.tx + .5) * T + q.nx * T / 2, cy = (q.ty + .5) * T + q.ny * T / 2, col = k === 'b' ? BLUE : RED;
+	const rx = q.nx ? 6 : 18, ry = q.nx ? 18 : 6, wob = 1 + .08 * Math.sin(time * 8);
+	g.save(); g.shadowColor = col; g.shadowBlur = 16;
+	g.beginPath(); g.ellipse(cx, cy, rx * wob, ry * wob, 0, 0, 7);
+	if (linked()) { g.fillStyle = col; g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(cx, cy, rx * .4, ry * .6, 0, 0, 7); g.fill(); }
+	else { g.strokeStyle = col; g.lineWidth = 4; g.stroke(); }
+	g.restore();
+}
+function drawBot() {
+	const sq = p.squash * 2, w = p.w * (1 + sq * .3), h = p.h * (1 - sq * .25), x = p.x, y = p.y + (p.h - h) / 2;
+	g.strokeStyle = '#555'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - h / 2); g.lineTo(x, y - h / 2 - 8); g.stroke();
+	g.fillStyle = (in_.ay < -.5 || in_.ay > .5) ? '#51cf66' : '#ff922b'; g.beginPath(); g.arc(x, y - h / 2 - 9, 3.5, 0, 7); g.fill();
+	g.fillStyle = '#ffd43b'; rr(x - w / 2, y - h / 2, w, h, 9); g.fill(); g.strokeStyle = '#e8a700'; g.lineWidth = 2; g.stroke();
+	const ex = p.face * 4, ey = in_.ay < -.5 ? -3 : in_.ay > .5 ? 3 : 0;
+	g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 6 + ex * .5, y - 5, 5.5, 0, 7); g.arc(x + 6 + ex * .5, y - 5, 5.5, 0, 7); g.fill();
+	g.fillStyle = '#222'; g.beginPath(); g.arc(x - 6 + ex, y - 5 + ey, 2.5, 0, 7); g.arc(x + 6 + ex, y - 5 + ey, 2.5, 0, 7); g.fill();
+	g.strokeStyle = '#222'; g.lineWidth = 2; g.beginPath(); g.arc(x + ex * .5, y + 5, 5, .2, Math.PI - .2); g.stroke();
+	// aim arrow
+	let dx = p.face, dy = 0; if (in_.ay < -.5) { dx = 0; dy = -1; } else if (in_.ay > .5) { dx = 0; dy = 1; }
+	g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath();
+	const ax = x + dx * 26, ay = p.y + dy * 30;
+	g.moveTo(ax + dx * 7, ay + dy * 7); g.lineTo(ax - dy * 5 - dx * 2, ay + dx * 5 - dy * 2); g.lineTo(ax + dy * 5 - dx * 2, ay - dx * 5 - dy * 2); g.fill();
+}
+function text(s, x, y, size, col, align) { g.font = `700 ${size}px system-ui, sans-serif`; g.textAlign = align || 'left'; g.lineWidth = Math.max(3, size / 6); g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(s, x, y); g.fillStyle = col || '#fff'; g.fillText(s, x, y); }
+function pill(label, col, x, y) { g.fillStyle = col; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); g.font = '700 16px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(label, x, y + 6); }
+function draw() {
+	drawTiles(); drawExit();
+	for (const s of stars) if (!s.got) { g.fillStyle = '#ffd43b'; star(s.x, s.y + Math.sin(time * 3 + s.x) * 3, 13, Math.sin(time * 2) * .3); g.strokeStyle = '#e8a700'; g.lineWidth = 2; g.stroke(); }
+	drawPortal('b'); drawPortal('r');
+	for (const b of beams) { g.globalAlpha = b.t / .18; g.strokeStyle = b.c; g.lineWidth = 5; g.beginPath(); g.moveTo(b.x0, b.y0); g.lineTo(b.x1, b.y1); g.stroke(); g.globalAlpha = 1; }
+	drawBot();
+	for (const q of parts) { g.globalAlpha = Math.min(1, q.t * 2); g.fillStyle = q.c; if (q.conf) g.fillRect(q.x, q.y, 7, 7); else { g.beginPath(); g.arc(q.x, q.y, 3, 0, 7); g.fill(); } }
+	g.globalAlpha = 1;
+	text(`Room ${levelIdx + 1} of ${LEVELS.length}: ${LEVELS[levelIdx].name}`, 14, 27, 18);
+	g.fillStyle = '#ffd43b'; for (let i = 0; i < stars.length; i++) { g.globalAlpha = i < starsGot ? 1 : .3; star(940 - i * 26, 22, 10, 0); } g.globalAlpha = 1;
+	text(LEVELS[levelIdx].hint, 480, 550, 15, '#fff', 'center');
+	if (winT > 0 && !allDone) text('Yay!', 480, 250, 80, '#ffd43b', 'center');
+	if (!started || allDone) {
+		g.fillStyle = 'rgba(20,28,45,.82)'; g.fillRect(0, 0, 960, 560);
+		text(allDone ? 'You did it!' : 'Door Bot', 480, 150, 76, '#ffd43b', 'center');
+		if (allDone) { text('Press any button to play again', 480, 230, 24, '#fff', 'center'); return; }
+		const isT = document.body.classList.contains('touch');
+		if (isT) { text('Tap to start!', 480, 300, 40, '#fff', 'center'); text('Arrows move and aim. Blue and red buttons shoot doors.', 480, 350, 20, '#bcd', 'center'); return; }
+		const rows = [['Move', 'Stick or arrows'], ['Jump', 'A or Space'], ['Blue door', 'X (blue button) or Z'], ['Red door', 'B (red button) or X key'], ['Aim up or down', 'Hold the stick up or down'], ['Start the room over', 'Start button or R']];
+		rows.forEach((r, i) => { text(r[0], 440, 215 + i * 34, 20, '#fff', 'right'); text(r[1], 470, 215 + i * 34, 20, '#bcd', 'left'); });
+		pill('X', BLUE, 250, 276); pill('B', RED, 250, 310);
+		text(padName ? 'Controller found. Press any button to start!' : 'Press a button on your controller, or any key', 480, 470, 22, padName ? '#8f8' : '#ffd43b', 'center');
+		if (padName) text(padName.slice(0, 70), 480, 500, 13, '#89a', 'center');
+	}
+}
+
+let last = performance.now();
+function frame(now) {
+	const dt = Math.min(.05, (now - last) / 1000); last = now;
+	update(dt); draw();
+	requestAnimationFrame(frame);
+}
+function fit() {
+	const s = Math.min(innerWidth / 960, innerHeight / 560) * .98;
+	cv.style.width = 960 * s + 'px'; cv.style.height = 560 * s + 'px';
+}
+addEventListener('resize', fit); fit();
+document.getElementById('fs').addEventListener('click', () => { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} cv.focus(); });
+window.__game = { p, load, in_, get portals() { return portals; }, get levelIdx() { return levelIdx; }, get winT() { return winT; }, shoot, keys };
+load(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
