@@ -100,19 +100,48 @@ console.log('R14 box col', Math.floor(G.boxes[0].x/40), 'gate with box only (sho
 G.p.x=237; G.in_.aim={x:Math.SQRT1_2,y:-Math.SQRT1_2}; G.shoot('b'); G.in_.aim=null; console.log('R14 45-degree shot', JSON.stringify(G.portals.b));
 G.p.x=300; G.portals.r={tx:5,ty:12,nx:0,ny:-1}; run(.2); console.log('R14 gate with box and light', G.open.H);
 keys.ArrowLeft=true; G.p.x=180; console.log('R14 end', until(()=>G.winT>0,600), st()); keys.ArrowLeft=false;
-// ---- two players
-G.setMode(2); const P=()=>G.players;
-G.load(3); run(.1); console.log('C4 start: two bots', P().length, 'gate', G.open.H);
-P()[0].x=7.5*40; run(.1); console.log('C4 P1 on button', G.open.H); P()[1].x=15*40; run(.1); P()[0].x=3*40; run(.2); console.log('C4 P1 steps off (should be false)', G.open.H);
-G.portals.b={tx:0,ty:11,nx:1,ny:0}; G.portals.r={tx:23,ty:11,nx:-1,ny:0}; keys.ArrowLeft=true; until(()=>P()[0].x>800,300); keys.ArrowLeft=false;
-console.log('C4 P1 through the doors', Math.round(P()[0].x)); P()[0].x=20.5*40; run(.05); console.log('C4 one bot at exit: win yet? (should be false)', G.winT>0, 'done', P()[0].done);
-P()[1].x=20.5*40; run(.05); console.log('C4 end', G.winT>0);
-G.load(4); P()[0].x=7.5*40; P()[1].x=10.5*40; run(.1); console.log('C5 both bots on buttons', G.open.H); P()[1].x=9*40; run(.1); console.log('C5 one bot only (should be false)', G.open.H);
-G.boxes[0].x=10.5*40; run(.3); console.log('C5 bot plus box', G.open.H);
-G.load(6); run(.1); console.log('C7 before (should be false)', G.open.H, 'P2 col', Math.floor(P()[1].x/40));
-G.portals.b={tx:11,ty:3,nx:-1,ny:0}; G.portals.r={tx:17,ty:12,nx:0,ny:-1}; P()[1].x=14.5*40; run(.2); console.log('C7 light through both doors', G.open.H);
-P()[0].x=21.5*40; P()[1].x=21.5*40; run(.05); console.log('C7 end', G.winT>0);
-// each player shoots only their own colour
-G.load(0); G.portals.b=null; G.portals.r=null; keys.KeyZ=true; pushKey('KeyZ'); pushKey('KeyX'); update(1/60); keys.KeyZ=false; console.log('2P: player 1 keys make only blue', !!G.portals.b, !G.portals.r);
-pushKey('KeyO'); update(1/60); console.log('2P: player 2 key makes red', !!G.portals.r);
+// ---- two players: every room is new, and each player has their own pair of doors
+G.setMode(2); const P=()=>G.players; const at=(q,c,r)=>{q.x=(c+.5)*40; q.y=(r+1)*40-17; q.vx=0; q.vy=0;};
+const none=()=>{for(const k in G.portals) G.portals[k]=null;};
+G.load(0); none(); const made=[]; for(const [k,d] of [['KeyZ','b1'],['KeyX','b2'],['KeyO','r1'],['KeyP','r2']]){ none(); pushKey(k); update(1/60); made.push(Object.keys(G.portals).filter(q=>G.portals[q]).join()===d); }
+console.log('2P keys make P1 dark, P1 light, P2 dark, P2 light', made.join(' '));
+G.load(0); none(); G.portals.b1={tx:0,ty:7,nx:1,ny:0}; G.portals.r2={tx:23,ty:7,nx:-1,ny:0}; keys.ArrowLeft=true; run(.5); keys.ArrowLeft=false;
+console.log('2P a blue door and a red door do not link (P1 stays left)', P()[0].x<200);
+G.portals.b2={tx:23,ty:7,nx:-1,ny:0}; G.portals.r2=null; keys.ArrowLeft=true; until(()=>P()[0].done,300); keys.ArrowLeft=false; console.log('C1 P1 through own pair to the exit', P()[0].done, 'P1 walks off again, not stuck', (run(.5), true));
+// C2 Open sesame
+G.load(1); run(.1); console.log('C2 gates shut at start', !G.open.H&&!G.open.h);
+at(P()[0],6,11); run(.1); console.log('C2 P1 on button opens P2 gate only', G.open.H, G.open.h);
+keys.KeyL=true; until(()=>P()[1].x>19.3*40,300); keys.KeyL=false; P()[1].vx=0; run(.1); console.log('C2 P2 walked to the far button, opens P1 gate', Math.floor(P()[1].x/40), G.open.h);
+keys.ArrowLeft=true; until(()=>P()[0].done,400); keys.ArrowLeft=false; P()[0].vx=0; console.log('C2 P1 waits at exit', P()[0].done, 'win yet (should be false)', G.winT>0); keys.KeyL=true; until(()=>G.winT>0,300); keys.KeyL=false; console.log('C2 end', G.winT>0);
+G.load(1); keys.KeyL=true; run(3); keys.KeyL=false; console.log('C2 P2 alone is stopped by the gate', Math.floor(P()[1].x/40)<17);
+// C3 A door for a friend: P1 really climbs and shoots
+G.load(2); keys.Space=true; keys.ArrowLeft=true; run(.25); tap('Space'); until(()=>P()[0].ground&&P()[0].y<400,120); keys.ArrowLeft=false; P()[0].vx=0; run(.1); tap('Space'); keys.ArrowLeft=true; until(()=>P()[0].ground&&P()[0].y<310,120); keys.ArrowLeft=false; keys.Space=false; run(.3);
+console.log('C3 P1 on the slab', Math.round(P()[0].y)); keys.ArrowRight=true; run(.03); keys.ArrowRight=false; P()[0].vx=0; tap('KeyZ'); console.log('C3 dark blue through the window', JSON.stringify(G.portals.b1));
+at(P()[0],8,11); keys.ArrowRight=true; run(.03); keys.ArrowRight=false; tap('KeyX'); console.log('C3 light blue along the floor', JSON.stringify(G.portals.b2));
+keys.KeyL=true; until(()=>P()[1].y<320,400); keys.KeyL=false; run(.4); console.log('C3 P2 on the ledge', Math.floor(P()[1].x/40), Math.round(P()[1].y));
+keys.KeyJ=true; until(()=>Math.floor(P()[1].x/40)===21,200); keys.KeyJ=false; P()[1].vx=0; run(.1); console.log('C3 P2 on the ledge button opens P1 gate', G.open.h);
+at(P()[0],4,11); keys.ArrowLeft=true; until(()=>P()[0].done,300); keys.ArrowLeft=false; P()[0].vx=0; keys.KeyJ=true; until(()=>G.winT>0,300); keys.KeyJ=false; console.log('C3 end', G.winT>0);
+G.load(2); let reach=0; for(let x=13.4*40;x<18.6*40;x+=8) for(let a=1;a<180;a+=.5){ const c=G.cast(x,463,Math.cos(a*Math.PI/180),-Math.sin(a*Math.PI/180)); if(c.ok&&c.tx===23) reach++; }
+console.log('C3 shots from the red floor that reach the ledge wall (should be 0):', reach);
+// C4 Box and buttons
+G.load(3); run(.1); G.boxes[0].x=5.5*40; at(P()[1],16,11); run(.2); console.log('C4 box and P2 on buttons', G.open.H);
+at(P()[0],9,11); run(.1); console.log('C4 P1 on the far button opens P2 gate', G.open.h); G.boxes[0].x=3.5*40; run(.2); console.log('C4 without the box (should be false)', G.open.H);
+keys.KeyL=true; until(()=>P()[1].done,400); keys.KeyL=false; P()[1].vx=0; keys.ArrowRight=true; until(()=>G.winT>0,200); keys.ArrowRight=false; console.log('C4 end', G.winT>0);
+// C5 Pass the light
+G.load(4); run(.1); console.log('C5 before (should be false)', G.open.H);
+G.portals.b1={tx:11,ty:3,nx:-1,ny:0}; G.portals.b2={tx:0,ty:7,nx:1,ny:0}; run(.1); console.log('C5 blue pair only (should be false)', G.open.H);
+G.portals.r1={tx:23,ty:7,nx:-1,ny:0}; G.portals.r2={tx:20,ty:12,nx:0,ny:-1}; at(P()[1],18,11); run(.1); console.log('C5 light through both pairs', G.open.H);
+none(); P()[0].x=117; P()[0].in.aim={x:Math.SQRT1_2,y:-Math.SQRT1_2}; let c=G.cast(P()[0].x,P()[0].y,Math.SQRT1_2,-Math.SQRT1_2); console.log('C5 45-degree shots', c.tx, c.ty, c.ok);
+c=G.cast(203,463,-Math.SQRT1_2,-Math.SQRT1_2); console.log('  ', c.tx, c.ty, c.ok); c=G.cast(757,463,Math.SQRT1_2,-Math.SQRT1_2); console.log('  ', c.tx, c.ty, c.ok);
+G.portals.b1={tx:11,ty:3,nx:-1,ny:0}; G.portals.b2={tx:0,ty:7,nx:1,ny:0}; G.portals.r1={tx:23,ty:7,nx:-1,ny:0}; G.portals.r2={tx:20,ty:12,nx:0,ny:-1}; at(P()[1],18,11); at(P()[0],4,11); run(.1);
+keys.ArrowRight=true; keys.KeyJ=true; console.log('C5 end', until(()=>G.winT>0,500)); keys.ArrowRight=false; keys.KeyJ=false;
+// C6 Fling a friend
+G.load(5); run(.1); c=G.cast(P()[1].x,P()[1].y,-1,0); console.log('C6 red shoots the wall beside them', c.tx, c.ty, c.nx, c.ok);
+c=G.cast(570,P()[1].y,-Math.SQRT1_2,Math.SQRT1_2); console.log('C6 red 45-degree shot down through the glass lands on', c.tx, c.ty, c.ok);
+keys.ArrowRight=true; let land=null; for(let i=0;i<120;i++){update(1/60); if(P()[0].ground&&P()[0].y>440){land=Math.floor(P()[0].x/40);break;}} keys.ArrowRight=false; console.log('C6 blue walks off the tower and lands on col', land);
+G.load(5); G.portals.r2={tx:12,ty:3,nx:1,ny:0}; G.portals.r1={tx:land,ty:12,nx:0,ny:-1}; keys.ArrowRight=true; until(()=>P()[0].x>520,200); console.log('C6 exit speed', Math.round(P()[0].vx)); until(()=>P()[0].ground&&P()[0].x>700,300); keys.ArrowRight=false; P()[0].vx=0; run(.3);
+console.log('C6 blue lands on col', Math.floor(P()[0].x/40), 'y', Math.round(P()[0].y));
+at(P()[0],22,5); run(.1); console.log('C6 blue on the ledge button opens the gate for red', G.open.h);
+keys.KeyL=true; until(()=>P()[1].done,500); keys.KeyL=false; P()[1].vx=0; console.log('C6 red at exit', P()[1].done, 'win yet (should be false)', G.winT>0); keys.ArrowLeft=true; until(()=>G.winT>0,200); keys.ArrowLeft=false; console.log('C6 end', G.winT>0);
+G.load(5); keys.KeyL=true; run(.3); keys.KeyU=true; tap('KeyU'); run(2); keys.KeyL=false; keys.KeyU=false; console.log('C6 red jumping from the platform misses the ledge', P()[1].y>300);
 G.setMode(1);

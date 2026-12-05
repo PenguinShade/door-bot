@@ -6,7 +6,7 @@ The whole game is `index.html`. Open it in a browser to play.
 
 ## Modes
 
-The start menu offers **1 Player** (one robot shoots both doors, 14 rooms) and **2 Players** (two robots, 8 rooms). In 2 Players, player 1 owns the blue door and player 2 owns the red door, and both robots must reach the exit.
+The start menu offers **1 Player** (one robot shoots both doors, 14 rooms) and **2 Players** (two robots, 6 rooms of their own). In 2 Players, each robot has its own pair of doors: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue doors link only to blue, red only to red, but either robot may walk through any pair. The rooms need both players, and both robots must stand on an exit at the same time.
 
 With two controllers, each player uses one. With one controller, the keyboard is player 1 and the controller is player 2.
 
@@ -17,13 +17,11 @@ With two controllers, each player uses one. With one controller, the keyboard is
 | Move | Left stick or d-pad | Arrow keys | J and L | Left and right arrows |
 | Aim | Right stick, any direction | Up and down arrows, with left or right for a diagonal | I and K | Up and down arrows |
 | Jump | A | Space | U | Jump |
-| Blue door | Left trigger, left bumper or X | Z | O (their own door) | Blue button |
-| Red door | Right trigger, right bumper or B | X | O (their own door) | Red button |
-| Pick up or drop a box | Y | C | P | Box |
+| First door (blue; dark in 2 Players) | Left trigger, left bumper or X | Z | O | Blue button |
+| Second door (red; light in 2 Players) | Right trigger, right bumper or B | X | P | Red button |
+| Pick up or drop a box | Y | C | H | Box |
 | Start the room over | Start | R | R | Round arrow |
 | Back to the menu | Back | Esc | Esc | |
-
-In 2 Players, any door button shoots that player's own door.
 
 Press M, or the Music button, to turn the music on or off. A browser only starts sound after a click or a key press, so a controller alone can't start it. The `[` and `]` keys skip back and forward a room.
 
