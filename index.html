@@ -417,6 +417,36 @@ const COOP = [
 		'XE.H.w..dP.==..2O..H.E.X',
 		'XXXXXXXXXXXXXXXXXdXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Bridge and beam', hint: 'Bubbles can go through doors, so they can become a bridge. The purple gate wants light on the ceiling target.', map: [
+		'##########r###XXXXXXXXXX',
+		'#................h.....X',
+		'#................h.....X',
+		'#................h..E.EX',
+		'#.............XXXXXXXXXX',
+		'#.............#XXXXXXXXX',
+		'#.............#XXXXXXXXX',
+		'#.............#XXXXXXXXX',
+		'#.............#XXXXXXXXX',
+		'#.............#XXXXXXXXX',
+		'#.............#XXXXXXXXX',
+		'>....P.2......#XXXXXXXXX',
+		'##u###########XXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Height is speed', hint: 'Bubbles give you height. A long fall into a floor door gives you speed. The box up there is for the button down here.', map: [
+		'##X######XXXXXXXXXXXXXXX',
+		'#...............H......X',
+		'#...............H......X',
+		'#.........O.....H..E.E.X',
+		'#........XXXXXXXXXXXXXXX',
+		'#........#XXXXXXXXXXXXXX',
+		'#........#XXXXXXXXXXXXXX',
+		'#........#XXXXXXXXXXXXXX',
+		'#........#XXXXXXXXXXXXXX',
+		'#........#XXXXXXXXXXXXXX',
+		'#........#XXXXXXXXXXXXXX',
+		'#...P.2W.#XXXXXXXXXXXXXX',
+		'##u######XXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 ];
 
 const cv = document.getElementById('c'), g = cv.getContext('2d');
@@ -719,7 +749,7 @@ function stepPlayer(p, dt) {
 		p.vx *= 1 - 1.5 * dt;
 	}
 	p.noFloat = Math.max(0, (p.noFloat || 0) - dt);
-	const fs = floatSeg(p);
+	const fs = Math.hypot(p.vx, p.vy) > 500 ? null : floatSeg(p); // too fast for the bubbles to catch
 	if (fs && p.buf > 0) { p.noFloat = .5; p.buf = 0; }
 	else if (fs) {
 		if (fs.dx) { p.vx = fs.dx * 150 + ix * 90; p.vy = (fs.y0 - p.y) * 8; } else { p.vy = fs.dy * 150; if (!ix) p.vx = (fs.x0 - p.x) * 8; }
@@ -771,7 +801,7 @@ function stepBox(b, dt) {
 	const p = b.held;
 	if (p) { b.x = p.x; b.y = p.y - p.h / 2 - b.h / 2 - 1; b.vx = p.vx; b.vy = p.vy; return; }
 	if (b.ground) b.vx -= Math.max(-1500 * dt, Math.min(1500 * dt, b.vx)); else b.vx *= 1 - .2 * dt;
-	const fs = floatSeg(b);
+	const fs = Math.hypot(b.vx, b.vy) > 500 ? null : floatSeg(b);
 	if (fs) { if (fs.dx) { b.vx = fs.dx * 150; b.vy = (fs.y0 - b.y) * 8; } else { b.vy = fs.dy * 150; b.vx = (fs.x0 - b.x) * 8; } moveBody(b, dt); return; }
 	b.vy = Math.min(VMAX, b.vy + GRAV * dt);
 	moveBody(b, dt);

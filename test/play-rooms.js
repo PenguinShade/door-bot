@@ -184,6 +184,25 @@ console.log('C10 blue doors from the slab', JSON.stringify(G.portals.b1), JSON.s
 G.boxes[0].x=600; G.boxes[0].y=300; run(.5); console.log('C10 without the box (should be false)', G.open.H); Object.assign(G.boxes[0],{x:220,y:466,vx:0,vy:0}); run(.5);
 at(P()[0],4,11); console.log('C10 P1 to the exit', walkTo(0,'ArrowLeft',()=>P()[0].done), 'P2 to the exit', walkTo(1,'KeyL',()=>G.winT>0), 'C10 end', G.winT>0);
 G.setMode(1);
+// ---- rooms 11-12: open walls, the players choose where doors go
+G.setMode(2);
+G.load(10); G.portals.b1={tx:2,ty:0,nx:0,ny:1}; G.portals.b2={tx:0,ty:1,nx:1,ny:0}; at(P()[0],2,11); run(8); console.log('C11 bridge without light: P1 stopped at the gate, col', Math.floor(P()[0].x/40), Math.round(P()[0].y));
+at(P()[1],7,11); shot('KeyO','KeyL'); at(P()[1],10,11); shot('KeyP','KeyK'); at(P()[1],7,11); run(.3); console.log('C11 red doors', JSON.stringify(G.portals.r1), JSON.stringify(G.portals.r2), 'gate', G.open.h);
+run(3); pushKey('Space'); run(1); console.log('C11 P1 rides on and drops at the exit', Math.floor(P()[0].x/40), P()[0].done);
+at(P()[1],2,11); run(10); pushKey('KeyU'); console.log('C11 end', until(()=>G.winT>0,200), G.winT>0);
+G.load(10); G.portals.b1={tx:2,ty:0,nx:0,ny:1}; G.portals.b2={tx:0,ty:5,nx:1,ny:0}; at(P()[0],2,11); run(8); console.log('C11 a bridge at row 5 dead-ends at the wall', Math.floor(P()[0].x/40), P()[0].y>150);
+G.load(10); G.portals.b1={tx:5,ty:12,nx:0,ny:-1}; G.portals.b2={tx:0,ty:1,nx:1,ny:0}; at(P()[0],7,11); walkTo(0,'ArrowLeft',()=>P()[0].ground&&P()[0].y>300&&P()[0].x<7*40-30,200); run(1); console.log('C11 walking through doors does not reach the upper floor', P()[0].y>300);
+// C12
+G.load(11); at(P()[0],2,11); run(3.5); keys.ArrowRight=true; run(.25); keys.ArrowRight=false; let land2=null; for(let i=0;i<90&&land2===null;i++){update(1/60); if(P()[0].ground) land2=Math.floor(P()[0].x/40);} console.log("C12 P1 steps out of the bubbles at the top and lands on col", land2);
+G.portals.b1={tx:land2,ty:12,nx:0,ny:-1}; G.portals.b2={tx:0,ty:1,nx:1,ny:0}; at(P()[0],2,11); run(3.5); keys.ArrowRight=true; run(.25); keys.ArrowRight=false; until(()=>P()[0].ground,200); console.log('C12 fling lands P1 on the upper floor', Math.floor(P()[0].x/40), Math.round(P()[0].y));
+G.load(11); G.portals.b1={tx:land2,ty:12,nx:0,ny:-1}; G.portals.b2={tx:0,ty:2,nx:1,ny:0}; at(P()[0],2,11); run(3.5); keys.ArrowRight=true; run(.25); keys.ArrowRight=false; run(2); console.log('C12 a row-2 exit is too low (stays down)', P()[0].y>200);
+G.load(11); G.portals.b1={tx:4,ty:12,nx:0,ny:-1}; G.portals.b2={tx:0,ty:1,nx:1,ny:0}; at(P()[0],6,11); walkTo(0,'ArrowLeft',()=>P()[0].x<120,100); run(1.5); console.log('C12 walking in without the fall stays down', P()[0].y>200);
+G.load(11); G.portals.b1={tx:land2,ty:12,nx:0,ny:-1}; G.portals.b2={tx:0,ty:1,nx:1,ny:0}; at(P()[0],2,11); run(3.5); keys.ArrowRight=true; run(.25); keys.ArrowRight=false; until(()=>P()[0].ground,200);
+walkTo(0,'ArrowLeft',()=>Math.abs(P()[0].x-G.boxes[0].x)<20,300); pushKey('KeyC'); update(1/60); walkTo(0,'ArrowLeft',()=>P()[0].x<360,200); pushKey('KeyC'); run(1.5); console.log('C12 box dropped off the edge lands on col', Math.floor(G.boxes[0].x/40), 'held', !!G.boxes[0].held);
+Object.assign(G.boxes[0],{x:7.5*40,y:466,vx:0,vy:0}); run(.3); console.log('C12 box on the button opens the gate', G.open.H);
+at(P()[0],12,3); at(P()[1],2,11); run(3.5); keys.KeyL=true; run(.25); keys.KeyL=false; until(()=>P()[1].ground,200); console.log('C12 P2 flings up too', Math.round(P()[1].y));
+run(2); console.log('C12 P2 slides along the upper floor to col', Math.floor(P()[1].x/40)); console.log('C12 P1 to an exit', walkTo(0,'ArrowRight',()=>P()[0].done), 'P2 to an exit', walkTo(1,P()[1].x>860?'KeyJ':'KeyL',()=>G.winT>0), 'C12 end', G.winT>0);
+G.setMode(1);
 // ---- menu: pick a room to start in
 pushKey('Escape'); update(1/60); console.log('MENU back on the menu', G.screen);
 pushKey('ArrowRight'); update(1/60); for(let i=0;i<3;i++){pushKey('ArrowUp'); update(1/60);} const want=(G.COOP.length*3+G.levelIdx*0+(parseInt('0')||0)); pushKey('Enter'); update(1/60);
