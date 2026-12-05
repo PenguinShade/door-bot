@@ -357,6 +357,66 @@ const COOP = [
 		'XXX........XXXX...h..E.X',
 		'XXXX#####XXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Going up', hint: 'Step into the bubbles to float up. One of you holds the top button while the other fetches the box.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X..............h.......X',
+		'X..............h.......X',
+		'X..............h.......X',
+		'X......W.......h...E.E.X',
+		'X...XXXXXXXXXXXXXXXXXXXX',
+		'X.........X............X',
+		'X.........X............X',
+		'X.........X............X',
+		'X.........H............X',
+		'X.........H............X',
+		'X....P.2..H..O..w......X',
+		'XXuXXXXXXXXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Bubble relay', hint: 'Blue panels take only blue doors, red panels only red. Send the bubbles through all four doors to cross the glass.', map: [
+		'XXbXXXXXXXXXXXXXXXXXXXXX',
+		'b...........d..........X',
+		'X...........=..........X',
+		'X...........=..........X',
+		'X...........=..........X',
+		'X...........=..........X',
+		'X...........=..........X',
+		'X...........=..........X',
+		'X...........=..........X',
+		'X...........=..........X',
+		'X...........=..........X',
+		'X....P.2....=E.E.......d',
+		'XXuXXXXXXXXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Special delivery', hint: 'Blue: float the box into the glass room, but step out of the bubbles yourself. Red: bend the light into the floor target.', map: [
+		'XXbXXXXXXvXXXdXXXXXXXXXX',
+		'X................=w....b',
+		'X................XXXXXXX',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................h.....X',
+		'X................h.....X',
+		'X...P.2O.........h.E.E.X',
+		'XXuXXXXXXdXXXrXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Four doors, one light', hint: 'The light needs all four doors, and the purple gate in its way needs the box on the button. Red can borrow a door to carry it over.', map: [
+		'XXXXXXXXXXXXXXXXXRXXXXXX',
+		'X..........XX..........X',
+		'X..........XX..........X',
+		'X..........XX..........X',
+		'>..........bX..........X',
+		'X..........XX..........X',
+		'X..........XX..........X',
+		'X..........XX..........X',
+		'X..........XX..........X',
+		'b..........==..h.......d',
+		'XXXXXXX....XX......XXXXX',
+		'XE.H.w..dP.==..2O..H.E.X',
+		'XXXXXXXXXXXXXXXXXdXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 ];
 
 const cv = document.getElementById('c'), g = cv.getContext('2d');
@@ -370,13 +430,16 @@ function makePlayer(i) { return { i, x: 0, y: 0, vx: 0, vy: 0, w: 26, h: 34, fac
 function setMode(m) { mode = m; MATE = m === 2 ? { b1: 'b2', b2: 'b1', r1: 'r2', r2: 'r1' } : { b: 'r', r: 'b' }; LEVELS = m === 2 ? COOP : SOLO; players = m === 2 ? [makePlayer(0), makePlayer(1)] : [makePlayer(0)]; }
 setMode(1);
 const DIRS = { '>': [1, 0], '<': [-1, 0], 'v': [0, 1], 'A': [0, -1] };
+const SDIRS = { '}': [1, 0], '{': [-1, 0], 'n': [0, 1], 'u': [0, -1] }; // float stream blowers
+const OWN = { b: 0, d: 1 }; // panels only one player's doors stick to
+let semitters = [], streamSegs = [];
 
 function load(i) {
 	levelIdx = (i + LEVELS.length) % LEVELS.length;
 	try { localStorage.setItem('doorbot-room-' + mode, String(levelIdx)); } catch (e) {}
 	const L = LEVELS[levelIdx];
 	grid = L.map.map(r => r.padEnd(W, '#').slice(0, W).split(''));
-	stars = []; buttons = []; wbtns = []; boxes = []; emitters = []; receivers = []; laserSegs = [];
+	stars = []; buttons = []; wbtns = []; boxes = []; emitters = []; receivers = []; laserSegs = []; semitters = []; streamSegs = [];
 	gateOpen = false; open = { H: false, h: false }; portals = {}; for (const k in MATE) portals[k] = null; exits = []; parts = []; beams = []; starsGot = 0; winT = 0; roomT = 0;
 	let start = null, start2 = null;
 	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -388,6 +451,7 @@ function load(i) {
 		if (c === 'B') { buttons.push({ tx: x, ty: y, down: false }); grid[y][x] = '.'; }
 		if (c === 'W' || c === 'w') { wbtns.push({ tx: x, ty: y, down: false, ch: c === 'W' ? 'H' : 'h' }); grid[y][x] = '.'; }
 		if (c === 'O') { boxes.push({ x: (x + .5) * T, y: (y + 1) * T - 14, vx: 0, vy: 0, w: 28, h: 28, ground: false, held: null, squash: 0 }); grid[y][x] = '.'; }
+		if (SDIRS[c]) semitters.push({ tx: x, ty: y, dx: SDIRS[c][0], dy: SDIRS[c][1] });
 		if (DIRS[c]) emitters.push({ tx: x, ty: y, dx: DIRS[c][0], dy: DIRS[c][1] });
 		if (c === 'R' || c === 'r') receivers.push({ tx: x, ty: y, lit: false, ch: c === 'R' ? 'H' : 'h' });
 	}
@@ -398,7 +462,7 @@ function load(i) {
 	});
 }
 const cell = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 'X' : grid[y][x];
-function hard(c) { return c === '#' || c === 'X' || c === '^' || c === 'R' || c === 'r' || !!DIRS[c] || (c === 'G' && !gateOpen) || (c === 'H' && !open.H) || (c === 'h' && !open.h); }
+function hard(c) { return c === '#' || c === 'X' || c === '^' || c === 'R' || c === 'r' || c === 'b' || c === 'd' || !!DIRS[c] || !!SDIRS[c] || (c === 'G' && !gateOpen) || (c === 'H' && !open.H) || (c === 'h' && !open.h); }
 function solid(x, y) { const c = cell(x, y); return c === '=' || hard(c); }
 function blocksShot(x, y) { return hard(cell(x, y)); }
 const linked = k => !!(portals[k] && portals[MATE[k]]);
@@ -587,9 +651,9 @@ function aimDir(q) {
 		if (Math.abs(i.ax) > .5) return { x: Math.sign(i.ax) * Math.SQRT1_2, y: sy * Math.SQRT1_2 };
 		return { x: 0, y: sy };
 	}
-	return { x: q.face, y: 0 };
+	return { x: Math.abs(i.ax) > .3 ? Math.sign(i.ax) : q.face, y: 0 };
 }
-function cast(ox, oy, dx, dy) {
+function cast(ox, oy, dx, dy, who) {
 	let tx = Math.floor(ox / T), ty = Math.floor(oy / T), nx = 0, ny = 0, dist = 0;
 	const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1;
 	const ddx = dx ? Math.abs(T / dx) : Infinity, ddy = dy ? Math.abs(T / dy) : Infinity;
@@ -599,11 +663,11 @@ function cast(ox, oy, dx, dy) {
 		if (mx < my) { dist = mx; mx += ddx; tx += sx; nx = -sx; ny = 0; } else { dist = my; my += ddy; ty += sy; nx = 0; ny = -sy; }
 		if (blocksShot(tx, ty)) break;
 	}
-	const ok = cell(tx, ty) === '#' && tx >= 0 && ty >= 0 && tx < W && ty < H && !solid(tx + nx, ty + ny);
+	const c = cell(tx, ty), ok = (c === '#' || (who != null && OWN[c] === who)) && tx >= 0 && ty >= 0 && tx < W && ty < H && !solid(tx + nx, ty + ny);
 	return { tx, ty, nx, ny, ok, hx: ox + dx * dist, hy: oy + dy * dist };
 }
 function shoot(q, k) {
-	const d = aimDir(q), c = cast(q.x, q.y, d.x, d.y), { tx, ty, ok } = c, dx = -c.nx, dy = -c.ny;
+	const d = aimDir(q), c = cast(q.x, q.y, d.x, d.y, mode === 2 ? q.i : null), { tx, ty, ok } = c, dx = -c.nx, dy = -c.ny;
 	const hx = ok ? (tx + .5) * T + c.nx * T / 2 : c.hx, hy = ok ? (ty + .5) * T + c.ny * T / 2 : c.hy;
 	if (d.x) q.face = Math.sign(d.x);
 	beams.push({ x0: q.x, y0: q.y, x1: hx, y1: hy, c: COL[k], t: .18 });
@@ -649,6 +713,13 @@ function stepPlayer(p, dt) {
 		p.vx += Math.max(-1400 * dt, Math.min(1400 * dt, target - p.vx));
 	} else {
 		p.vx *= 1 - 1.5 * dt;
+	}
+	p.noFloat = Math.max(0, (p.noFloat || 0) - dt);
+	const fs = floatSeg(p);
+	if (fs && p.buf > 0) { p.noFloat = .5; p.buf = 0; }
+	else if (fs) {
+		if (fs.dx) { p.vx = fs.dx * 150 + ix * 90; p.vy = (fs.y0 - p.y) * 8; } else { p.vy = fs.dy * 150; if (!ix) p.vx = (fs.x0 - p.x) * 8; }
+		p.jumping = false; p.coyote = 0; p.buf -= dt; moveBody(p, dt); return;
 	}
 	p.coyote -= dt; p.buf -= dt;
 	if (p.ground) p.coyote = .1;
@@ -696,6 +767,8 @@ function stepBox(b, dt) {
 	const p = b.held;
 	if (p) { b.x = p.x; b.y = p.y - p.h / 2 - b.h / 2 - 1; b.vx = p.vx; b.vy = p.vy; return; }
 	if (b.ground) b.vx -= Math.max(-1500 * dt, Math.min(1500 * dt, b.vx)); else b.vx *= 1 - .2 * dt;
+	const fs = floatSeg(b);
+	if (fs) { if (fs.dx) { b.vx = fs.dx * 150; b.vy = (fs.y0 - b.y) * 8; } else { b.vy = fs.dy * 150; b.vx = (fs.x0 - b.x) * 8; } moveBody(b, dt); return; }
 	b.vy = Math.min(VMAX, b.vy + GRAV * dt);
 	moveBody(b, dt);
 }
@@ -737,6 +810,30 @@ function lasers() {
 			x = (to.tx + .5) * T + to.nx * T / 2; y = (to.ty + .5) * T + to.ny * T / 2; dx = to.nx; dy = to.ny; tx = to.tx; ty = to.ty;
 		}
 	}
+}
+function streams() {
+	streamSegs = [];
+	for (const e of semitters) {
+		let x = (e.tx + .5) * T + e.dx * T / 2, y = (e.ty + .5) * T + e.dy * T / 2, dx = e.dx, dy = e.dy, tx = e.tx, ty = e.ty;
+		for (let hop = 0; hop < 6; hop++) {
+			let ex = x, ey = y;
+			for (let i = 0; i < 40; i++) { tx += dx; ty += dy; ex = (tx + .5) * T - dx * T / 2; ey = (ty + .5) * T - dy * T / 2; if (solid(tx, ty)) break; }
+			streamSegs.push({ x0: x, y0: y, dx, dy, len: dx ? (ex - x) * dx : (ey - y) * dy });
+			const k = portalAt(tx, ty, -dx, -dy);
+			if (!(k && linked(k))) break;
+			const to = portals[MATE[k]];
+			x = (to.tx + .5) * T + to.nx * T / 2; y = (to.ty + .5) * T + to.ny * T / 2; dx = to.nx; dy = to.ny; tx = to.tx; ty = to.ty;
+		}
+	}
+}
+function floatSeg(b) {
+	if (b.noFloat > 0) return null;
+	let f = null;
+	for (const s of streamSegs) {
+		const along = s.dx ? (b.x - s.x0) * s.dx : (b.y - s.y0) * s.dy, off = s.dx ? Math.abs(b.y - s.y0) : Math.abs(b.x - s.x0);
+		if (off < 18 && along > -18 && along < s.len + 18) f = s;
+	}
+	return f;
 }
 function gates() {
 	const active = players, bodies = [...active, ...boxes.filter(b => !b.held)];
@@ -785,7 +882,7 @@ function update(dt) {
 	const n = Math.max(1, Math.ceil(dt / (1 / 240)));
 	for (let i = 0; i < n; i++) { for (const q of active) stepPlayer(q, dt / n); for (const b of boxes) stepBox(b, dt / n); }
 	padT = Math.max(0, padT - dt);
-	lasers(); gates();
+	lasers(); streams(); gates();
 	for (const q of active) {
 		q.squash = Math.max(0, q.squash - dt);
 		for (const s of stars) if (!s.got && Math.abs(s.x - q.x) < 26 && Math.abs(s.y - q.y) < 30) { s.got = true; starsGot++; burst(s.x, s.y, '#ffd43b', 14); beep(880, 1760, .25, 'triangle'); }
@@ -817,9 +914,11 @@ function drawTiles() {
 	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 		const c = grid[y][x], px = x * T, py = y * T;
 		if (c === '#') { g.fillStyle = '#fff8e6'; g.fillRect(px, py, T, T); g.strokeStyle = '#e3d6b5'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, T - 2, T - 2); }
-		else if (c === 'X' || DIRS[c] || c === 'R' || c === 'r') {
+		else if (c === 'b' || c === 'd') { const cc = c === 'b' ? ['#dbeaff', '#1c5fd6'] : ['#ffe3e3', '#c92a2a']; g.fillStyle = cc[0]; g.fillRect(px, py, T, T); g.strokeStyle = cc[1]; g.lineWidth = 3; g.strokeRect(px + 2, py + 2, T - 4, T - 4); g.fillStyle = cc[1]; g.beginPath(); g.arc(px + 20, py + 20, 5, 0, 7); g.fill(); }
+		else if (c === 'X' || DIRS[c] || SDIRS[c] || c === 'R' || c === 'r') {
 			g.fillStyle = '#4a5368'; g.fillRect(px, py, T, T); g.fillStyle = '#5d6780'; for (const [a, b] of [[8, 8], [32, 8], [8, 32], [32, 32]]) { g.beginPath(); g.arc(px + a, py + b, 3, 0, 7); g.fill(); }
 			if (DIRS[c]) { g.fillStyle = '#ffa94d'; g.beginPath(); g.arc(px + 20 + DIRS[c][0] * 12, py + 20 + DIRS[c][1] * 12, 9, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(px + 20 + DIRS[c][0] * 12, py + 20 + DIRS[c][1] * 12, 4, 0, 7); g.fill(); }
+			if (SDIRS[c]) { g.fillStyle = '#38d9a9'; g.beginPath(); g.arc(px + 20 + SDIRS[c][0] * 10, py + 20 + SDIRS[c][1] * 10, 12, 0, 7); g.fill(); g.fillStyle = '#e6fcf5'; g.beginPath(); g.arc(px + 20 + SDIRS[c][0] * 10, py + 20 + SDIRS[c][1] * 10, 6, 0, 7); g.fill(); }
 			if (c === 'R' || c === 'r') { const r = receivers.find(q => q.tx === x && q.ty === y), lit = r && r.lit; g.fillStyle = lit ? '#ffe066' : '#2b3040'; g.beginPath(); g.arc(px + 20, py + 20, 13, 0, 7); g.fill(); g.strokeStyle = lit ? '#fff' : '#ffa94d'; g.lineWidth = 3; g.stroke(); g.fillStyle = lit ? '#fff' : '#ffa94d'; g.beginPath(); g.arc(px + 20, py + 20, 4, 0, 7); g.fill(); }
 		}
 		else if (c === '=') { g.fillStyle = 'rgba(120,200,255,.35)'; g.fillRect(px, py, T, T); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, T - 2, T - 2); g.beginPath(); g.moveTo(px + 8, py + 30); g.lineTo(px + 30, py + 8); g.stroke(); }
@@ -902,6 +1001,12 @@ function draw() {
 	if (screen === 'menu') { drawMenu(); return; }
 	drawTiles(); for (const e of exits) drawExit(e);
 	for (const s of stars) if (!s.got) { g.fillStyle = '#ffd43b'; star(s.x, s.y + Math.sin(time * 3 + s.x) * 3, 13, Math.sin(time * 2) * .3); g.strokeStyle = '#e8a700'; g.lineWidth = 2; g.stroke(); }
+	for (const s of streamSegs) {
+		const x1 = s.x0 + s.dx * s.len, y1 = s.y0 + s.dy * s.len;
+		g.fillStyle = 'rgba(56,217,169,.22)'; g.fillRect(Math.min(s.x0, x1) - (s.dx ? 0 : 16), Math.min(s.y0, y1) - (s.dx ? 16 : 0), s.dx ? s.len : 32, s.dx ? 32 : s.len);
+		g.fillStyle = 'rgba(255,255,255,.75)';
+		for (let d = (time * 150) % 40, i = 0; d < s.len; d += 40, i++) { g.beginPath(); g.arc(s.x0 + s.dx * d + (s.dx ? 0 : (i % 2 ? 7 : -7)), s.y0 + s.dy * d + (s.dx ? (i % 2 ? 7 : -7) : 0), 4, 0, 7); g.fill(); }
+	}
 	for (const [x0, y0, x1, y1] of laserSegs) { g.save(); g.shadowColor = '#ff922b'; g.shadowBlur = 10; g.strokeStyle = '#ffa94d'; g.lineWidth = 5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.restore(); }
 	for (const k in portals) drawPortal(k);
 	for (const b of beams) { g.globalAlpha = b.t / .18; g.strokeStyle = b.c; g.lineWidth = 5; g.beginPath(); g.moveTo(b.x0, b.y0); g.lineTo(b.x1, b.y1); g.stroke(); g.globalAlpha = 1; }
@@ -946,7 +1051,7 @@ window.__game = {
 	load, setMode, startGame, keys, grab: () => grab(players[0]), shoot: k => shoot(players[0], k), cast,
 	get p() { return players[0]; }, get players() { return players; }, get in_() { return players[0].in; }, get portals() { return portals; },
 	get levelIdx() { return levelIdx; }, get winT() { return winT; }, get boxes() { return boxes; }, get hOpen() { return open.H; }, get open() { return open; },
-	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, SOLO, COOP,
+	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, get streamSegs() { return streamSegs; }, SOLO, COOP,
 };
 load(0);
 requestAnimationFrame(frame);

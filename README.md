@@ -6,9 +6,11 @@ The whole game is `index.html`. Open it in a browser to play.
 
 ## Modes
 
-The start menu offers **1 Player** (one robot shoots both doors, 14 rooms) and **2 Players** (two robots, 6 rooms of their own). In 2 Players, each robot has its own pair of doors: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue doors link only to blue, red only to red, but either robot may walk through any pair. The rooms need both players, and both robots must stand on an exit at the same time.
+The start menu offers **1 Player** (one robot shoots both doors, 14 rooms) and **2 Players** (two robots, 10 rooms of their own, getting harder). In 2 Players, each robot has its own pair of doors: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue doors link only to blue, red only to red, but either robot may walk through any pair. The rooms need both players, and both robots must stand on an exit at the same time.
 
 With two controllers, each player uses one. With one controller, the keyboard is player 1 and the controller is player 2.
+
+The later 2 Players rooms add two things. A bubble stream floats robots and boxes along it, goes through linked doors, and stops at glass; press jump to drop out. A blue panel takes only player 1's doors and a red panel only player 2's.
 
 ## Controls
 

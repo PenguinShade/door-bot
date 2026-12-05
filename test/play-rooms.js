@@ -144,4 +144,43 @@ console.log('C6 blue lands on col', Math.floor(P()[0].x/40), 'y', Math.round(P()
 at(P()[0],22,5); run(.1); console.log('C6 blue on the ledge button opens the gate for red', G.open.h);
 keys.KeyL=true; until(()=>P()[1].done,500); keys.KeyL=false; P()[1].vx=0; console.log('C6 red at exit', P()[1].done, 'win yet (should be false)', G.winT>0); keys.ArrowLeft=true; until(()=>G.winT>0,200); keys.ArrowLeft=false; console.log('C6 end', G.winT>0);
 G.load(5); keys.KeyL=true; run(.3); keys.KeyU=true; tap('KeyU'); run(2); keys.KeyL=false; keys.KeyU=false; console.log('C6 red jumping from the platform misses the ledge', P()[1].y>300);
+// ---- rooms 7-10: float streams and colour-locked panels
+const shot=(door,...dirs)=>{for(const d of dirs) keys[d]=true; pushKey(door); update(1/60); for(const d of dirs) keys[d]=false;};
+const walkTo=(n,key,fn,max=900)=>{keys[key]=true; const r=until(fn,max); keys[key]=false; P()[n].vx=0; return r;};
+// C7 Going up
+G.load(6); at(P()[0],2,11); run(3); console.log('C7 stream lifts P1 to the ceiling', Math.round(P()[0].y)<70);
+keys.ArrowRight=true; until(()=>P()[0].ground&&P()[0].y<200,200); until(()=>Math.floor(P()[0].x/40)===7,200); keys.ArrowRight=false; P()[0].vx=0; run(.1);
+console.log('C7 P1 on the top button opens the lower gate', Math.floor(P()[0].x/40), G.open.H);
+walkTo(1,'KeyL',()=>Math.floor(P()[1].x/40)===13,300); pushKey('KeyH'); update(1/60); walkTo(1,'KeyL',()=>Math.floor(P()[1].x/40)===16,200); pushKey('KeyH'); run(.5);
+console.log('C7 box on the far button opens the top gate', G.open.h);
+walkTo(1,'KeyJ',()=>Math.abs(P()[1].x-100)<6); console.log('C7 P2 back through the gate to the stream', Math.round(P()[1].x)); until(()=>P()[1].y<70,300); console.log('C7 P2 floats to the top', Math.round(P()[1].y));
+keys.KeyL=true; until(()=>P()[1].ground&&P()[1].y<200,200); keys.KeyL=false;
+console.log('C7 P1 to an exit', walkTo(0,'ArrowRight',()=>P()[0].done), 'P2 to an exit', walkTo(1,'KeyL',()=>G.winT>0), 'C7 end', G.winT>0);
+// C8 Bubble relay
+G.load(7); at(P()[0],2,11); run(3); shot('KeyX','ArrowLeft'); console.log('C8 blue pinned shoots the blue wall panel', JSON.stringify(G.portals.b2));
+none(); at(P()[1],2,11); run(3); shot('KeyP','KeyJ'); console.log('C8 red cannot use a blue panel', G.portals.r2===null);
+G.load(7); pushKey('KeyP'); update(1/60); console.log('C8 red shoots through the glass to the red panel', JSON.stringify(G.portals.r2));
+at(P()[0],2,11); run(.1); shot('KeyZ','ArrowUp'); console.log('C8 blue shoots the cap from inside the stream', JSON.stringify(G.portals.b1));
+G.portals.b2={tx:0,ty:1,nx:1,ny:0}; run(6); console.log('C8 blue rides to the glass and is pinned', Math.round(P()[0].x), Math.round(P()[0].y), 'no win', !(G.winT>0));
+at(P()[1],2,11); run(6); shot('KeyO','KeyL'); console.log('C8 red pinned at the glass shoots the red panel', JSON.stringify(G.portals.r1)); run(.2); console.log('C8 stream pieces with all four doors', G.streamSegs.length);
+console.log('C8 end', until(()=>G.winT>0,900), G.winT>0);
+// C9 Special delivery
+G.load(8); at(P()[0],2,11); run(3); shot('KeyZ','ArrowRight'); console.log('C9 blue pinned shoots into the glass room', JSON.stringify(G.portals.b1));
+G.portals.b2={tx:2,ty:0,nx:0,ny:1}; at(P()[0],5,11); const bx=G.boxes[0]; bx.x=100; bx.y=440; bx.vx=0; bx.vy=0; run(8); console.log('C9 box floats onto the glass-room button', Math.floor(bx.x/40), Math.round(bx.y), 'gate (needs light too, should be false)', G.open.h);
+at(P()[1],9,11); shot('KeyO','KeyK'); at(P()[1],13,11); shot('KeyP','KeyI'); at(P()[1],15,11); run(.2);
+console.log('C9 red doors', JSON.stringify(G.portals.r1), JSON.stringify(G.portals.r2), 'gate', G.open.h);
+at(P()[0],14,11); console.log('C9 P1 to an exit', walkTo(0,'ArrowRight',()=>P()[0].done), 'P2 to an exit', walkTo(1,'KeyL',()=>G.winT>0), 'C9 end', G.winT>0);
+G.load(8); G.portals.b1={tx:23,ty:1,nx:-1,ny:0}; G.portals.b2={tx:2,ty:0,nx:0,ny:1}; at(P()[0],2,11); run(8); keys.ArrowRight=true; pushKey('Space'); run(3); keys.ArrowRight=false; console.log('C9 blue riding in is stuck in the glass room (col)', Math.floor(P()[0].x/40), Math.round(P()[0].y));
+// C10 Four doors, one light
+G.load(9); shot('KeyP','KeyJ'); console.log('C10 red shoots along the floor to the red block', JSON.stringify(G.portals.r2));
+at(P()[1],21,9); shot('KeyO','KeyL'); console.log('C10 red on the perch shoots the wall panel', JSON.stringify(G.portals.r1));
+at(P()[1],16,11); pushKey('KeyH'); update(1/60); at(P()[1],21,9); walkTo(1,'KeyL',()=>P()[1].x<500,200); console.log('C10 red carries the box through to the blue side', Math.floor(P()[1].x/40), G.boxes[0].held===P()[1]);
+walkTo(1,'KeyL',()=>P()[1].x>415,100); keys.KeyJ=true; keys.KeyU=true; pushKey('KeyU'); run(.2); until(()=>Math.floor(P()[1].x/40)===5,300); keys.KeyJ=false; keys.KeyU=false; P()[1].vx=0; pushKey('KeyH'); run(.5); console.log('C10 red hops the block, box on the button opens the purple gate', Math.floor(P()[1].x/40), G.open.h);
+walkTo(1,'KeyL',()=>P()[1].x>296,200); keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); run(.6); keys.KeyL=false; keys.KeyU=false; console.log('C10 red hops back over the block', Math.floor(P()[1].x/40));
+walkTo(1,'KeyJ',()=>P()[1].x>500,200); console.log('C10 red walks back through the door', Math.floor(P()[1].x/40));
+at(P()[1],17,11); shot('KeyP','KeyK'); at(P()[1],15,11); console.log('C10 red floor door', JSON.stringify(G.portals.r2));
+at(P()[0],5,9); P()[0].x=237; shot('KeyZ','ArrowUp','ArrowRight'); shot('KeyX','ArrowLeft'); run(.2);
+console.log('C10 blue doors from the slab', JSON.stringify(G.portals.b1), JSON.stringify(G.portals.b2), 'light on', G.receivers[0].lit, 'exit gates', G.open.H);
+G.boxes[0].x=600; G.boxes[0].y=300; run(.5); console.log('C10 without the box (should be false)', G.open.H); Object.assign(G.boxes[0],{x:220,y:466,vx:0,vy:0}); run(.5);
+at(P()[0],4,11); console.log('C10 P1 to the exit', walkTo(0,'ArrowLeft',()=>P()[0].done), 'P2 to the exit', walkTo(1,'KeyL',()=>G.winT>0), 'C10 end', G.winT>0);
 G.setMode(1);
