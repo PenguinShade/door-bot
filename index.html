@@ -50,9 +50,9 @@
 'use strict';
 const T = 40, W = 24, H = 14;
 const BLUE = '#2f8cff', RED = '#ff4d4d';
-const GRAV = 1800, RUN = 240, JUMP = 620, VMAX = 1500;
+const GRAV = 1800, RUN = 240, JUMP = 620, VMAX = 1500, HINT_AFTER = 120;
 
-const LEVELS = [
+const SOLO = [
 	{ name: 'Two doors', hint: 'Blue door on one wall, red door on the far wall. Walk in!', map: [
 		'########################',
 		'#......................#',
@@ -204,7 +204,7 @@ const LEVELS = [
 		'####^^##XXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Faster and faster', hint: 'Fall floor to ceiling to go fast. Then shoot a door at the top of the left wall.', map: [
-		'########################',
+		'############XXXXXXXXXXXX',
 		'#......................X',
 		'#......................X',
 		'#.......*..............X',
@@ -218,48 +218,216 @@ const LEVELS = [
 		'X.P....*.....XXXXXXXXXXX',
 		'#############XXXXXXXXXXX',
 		'########################' ] },
-	{ name: 'All together', hint: 'Bring the box. Bounce, shoot the pillar, and put the box on the button.', map: [
-		'XXXXXXXXXXXXXXXXXXXXXXXX',
-		'X...................X..X',
-		'X...................X..X',
-		'X...................X..X',
-		'X...................X..X',
-		'X...............#...X..X',
-		'X...............#...X..X',
-		'X...............#...H..X',
-		'X.................W.H.EX',
-		'X............XXXXXXXXXXX',
-		'X............XXXXXXXXXXX',
-		'#P.O....*....XXXXXXXXXXX',
-		'####^^##XXXXXXXXXXXXXXXX',
+	{ name: 'Light the way', hint: 'Put one door where the light hits. Put the other under the target on the ceiling.', map: [
+		'XXXXXXXXRXXXXXXXXXXXXXXX',
+		'X................X.....X',
+		'X................X.....X',
+		'>................#.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X....*...........H.....X',
+		'X................H..*..X',
+		'X.P..............H...E.X',
+		'XXXXXXX###XXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Box drop', hint: 'A door only opens when both are placed. Set the box on one first. Stuck? Press Start or R.', map: [
+		'XXXXXXXXXXXXXXXXXX#XXXXX',
+		'X....................X.X',
+		'X....................X.X',
+		'X....................X.X',
+		'X....................X.X',
+		'X....................X.X',
+		'X....................X.X',
+		'X....................X.X',
+		'X................=.=.X.X',
+		'X................=.=.H.X',
+		'X................=.=.H.X',
+		'#.P..O...........=W=.HE#',
+		'#########XXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Power plant', hint: 'The gate needs the box on its button and the light on its target.', map: [
+		'XXXXXRXXXXXXXXXXXX#XXXXX',
+		'X.............X........X',
+		'X.............X........X',
+		'>.............#........X',
+		'X......................X',
+		'X..X...................X',
+		'X..X...................X',
+		'X..X...................X',
+		'X..X.............=.=...X',
+		'X..H.............=.=...X',
+		'X..H.............=.=...X',
+		'XE.H..P..O.......=W=...X',
+		'XXXX#######XXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+];
+const COOP = [
+	{ name: 'One door each', hint: 'Blue shoots one wall. Red shoots the other. Then walk in.', map: [
+		'########################',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#...*..............*...#',
+		'#.P.................E..#',
+		'######............######',
+		'######............######',
+		'########..........######',
+		'##########........######',
+		'############..*...######',
+		'########################' ] },
+	{ name: 'Look up', hint: 'One of you shoots up through the glass. The other shoots the floor.', map: [
+		'########################',
+		'#......................#',
+		'#......................#',
+		'#...*.......*......E...#',
+		'XXXX======XXXXXXXXXXXXXX',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#......................#',
+		'#.P....*...............#',
+		'########################',
+		'########################' ] },
+	{ name: 'Falling forever', hint: 'One door on the floor, one on the ceiling right above it.', map: [
+		'########################',
+		'#......................#',
+		'#..........*...........#',
+		'#......................#',
+		'#..........*...........#',
+		'#......................#',
+		'#..........*...........#',
+		'#......................#',
+		'#..........*...........#',
+		'#......................#',
+		'#......................#',
+		'#.P..................E.#',
+		'########################',
+		'########################' ] },
+	{ name: 'Hold the gate', hint: 'One of you stands on the button. The other goes through, then you each shoot your door.', map: [
+		'########################',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........H..........#',
+		'#...........H..........#',
+		'#.P....W....H.......E..#',
+		'########################',
+		'########################' ] },
+	{ name: 'Two buttons', hint: 'Both buttons must be down. You have one box.', map: [
+		'########################',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........X..........#',
+		'#...........H..........#',
+		'#...........H..........#',
+		'#.P.O..W..W.H.......E..#',
+		'########################',
+		'########################' ] },
+	{ name: 'Big jump', hint: 'One door on the wall behind you, one on the floor far below. Jump down into it!', map: [
+		'########################',
+		'#......................X',
+		'#P......*..............X',
+		'###....................X',
+		'###....................X',
+		'###....................X',
+		'###....................X',
+		'###...............*....X',
+		'###.................E..X',
+		'###.........############',
+		'###.........############',
+		'###...*.....############',
+		'########################',
+		'########################' ] },
+	{ name: 'Light keepers', hint: 'Blue: put your door where the light hits. Red: put yours under the target.', map: [
+		'XXXXXXXXXXXXXXXXXRXXXXXX',
+		'X..........X...........X',
+		'X..........X...........X',
+		'>..........#...........X',
+		'X..........X...........X',
+		'X..........X...........X',
+		'X..........X...........X',
+		'X..........X...........X',
+		'X..........X...........X',
+		'X..........H...........X',
+		'X..........H...........X',
+		'X.P........H..2......E.X',
+		'XXXXXXXXXXXXXXXX###XXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Faster and faster', hint: 'One of you falls floor to ceiling. The other moves a door to the top of the left wall.', map: [
+		'############XXXXXXXXXXXX',
+		'#......................X',
+		'#......................X',
+		'#.......*..............X',
+		'#......................X',
+		'X......................X',
+		'X......................X',
+		'X.................*....X',
+		'X...................E..X',
+		'X............XXXXXXXXXXX',
+		'X............XXXXXXXXXXX',
+		'X.P....*.....XXXXXXXXXXX',
+		'#############XXXXXXXXXXX',
+		'########################' ] },
 ];
 
 const cv = document.getElementById('c'), g = cv.getContext('2d');
-let boxes = [], wbtns = [], hOpen = false, roomT = 0;
-const HINT_AFTER = 120;
-let grid, stars, exitPos, buttons, gateOpen, portals, parts, beams, levelIdx = 0, starsGot, winT, started = false, allDone = false, time = 0;
-const p = { x: 0, y: 0, vx: 0, vy: 0, w: 26, h: 34, face: 1, ground: false, coyote: 0, buf: 0, squash: 0 };
+let mode = 1, LEVELS = SOLO, screen = 'menu', menuSel = 0, padCount = 0;
+let grid, stars, exitPos, buttons, wbtns, boxes, emitters, receivers, laserSegs = [], gateOpen, open = { H: false, h: false };
+let portals, parts, beams, levelIdx = 0, starsGot, winT, time = 0, roomT = 0, padT = 0;
+let players = [];
+const blank = () => ({ ax: 0, ay: 0, jump: false, jumpHeld: false, blue: false, red: false, grab: false, aim: null });
+function makePlayer(i) { return { i, x: 0, y: 0, vx: 0, vy: 0, w: 26, h: 34, face: 1, ground: false, coyote: 0, buf: 0, squash: 0, jumping: false, done: false, in: blank() }; }
+function setMode(m) { mode = m; LEVELS = m === 2 ? COOP : SOLO; players = m === 2 ? [makePlayer(0), makePlayer(1)] : [makePlayer(0)]; }
+setMode(1);
+const DIRS = { '>': [1, 0], '<': [-1, 0], 'v': [0, 1], 'A': [0, -1] };
 
 function load(i) {
 	levelIdx = (i + LEVELS.length) % LEVELS.length;
+	try { localStorage.setItem('doorbot-room-' + mode, String(levelIdx)); } catch (e) {}
 	const L = LEVELS[levelIdx];
 	grid = L.map.map(r => r.padEnd(W, '#').slice(0, W).split(''));
-	stars = []; buttons = []; boxes = []; wbtns = []; hOpen = false; gateOpen = false; portals = { b: null, r: null }; parts = []; beams = []; starsGot = 0; winT = 0;
+	stars = []; buttons = []; wbtns = []; boxes = []; emitters = []; receivers = []; laserSegs = [];
+	gateOpen = false; open = { H: false, h: false }; portals = { b: null, r: null }; parts = []; beams = []; starsGot = 0; winT = 0; roomT = 0;
+	let start = null, start2 = null;
 	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 		const c = grid[y][x];
-		if (c === 'P') { p.x = (x + .5) * T; p.y = (y + 1) * T - p.h / 2; grid[y][x] = '.'; }
+		if (c === 'P') { start = [x, y]; grid[y][x] = '.'; }
+		if (c === '2') { start2 = [x, y]; grid[y][x] = '.'; }
 		if (c === '*') { stars.push({ x: (x + .5) * T, y: (y + .5) * T, got: false }); grid[y][x] = '.'; }
 		if (c === 'E') { exitPos = { x: (x + .5) * T, y: (y + .5) * T }; grid[y][x] = '.'; }
 		if (c === 'B') { buttons.push({ tx: x, ty: y, down: false }); grid[y][x] = '.'; }
-		if (c === 'W') { wbtns.push({ tx: x, ty: y, down: false }); grid[y][x] = '.'; }
-		if (c === 'O') { boxes.push({ x: (x + .5) * T, y: (y + 1) * T - 14, vx: 0, vy: 0, w: 28, h: 28, ground: false, held: false, squash: 0 }); grid[y][x] = '.'; }
+		if (c === 'W' || c === 'w') { wbtns.push({ tx: x, ty: y, down: false, ch: c === 'W' ? 'H' : 'h' }); grid[y][x] = '.'; }
+		if (c === 'O') { boxes.push({ x: (x + .5) * T, y: (y + 1) * T - 14, vx: 0, vy: 0, w: 28, h: 28, ground: false, held: null, squash: 0 }); grid[y][x] = '.'; }
+		if (DIRS[c]) emitters.push({ tx: x, ty: y, dx: DIRS[c][0], dy: DIRS[c][1] });
+		if (c === 'R' || c === 'r') receivers.push({ tx: x, ty: y, lit: false, ch: c === 'R' ? 'H' : 'h' });
 	}
-	p.vx = p.vy = 0; p.face = 1; p.ground = false; roomT = 0;
+	players.forEach((q, n) => {
+		let s = start;
+		if (n === 1) s = start2 || (solid(start[0] + 1, start[1]) ? start : [start[0] + 1, start[1]]);
+		Object.assign(q, { x: (s[0] + .5) * T, y: (s[1] + 1) * T - q.h / 2, vx: 0, vy: 0, face: 1, ground: false, done: false, jumping: false, buf: 0, coyote: 0 });
+	});
 }
 const cell = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 'X' : grid[y][x];
-function solid(x, y) { const c = cell(x, y); return c === '#' || c === 'X' || c === '=' || c === '^' || (c === 'G' && !gateOpen) || (c === 'H' && !hOpen); }
-function blocksShot(x, y) { const c = cell(x, y); return c === '#' || c === 'X' || c === '^' || (c === 'G' && !gateOpen) || (c === 'H' && !hOpen); }
+function hard(c) { return c === '#' || c === 'X' || c === '^' || c === 'R' || c === 'r' || !!DIRS[c] || (c === 'G' && !gateOpen) || (c === 'H' && !open.H) || (c === 'h' && !open.h); }
+function solid(x, y) { const c = cell(x, y); return c === '=' || hard(c); }
+function blocksShot(x, y) { return hard(cell(x, y)); }
 const linked = () => portals.b && portals.r;
 function portalAt(tx, ty, nx, ny) {
 	for (const k of ['b', 'r']) { const q = portals[k]; if (q && q.tx === tx && q.ty === ty && q.nx === nx && q.ny === ny) return k; }
@@ -327,7 +495,7 @@ function musicStep(i, t) {
 	if (lap === 1 && l) note(t, hz(l), .32, 'triangle', .07, 3000, true);
 }
 function musicTick() {
-	if (!ac || ac.state !== 'running' || !started) return;
+	if (!ac || ac.state !== 'running' || screen === 'menu') return;
 	if (!music.out) musicSetup();
 	music.out.gain.value = music.on ? .55 : 0;
 	if (!music.on) { music.next = 0; return; }
@@ -341,9 +509,10 @@ function toggleMusic() {
 	const b = document.getElementById('mu'); if (b) b.textContent = music.on ? 'Music: on' : 'Music: off';
 }
 
+
 /* ---------- input ---------- */
-const keys = {}, in_ = { ax: 0, ay: 0, jump: false, jumpHeld: false, blue: false, red: false, restart: false, next: false, prev: false, any: false };
-let kq = [], padPrev = [], padName = '';
+const keys = {}, G_ = { restart: false, menu: false, next: false, prev: false, any: false, confirm: false, left: false, right: false, click: null };
+let kq = [], clicks = [], padPrev = {};
 addEventListener('keydown', e => {
 	if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 	if (!keys[e.code]) kq.push(e.code);
@@ -351,7 +520,12 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-addEventListener('pointerdown', e => { wake(); if (!(e.target && e.target.tagName === 'BUTTON')) kq.push('Click'); });
+addEventListener('pointerdown', e => {
+	wake();
+	if (e.target !== cv) return;
+	const r = cv.getBoundingClientRect();
+	clicks.push({ x: (e.clientX - r.left) / r.width * 960, y: (e.clientY - r.top) / r.height * 560 });
+});
 function touchOn() { document.body.classList.add('touch'); fit(); }
 if (matchMedia('(pointer: coarse)').matches) document.addEventListener('DOMContentLoaded', touchOn);
 addEventListener('touchstart', touchOn, { once: true, passive: true });
@@ -362,59 +536,85 @@ for (const el of document.querySelectorAll('.tb')) {
 	const up = e => { e.preventDefault(); keys[k] = false; el.classList.remove('on'); };
 	el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
 }
+const KB = [
+	{ l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'], u: ['ArrowUp', 'KeyW'], d: ['ArrowDown', 'KeyS'], jump: 'Space', blue: 'KeyZ', red: 'KeyX', grab: 'KeyC' },
+	{ l: ['KeyJ'], r: ['KeyL'], u: ['KeyI'], d: ['KeyK'], jump: 'KeyU', blue: 'KeyO', red: 'KeyO', grab: 'KeyP' },
+];
+function kbInput(n, pressed) {
+	const m = KB[n], o = blank(), any = a => a.some(k => keys[k]);
+	if (any(m.l)) o.ax -= 1;
+	if (any(m.r)) o.ax += 1;
+	if (any(m.u)) o.ay -= 1;
+	if (any(m.d)) o.ay += 1;
+	o.jumpHeld = !!keys[m.jump]; o.jump = pressed.includes(m.jump);
+	o.blue = pressed.includes(m.blue); o.red = pressed.includes(m.red); o.grab = pressed.includes(m.grab);
+	return o;
+}
+function padInput(gp) {
+	const o = blank(), prev = padPrev[gp.index] || { b: [], sx: 0 };
+	const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > .5));
+	const edge = i => b(i) && !prev.b[i];
+	const sx = gp.axes[0] || 0, sy = gp.axes[1] || 0, rx = gp.axes[2] || 0, ry = gp.axes[3] || 0, rm = Math.hypot(rx, ry);
+	if (Math.abs(sx) > .3) o.ax += sx;
+	if (b(14)) o.ax -= 1;
+	if (b(15)) o.ax += 1;
+	if (Math.abs(sy) > .6) o.ay += Math.sign(sy);
+	if (b(12)) o.ay -= 1;
+	if (b(13)) o.ay += 1;
+	if (rm > .4) o.aim = { x: rx / rm, y: ry / rm };
+	o.jumpHeld = b(0); o.jump = edge(0);
+	o.blue = edge(2) || edge(4) || edge(6); o.red = edge(1) || edge(5) || edge(7); o.grab = edge(3);
+	if (edge(9)) G_.restart = true;
+	if (edge(8)) G_.menu = true;
+	if (edge(0) || edge(9)) G_.confirm = true;
+	const dir = o.ax < -.5 ? -1 : o.ax > .5 ? 1 : 0;
+	if (dir && dir !== prev.sx) { if (dir < 0) G_.left = true; else G_.right = true; }
+	for (let i = 0; i < gp.buttons.length; i++) if (edge(i)) { G_.any = true; wake(); }
+	padPrev[gp.index] = { b: gp.buttons.map((_, i) => b(i)), sx: dir };
+	return o;
+}
+function merge(a, b) {
+	const o = blank();
+	o.ax = Math.max(-1, Math.min(1, a.ax + b.ax)); o.ay = Math.max(-1, Math.min(1, a.ay + b.ay));
+	for (const k of ['jump', 'jumpHeld', 'blue', 'red', 'grab']) o[k] = a[k] || b[k];
+	o.aim = a.aim || b.aim;
+	return o;
+}
 function readInput() {
-	let ax = 0, ay = 0, jumpHeld = false, jump = false, blue = false, red = false, restart = false, next = false, prev = false, grab = false, aim = null, any = kq.length > 0;
-	if (keys.ArrowLeft || keys.KeyA) ax -= 1;
-	if (keys.ArrowRight || keys.KeyD) ax += 1;
-	if (keys.ArrowUp || keys.KeyW) ay -= 1;
-	if (keys.ArrowDown || keys.KeyS) ay += 1;
-	jumpHeld = !!keys.Space;
-	for (const k of kq) {
-		if (k === 'Space') jump = true;
-		if (k === 'KeyZ' || k === 'KeyJ') blue = true;
-		if (k === 'KeyX' || k === 'KeyK') red = true;
-		if (k === 'KeyR') restart = true;
-		if (k === 'KeyC') grab = true;
+	const pressed = kq; kq = [];
+	Object.assign(G_, { restart: false, menu: false, next: false, prev: false, confirm: false, left: false, right: false, click: clicks.shift() || null });
+	G_.any = pressed.length > 0 || !!G_.click;
+	for (const k of pressed) {
+		if (k === 'KeyR') G_.restart = true;
+		if (k === 'Escape') G_.menu = true;
+		if (k === 'BracketRight') G_.next = true;
+		if (k === 'BracketLeft') G_.prev = true;
 		if (k === 'KeyM') toggleMusic();
-		if (k === 'KeyN') next = true;
-		if (k === 'KeyP') prev = true;
+		if (k === 'Space' || k === 'Enter') G_.confirm = true;
+		if (k === 'ArrowLeft' || k === 'KeyA') G_.left = true;
+		if (k === 'ArrowRight' || k === 'KeyD') G_.right = true;
 	}
-	kq = [];
 	let pads = [];
-	try { pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : []; } catch (e) {}
-	const gp = pads.find(q => q && q.connected && q.buttons.length);
-	padName = gp ? gp.id : '';
-	if (gp) {
-		const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > .5));
-		const edge = i => b(i) && !padPrev[i];
-		const sx = gp.axes[0] || 0, sy = gp.axes[1] || 0;
-		const rx = gp.axes[2] || 0, ry = gp.axes[3] || 0, rm = Math.hypot(rx, ry);
-		if (rm > .4) { aim = { x: rx / rm, y: ry / rm }; }
-		if (Math.abs(sx) > .3) ax += sx;
-		if (b(14)) ax -= 1;
-		if (b(15)) ax += 1;
-		if (Math.abs(sy) > .6 && Math.abs(sy) > Math.abs(sx)) ay += Math.sign(sy);
-		if (b(12)) ay -= 1;
-		if (b(13)) ay += 1;
-		jumpHeld = jumpHeld || b(0);
-		if (edge(0)) jump = true;
-		if (edge(2) || edge(4) || edge(6)) blue = true;
-		if (edge(1) || edge(5) || edge(7)) red = true;
-		if (edge(9)) restart = true;
-		if (edge(3)) grab = true;
-		for (let i = 0; i < gp.buttons.length; i++) if (edge(i)) { any = true; wake(); }
-		padPrev = gp.buttons.map((_, i) => b(i));
-	}
-	in_.ax = Math.max(-1, Math.min(1, ax)); in_.ay = Math.max(-1, Math.min(1, ay));
-	in_.jump = jump; in_.jumpHeld = jumpHeld; in_.blue = blue; in_.red = red; in_.restart = restart; in_.next = next; in_.prev = prev; in_.any = any; in_.grab = grab; in_.aim = aim;
+	try { pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(q => q && q.connected && q.buttons.length) : []; } catch (e) {}
+	pads.sort((a, b) => a.index - b.index);
+	padCount = pads.length;
+	const pi = pads.map(padInput), k0 = kbInput(0, pressed), k1 = kbInput(1, pressed);
+	if (mode === 1) players[0].in = pi.reduce(merge, k0);
+	else if (pi.length >= 2) { players[0].in = merge(k0, pi[0]); players[1].in = pi.slice(1).reduce(merge, k1); }
+	else if (pi.length === 1) { players[0].in = k0; players[1].in = merge(k1, pi[0]); }
+	else { players[0].in = k0; players[1].in = k1; }
 }
 
 /* ---------- doors ---------- */
-function aimDir() {
-	if (in_.aim) return in_.aim;
-	if (in_.ay < -.5) return { x: 0, y: -1 };
-	if (in_.ay > .5) return { x: 0, y: 1 };
-	return { x: p.face, y: 0 };
+function aimDir(q) {
+	const i = q.in;
+	if (i.aim) return i.aim;
+	if (i.ay < -.5 || i.ay > .5) {
+		const sy = Math.sign(i.ay);
+		if (Math.abs(i.ax) > .5) return { x: Math.sign(i.ax) * Math.SQRT1_2, y: sy * Math.SQRT1_2 };
+		return { x: 0, y: sy };
+	}
+	return { x: q.face, y: 0 };
 }
 function cast(ox, oy, dx, dy) {
 	let tx = Math.floor(ox / T), ty = Math.floor(oy / T), nx = 0, ny = 0, dist = 0;
@@ -429,11 +629,11 @@ function cast(ox, oy, dx, dy) {
 	const ok = cell(tx, ty) === '#' && tx >= 0 && ty >= 0 && tx < W && ty < H && !solid(tx + nx, ty + ny);
 	return { tx, ty, nx, ny, ok, hx: ox + dx * dist, hy: oy + dy * dist };
 }
-function shoot(k) {
-	const d = aimDir(), c = cast(p.x, p.y, d.x, d.y), { tx, ty, ok } = c, dx = -c.nx, dy = -c.ny;
+function shoot(q, k) {
+	const d = aimDir(q), c = cast(q.x, q.y, d.x, d.y), { tx, ty, ok } = c, dx = -c.nx, dy = -c.ny;
 	const hx = ok ? (tx + .5) * T + c.nx * T / 2 : c.hx, hy = ok ? (ty + .5) * T + c.ny * T / 2 : c.hy;
-	if (d.x) p.face = Math.sign(d.x);
-	beams.push({ x0: p.x, y0: p.y, x1: hx, y1: hy, c: k === 'b' ? BLUE : RED, t: .18 });
+	if (d.x) q.face = Math.sign(d.x);
+	beams.push({ x0: q.x, y0: q.y, x1: hx, y1: hy, c: k === 'b' ? BLUE : RED, t: .18 });
 	if (!ok) { beep(180, 90, .15, 'square', .06); burst(hx, hy, '#888', 6); return; }
 	const other = k === 'b' ? 'r' : 'b';
 	if (portalAt(tx, ty, -dx, -dy) === other) portals[other] = null;
@@ -449,7 +649,7 @@ function teleport(b, k, speed) {
 	b.x = (to.tx + .5) * T + to.nx * (T / 2 + b.w / 2 + .5);
 	b.y = (to.ty + .5) * T + to.ny * (T / 2 + b.h / 2 + .5);
 	b.vx = to.nx * s; b.vy = to.ny * s;
-	if (to.nx && b === p) p.face = to.nx;
+	if (to.nx && b.in) b.face = to.nx;
 	b.ground = false; b.coyote = 0; b.squash = .25; b.jumping = false;
 	burst(b.x, b.y, k === 'b' ? RED : BLUE, 8);
 	beep(300 + s * .6, 700 + s * .8, .12, 'sine', .1);
@@ -462,8 +662,8 @@ function burst(x, y, c, n, conf) {
 }
 
 /* ---------- physics ---------- */
-function step(dt) {
-	const ix = Math.abs(in_.ax) > .3 ? in_.ax : 0;
+function stepPlayer(p, dt) {
+	const in_ = p.in, ix = Math.abs(in_.ax) > .3 ? in_.ax : 0;
 	if (ix) p.face = Math.sign(ix);
 	const target = ix * RUN, fast = Math.abs(p.vx) > RUN * 1.05, opposing = ix && Math.sign(ix) !== Math.sign(p.vx);
 	if (p.ground) {
@@ -483,9 +683,7 @@ function step(dt) {
 	if (!in_.jumpHeld && p.vy < -260 && p.jumping) p.vy = -260;
 	p.vy = Math.min(VMAX, p.vy + GRAV * dt);
 	p.vx = Math.max(-VMAX, Math.min(VMAX, p.vx));
-
 	moveBody(p, dt);
-	for (const b of boxes) stepBox(b, dt);
 }
 function moveBody(b, dt) {
 	b.x += b.vx * dt;
@@ -520,62 +718,111 @@ function moveBody(b, dt) {
 		}
 	}
 }
-let padT = 0;
 function stepBox(b, dt) {
-	if (b.held) { b.x = p.x; b.y = p.y - p.h / 2 - b.h / 2 - 1; b.vx = p.vx; b.vy = p.vy; return; }
+	const p = b.held;
+	if (p) { b.x = p.x; b.y = p.y - p.h / 2 - b.h / 2 - 1; b.vx = p.vx; b.vy = p.vy; return; }
 	if (b.ground) b.vx -= Math.max(-1500 * dt, Math.min(1500 * dt, b.vx)); else b.vx *= 1 - .2 * dt;
 	b.vy = Math.min(VMAX, b.vy + GRAV * dt);
 	moveBody(b, dt);
 }
 function corners(b) { return [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => [Math.floor((b.x + sx * (b.w / 2 - .01)) / T), Math.floor((b.y + sy * (b.h / 2 - .01)) / T)]); }
-function grab() {
-	const h = boxes.find(b => b.held);
+function grab(p) {
+	const h = boxes.find(b => b.held === p);
 	if (h) {
-		h.held = false; h.vx = p.ground ? 0 : p.vx; h.vy = p.ground ? 0 : p.vy;
+		h.held = null; h.vx = p.ground ? 0 : p.vx; h.vy = p.ground ? 0 : p.vy;
 		if (corners(h).some(([x, y]) => solid(x, y))) { h.x = p.x; h.y = p.y; }
 		beep(400, 200, .12, 'triangle'); return;
 	}
 	let best = null, bd = 56;
-	for (const b of boxes) { const d = Math.hypot(b.x - p.x, b.y - p.y); if (d < bd) { bd = d; best = b; } }
-	if (best) { best.held = true; beep(300, 600, .12, 'triangle'); }
+	for (const b of boxes) { if (b.held) continue; const d = Math.hypot(b.x - p.x, b.y - p.y); if (d < bd) { bd = d; best = b; } }
+	if (best) { best.held = p; beep(300, 600, .12, 'triangle'); }
+}
+function lasers() {
+	laserSegs = [];
+	for (const r of receivers) r.lit = false;
+	for (const e of emitters) {
+		let x = (e.tx + .5) * T + e.dx * T / 2, y = (e.ty + .5) * T + e.dy * T / 2, dx = e.dx, dy = e.dy, tx = e.tx, ty = e.ty;
+		for (let hop = 0; hop < 6; hop++) {
+			let ex = x, ey = y, c = '';
+			for (let i = 0; i < 40; i++) {
+				tx += dx; ty += dy; c = cell(tx, ty);
+				ex = (tx + .5) * T - dx * T / 2; ey = (ty + .5) * T - dy * T / 2;
+				if (blocksShot(tx, ty)) break;
+			}
+			let blocked = false;
+			for (const b of boxes) {
+				const along = dx ? (b.x - x) * dx : (b.y - y) * dy, off = dx ? Math.abs(b.y - y) : Math.abs(b.x - x), len = dx ? (ex - x) * dx : (ey - y) * dy;
+				if (off < 15 && along > -14 && along - 14 < len) { blocked = true; const cut = Math.max(0, along - 14); ex = x + dx * cut; ey = y + dy * cut; break; }
+			}
+			laserSegs.push([x, y, ex, ey]);
+			if (blocked) break;
+			if (c === 'R' || c === 'r') { const r = receivers.find(q => q.tx === tx && q.ty === ty); if (r) r.lit = true; break; }
+			const k = portalAt(tx, ty, -dx, -dy);
+			if (!(k && linked())) break;
+			const to = portals[k === 'b' ? 'r' : 'b'];
+			x = (to.tx + .5) * T + to.nx * T / 2; y = (to.ty + .5) * T + to.ny * T / 2; dx = to.nx; dy = to.ny; tx = to.tx; ty = to.ty;
+		}
+	}
 }
 function gates() {
-	const bodies = [p, ...boxes.filter(b => !b.held)];
-	let pressed = false;
-	for (const w of wbtns) {
-		w.down = bodies.some(b => Math.floor(b.x / T) === w.tx && Math.floor(b.y / T) === w.ty && b.y + b.h / 2 > (w.ty + 1) * T - 8);
-		if (w.down) pressed = true;
+	const active = players.filter(q => !q.done), bodies = [...active, ...boxes.filter(b => !b.held)];
+	for (const w of wbtns) w.down = bodies.some(b => Math.floor(b.x / T) === w.tx && Math.floor(b.y / T) === w.ty && b.y + b.h / 2 > (w.ty + 1) * T - 8);
+	for (const ch of ['H', 'h']) {
+		const ws = wbtns.filter(w => w.ch === ch), rs = receivers.filter(r => r.ch === ch);
+		const want = (ws.length + rs.length > 0) && ws.every(w => w.down) && rs.every(r => r.lit);
+		const was = open[ch];
+		open[ch] = want || (was && [...active, ...boxes].some(b => corners(b).some(([x, y]) => cell(x, y) === ch)));
+		if (open[ch] !== was) beep(open[ch] ? 200 : 800, open[ch] ? 800 : 200, .3, 'sawtooth', .07);
 	}
-	const was = hOpen;
-	hOpen = pressed || (hOpen && [p, ...boxes].some(b => corners(b).some(([x, y]) => cell(x, y) === 'H')));
-	if (hOpen !== was) beep(hOpen ? 200 : 800, hOpen ? 800 : 200, .3, 'sawtooth', .07);
+}
+function startGame(m) {
+	setMode(m); screen = 'play'; wake();
+	let i = 0; try { i = parseInt(localStorage.getItem('doorbot-room-' + m) || '0', 10) || 0; } catch (e) {}
+	load(i < LEVELS.length ? i : 0);
 }
 function update(dt) {
 	time += dt;
 	readInput();
-	if (!started) { if (in_.any) { started = true; wake(); } return; }
-	if (allDone) { if (in_.any && winT > 1.5) { allDone = false; load(0); } winT += dt; tickParts(dt); return; }
-	if (in_.restart) load(levelIdx);
-	if (in_.next) load(levelIdx + 1);
-	if (in_.prev) load(levelIdx - 1);
+	if (screen === 'menu') {
+		if (G_.left) menuSel = 0;
+		if (G_.right) menuSel = 1;
+		if (G_.click) startGame(G_.click.x < 480 ? 1 : 2);
+		else if (G_.confirm) startGame(menuSel + 1);
+		return;
+	}
+	if (G_.menu) { screen = 'menu'; return; }
+	if (screen === 'done') { winT += dt; tickParts(dt); if (G_.any && winT > 1.5) { screen = 'play'; load(0); } return; }
+	if (G_.restart) load(levelIdx);
+	if (G_.next) load(levelIdx + 1);
+	if (G_.prev) load(levelIdx - 1);
 	if (winT > 0) {
 		winT += dt; tickParts(dt);
-		if (winT > 1.8) { if (levelIdx === LEVELS.length - 1) { allDone = true; winT = 0; } else load(levelIdx + 1); }
+		if (winT > 1.8) { if (levelIdx === LEVELS.length - 1) { screen = 'done'; winT = 0; try { localStorage.setItem('doorbot-room-' + mode, '0'); } catch (e) {} } else load(levelIdx + 1); }
 		return;
 	}
 	roomT += dt;
-	if (in_.jump) { p.buf = .12; p.jumping = true; }
-	if (in_.blue) shoot('b');
-	if (in_.red) shoot('r');
-	if (in_.grab) grab();
+	const active = players.filter(q => !q.done);
+	for (const q of active) {
+		if (q.in.jump) { q.buf = .12; q.jumping = true; }
+		if (mode === 2) { if (q.in.blue || q.in.red) shoot(q, q.i === 0 ? 'b' : 'r'); }
+		else { if (q.in.blue) shoot(q, 'b'); if (q.in.red) shoot(q, 'r'); }
+		if (q.in.grab) grab(q);
+	}
 	const n = Math.max(1, Math.ceil(dt / (1 / 240)));
-	for (let i = 0; i < n; i++) step(dt / n);
-	p.squash = Math.max(0, p.squash - dt); padT = Math.max(0, padT - dt);
-	gates();
-	for (const s of stars) if (!s.got && Math.abs(s.x - p.x) < 26 && Math.abs(s.y - p.y) < 30) { s.got = true; starsGot++; burst(s.x, s.y, '#ffd43b', 14); beep(880, 1760, .25, 'triangle'); }
-	for (const b of buttons) if (!b.down && p.ground && Math.floor(p.x / T) === b.tx && Math.floor(p.y / T) === b.ty) { b.down = true; gateOpen = true; beep(200, 800, .4, 'sawtooth', .08); burst((b.tx + .5) * T, (b.ty + 1) * T, '#ff4d4d', 16); }
-	if (Math.abs(exitPos.x - p.x) < 22 && Math.abs(exitPos.y - p.y) < 28) {
-		winT = .001; burst(p.x, p.y, '', 70, true);
+	for (let i = 0; i < n; i++) { for (const q of active) stepPlayer(q, dt / n); for (const b of boxes) stepBox(b, dt / n); }
+	padT = Math.max(0, padT - dt);
+	lasers(); gates();
+	for (const q of active) {
+		q.squash = Math.max(0, q.squash - dt);
+		for (const s of stars) if (!s.got && Math.abs(s.x - q.x) < 26 && Math.abs(s.y - q.y) < 30) { s.got = true; starsGot++; burst(s.x, s.y, '#ffd43b', 14); beep(880, 1760, .25, 'triangle'); }
+		for (const b of buttons) if (!b.down && q.ground && Math.floor(q.x / T) === b.tx && Math.floor(q.y / T) === b.ty) { b.down = true; gateOpen = true; beep(200, 800, .4, 'sawtooth', .08); burst((b.tx + .5) * T, (b.ty + 1) * T, '#ff4d4d', 16); }
+		if (Math.abs(exitPos.x - q.x) < 22 && Math.abs(exitPos.y - q.y) < 28) {
+			q.done = true; burst(q.x, q.y, '#51cf66', 20); beep(660, 1320, .2, 'triangle');
+			for (const b of boxes) if (b.held === q) b.held = null;
+		}
+	}
+	if (players.every(q => q.done)) {
+		winT = .001; burst(exitPos.x, exitPos.y, '', 70, true);
 		[523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, f, .25, 'triangle'), i * 110));
 	}
 	tickParts(dt);
@@ -589,25 +836,25 @@ function tickParts(dt) {
 
 /* ---------- drawing ---------- */
 function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function gate(px, py, on, a, b) { g.globalAlpha = on ? .15 : 1; g.fillStyle = a; g.fillRect(px + 8, py, T - 16, T); g.fillStyle = b; for (let i = 0; i < 4; i++) g.fillRect(px + 8, py + i * 10 + 2, T - 16, 4); g.globalAlpha = 1; }
 function drawTiles() {
 	const sky = g.createLinearGradient(0, 0, 0, 560); sky.addColorStop(0, '#bfe3f7'); sky.addColorStop(1, '#e8f6ff');
 	g.fillStyle = sky; g.fillRect(0, 0, 960, 560);
 	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 		const c = grid[y][x], px = x * T, py = y * T;
 		if (c === '#') { g.fillStyle = '#fff8e6'; g.fillRect(px, py, T, T); g.strokeStyle = '#e3d6b5'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, T - 2, T - 2); }
-		else if (c === 'X') { g.fillStyle = '#4a5368'; g.fillRect(px, py, T, T); g.fillStyle = '#5d6780'; for (const [a, b] of [[8, 8], [32, 8], [8, 32], [32, 32]]) { g.beginPath(); g.arc(px + a, py + b, 3, 0, 7); g.fill(); } }
+		else if (c === 'X' || DIRS[c] || c === 'R' || c === 'r') {
+			g.fillStyle = '#4a5368'; g.fillRect(px, py, T, T); g.fillStyle = '#5d6780'; for (const [a, b] of [[8, 8], [32, 8], [8, 32], [32, 32]]) { g.beginPath(); g.arc(px + a, py + b, 3, 0, 7); g.fill(); }
+			if (DIRS[c]) { g.fillStyle = '#ffa94d'; g.beginPath(); g.arc(px + 20 + DIRS[c][0] * 12, py + 20 + DIRS[c][1] * 12, 9, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(px + 20 + DIRS[c][0] * 12, py + 20 + DIRS[c][1] * 12, 4, 0, 7); g.fill(); }
+			if (c === 'R' || c === 'r') { const r = receivers.find(q => q.tx === x && q.ty === y), lit = r && r.lit; g.fillStyle = lit ? '#ffe066' : '#2b3040'; g.beginPath(); g.arc(px + 20, py + 20, 13, 0, 7); g.fill(); g.strokeStyle = lit ? '#fff' : '#ffa94d'; g.lineWidth = 3; g.stroke(); g.fillStyle = lit ? '#fff' : '#ffa94d'; g.beginPath(); g.arc(px + 20, py + 20, 4, 0, 7); g.fill(); }
+		}
 		else if (c === '=') { g.fillStyle = 'rgba(120,200,255,.35)'; g.fillRect(px, py, T, T); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, T - 2, T - 2); g.beginPath(); g.moveTo(px + 8, py + 30); g.lineTo(px + 30, py + 8); g.stroke(); }
 		else if (c === '^') { g.fillStyle = '#4a5368'; g.fillRect(px, py + 8, T, T - 8); g.fillStyle = '#f06595'; rr(px + 2, py + (padT > 0 ? 4 : 0), T - 4, 12, 6); g.fill(); g.fillStyle = '#ffdeeb'; rr(px + 8, py + (padT > 0 ? 6 : 2), T - 16, 4, 2); g.fill(); }
-		else if (c === 'H') {
-			g.globalAlpha = hOpen ? .15 : 1; g.fillStyle = '#74c0fc'; g.fillRect(px + 8, py, T - 16, T);
-			g.fillStyle = '#1c7ed6'; for (let i = 0; i < 4; i++) g.fillRect(px + 8, py + i * 10 + 2, T - 16, 4); g.globalAlpha = 1;
-		}
-		else if (c === 'G') {
-			g.globalAlpha = gateOpen ? .15 : 1; g.fillStyle = '#ffd43b'; g.fillRect(px + 8, py, T - 16, T);
-			g.fillStyle = '#333'; for (let i = 0; i < 4; i++) g.fillRect(px + 8, py + i * 10 + 2, T - 16, 4); g.globalAlpha = 1;
-		}
+		else if (c === 'H') gate(px, py, open.H, '#74c0fc', '#1c7ed6');
+		else if (c === 'h') gate(px, py, open.h, '#b197fc', '#7048e8');
+		else if (c === 'G') gate(px, py, gateOpen, '#ffd43b', '#333');
 	}
-	for (const b of wbtns) { const px = b.tx * T, py = (b.ty + 1) * T; g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = b.down ? '#1c7ed6' : '#74c0fc'; rr(px + 5, py - (b.down ? 7 : 13), T - 10, b.down ? 3 : 9, 3); g.fill(); }
+	for (const b of wbtns) { const px = b.tx * T, py = (b.ty + 1) * T, hi = b.ch === 'H' ? ['#74c0fc', '#1c7ed6'] : ['#b197fc', '#7048e8']; g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = b.down ? hi[1] : hi[0]; rr(px + 5, py - (b.down ? 7 : 13), T - 10, b.down ? 3 : 9, 3); g.fill(); }
 	for (const b of buttons) { const px = b.tx * T, py = (b.ty + 1) * T; g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = b.down ? '#a33' : '#ff4d4d'; rr(px + 7, py - (b.down ? 7 : 13), T - 14, b.down ? 3 : 9, 3); g.fill(); }
 }
 function drawExit() {
@@ -631,17 +878,18 @@ function drawPortal(k) {
 	else { g.strokeStyle = col; g.lineWidth = 4; g.stroke(); }
 	g.restore();
 }
-function drawBot() {
+const SKIN = [['#ffd43b', '#e8a700'], ['#74c0fc', '#1c7ed6'], ['#ffa8a8', '#e03131']];
+function drawBot(p) {
+	const skin = mode === 2 ? SKIN[p.i + 1] : SKIN[0], in_ = p.in;
 	const sq = p.squash * 2, w = p.w * (1 + sq * .3), h = p.h * (1 - sq * .25), x = p.x, y = p.y + (p.h - h) / 2;
+	const d = aimDir(p), dx = d.x, dy = d.y, aiming = in_.aim || in_.ay < -.5 || in_.ay > .5;
 	g.strokeStyle = '#555'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - h / 2); g.lineTo(x, y - h / 2 - 8); g.stroke();
-	g.fillStyle = (in_.aim || in_.ay < -.5 || in_.ay > .5) ? '#51cf66' : '#ff922b'; g.beginPath(); g.arc(x, y - h / 2 - 9, 3.5, 0, 7); g.fill();
-	g.fillStyle = '#ffd43b'; rr(x - w / 2, y - h / 2, w, h, 9); g.fill(); g.strokeStyle = '#e8a700'; g.lineWidth = 2; g.stroke();
-	const ad = aimDir(), ex = in_.aim ? ad.x * 4 : p.face * 4, ey = ad.y * 3;
+	g.fillStyle = aiming ? '#51cf66' : '#ff922b'; g.beginPath(); g.arc(x, y - h / 2 - 9, 3.5, 0, 7); g.fill();
+	g.fillStyle = skin[0]; rr(x - w / 2, y - h / 2, w, h, 9); g.fill(); g.strokeStyle = skin[1]; g.lineWidth = 2; g.stroke();
+	const ex = in_.aim ? dx * 4 : p.face * 4, ey = aiming ? dy * 3 : 0;
 	g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 6 + ex * .5, y - 5, 5.5, 0, 7); g.arc(x + 6 + ex * .5, y - 5, 5.5, 0, 7); g.fill();
 	g.fillStyle = '#222'; g.beginPath(); g.arc(x - 6 + ex, y - 5 + ey, 2.5, 0, 7); g.arc(x + 6 + ex, y - 5 + ey, 2.5, 0, 7); g.fill();
 	g.strokeStyle = '#222'; g.lineWidth = 2; g.beginPath(); g.arc(x + ex * .5, y + 5, 5, .2, Math.PI - .2); g.stroke();
-	// aim arrow, and a sight line while the right stick is held
-	const d = aimDir(), dx = d.x, dy = d.y;
 	if (in_.aim) {
 		const c = cast(p.x, p.y, dx, dy);
 		g.save(); g.setLineDash([6, 8]); g.strokeStyle = c.ok ? 'rgba(40,160,70,.8)' : 'rgba(90,90,90,.5)'; g.lineWidth = 3;
@@ -653,15 +901,37 @@ function drawBot() {
 	g.moveTo(ax + dx * 8, ay + dy * 8); g.lineTo(ax - dy * 5 - dx * 2, ay + dx * 5 - dy * 2); g.lineTo(ax + dy * 5 - dx * 2, ay - dx * 5 - dy * 2); g.fill();
 }
 function text(s, x, y, size, col, align) { g.font = `700 ${size}px system-ui, sans-serif`; g.textAlign = align || 'left'; g.lineWidth = Math.max(3, size / 6); g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(s, x, y); g.fillStyle = col || '#fff'; g.fillText(s, x, y); }
-function pill(label, col, x, y) { g.fillStyle = col; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); g.font = '700 16px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(label, x, y + 6); }
+function drawMenu() {
+	g.fillStyle = '#1d2433'; g.fillRect(0, 0, 960, 560);
+	text('Door Bot', 480, 105, 72, '#ffd43b', 'center');
+	const cards = [['1 Player', 'One robot, both doors', SKIN[0]], ['2 Players', 'Blue door and red door, one each', SKIN[1]]];
+	cards.forEach((c, i) => {
+		const x = 110 + i * 390, sel = menuSel === i;
+		g.fillStyle = sel ? '#34415e' : '#283248'; rr(x, 150, 350, 210, 18); g.fill();
+		g.strokeStyle = sel ? '#ffd43b' : '#46536f'; g.lineWidth = sel ? 5 : 2; g.stroke();
+		const bots = i === 0 ? [SKIN[0]] : [SKIN[1], SKIN[2]];
+		bots.forEach((s, n) => { const bx = x + 175 + (n - (bots.length - 1) / 2) * 60, by = 215 + (sel ? Math.sin(time * 5 + n) * 4 : 0); g.fillStyle = s[0]; rr(bx - 20, by - 26, 40, 52, 12); g.fill(); g.strokeStyle = s[1]; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(bx - 8, by - 8, 7, 0, 7); g.arc(bx + 8, by - 8, 7, 0, 7); g.fill(); g.fillStyle = '#222'; g.beginPath(); g.arc(bx - 6, by - 8, 3, 0, 7); g.arc(bx + 10, by - 8, 3, 0, 7); g.fill(); });
+		text(c[0], x + 175, 300, 34, '#fff', 'center'); text(c[1], x + 175, 332, 15, '#bcd', 'center');
+	});
+	const touch = document.body.classList.contains('touch');
+	text(touch ? 'Tap one to start' : 'Left or right to choose, then A or Space. Or click one.', 480, 400, 19, '#fff', 'center');
+	text(padCount + (padCount === 1 ? ' controller found' : ' controllers found') + (padCount ? '' : '. Press a button on each one.'), 480, 430, 16, padCount ? '#8f8' : '#ffd43b', 'center');
+	if (!touch) {
+		text('Stick: move    A: jump    Right stick: aim    Triggers or X and B: doors    Y: box    Start: redo room    Back: this menu', 480, 478, 13, '#9ab', 'center');
+		text('Keyboard: arrows, Space, Z and X doors, C box, R redo, Esc menu, M music.   Player 2 keys: J L move, I K aim, U jump, O door, P box', 480, 500, 13, '#9ab', 'center');
+		text('2 Players with one controller: the keyboard is player 1 and the controller is player 2.', 480, 522, 13, '#9ab', 'center');
+	}
+}
 let K = 1;
 function draw() {
 	g.setTransform(K, 0, 0, K, 0, 0);
+	if (screen === 'menu') { drawMenu(); return; }
 	drawTiles(); drawExit();
 	for (const s of stars) if (!s.got) { g.fillStyle = '#ffd43b'; star(s.x, s.y + Math.sin(time * 3 + s.x) * 3, 13, Math.sin(time * 2) * .3); g.strokeStyle = '#e8a700'; g.lineWidth = 2; g.stroke(); }
+	for (const [x0, y0, x1, y1] of laserSegs) { g.save(); g.shadowColor = '#ff922b'; g.shadowBlur = 10; g.strokeStyle = '#ffa94d'; g.lineWidth = 5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.restore(); }
 	drawPortal('b'); drawPortal('r');
 	for (const b of beams) { g.globalAlpha = b.t / .18; g.strokeStyle = b.c; g.lineWidth = 5; g.beginPath(); g.moveTo(b.x0, b.y0); g.lineTo(b.x1, b.y1); g.stroke(); g.globalAlpha = 1; }
-	drawBot();
+	for (const q of players) if (!q.done) drawBot(q);
 	for (const b of boxes) {
 		g.fillStyle = '#69db7c'; rr(b.x - 14, b.y - 14, 28, 28, 5); g.fill(); g.strokeStyle = '#2f9e44'; g.lineWidth = 3; g.stroke();
 		g.fillStyle = '#1b4d2b'; g.beginPath(); g.arc(b.x - 5, b.y - 3, 2.2, 0, 7); g.arc(b.x + 5, b.y - 3, 2.2, 0, 7); g.fill();
@@ -672,19 +942,12 @@ function draw() {
 	text(`Room ${levelIdx + 1} of ${LEVELS.length}: ${LEVELS[levelIdx].name}`, 14, 27, 18);
 	g.fillStyle = '#ffd43b'; for (let i = 0; i < stars.length; i++) { g.globalAlpha = i < starsGot ? 1 : .3; star(940 - i * 26, 22, 10, 0); } g.globalAlpha = 1;
 	if (roomT > HINT_AFTER) { g.globalAlpha = Math.min(1, roomT - HINT_AFTER); text(LEVELS[levelIdx].hint, 480, 550, 15, '#fff', 'center'); g.globalAlpha = 1; }
-	if (started && (!ac || ac.state !== 'running')) text('Click or press a key to turn the sound on', 480, 52, 15, '#ffd43b', 'center');
-	if (winT > 0 && !allDone) text('Yay!', 480, 250, 80, '#ffd43b', 'center');
-	if (!started || allDone) {
+	if (!ac || ac.state !== 'running') text('Click or press a key to turn the sound on', 480, 52, 15, '#ffd43b', 'center');
+	if (winT > 0 && screen === 'play') text('Yay!', 480, 250, 80, '#ffd43b', 'center');
+	if (screen === 'done') {
 		g.fillStyle = 'rgba(20,28,45,.82)'; g.fillRect(0, 0, 960, 560);
-		text(allDone ? 'You did it!' : 'Door Bot', 480, 150, 76, '#ffd43b', 'center');
-		if (allDone) { text('Press any button to play again', 480, 230, 24, '#fff', 'center'); return; }
-		const isT = document.body.classList.contains('touch');
-		if (isT) { text('Tap to start!', 480, 300, 40, '#fff', 'center'); text('Arrows move and aim. Blue and red buttons shoot doors.', 480, 350, 20, '#bcd', 'center'); return; }
-		const rows = [['Move', 'Stick or arrows'], ['Jump', 'A or Space'], ['Blue door', 'Left trigger, X button, or Z'], ['Red door', 'Right trigger, B button, or X key'], ['Aim', 'Right stick, any direction'], ['Pick up or drop a box', 'Y or C'], ['Start the room over', 'Start button or R'], ['Music on or off', 'M']];
-		rows.forEach((r, i) => { text(r[0], 440, 200 + i * 31, 20, '#fff', 'right'); text(r[1], 470, 200 + i * 31, 20, '#bcd', 'left'); });
-		pill('X', BLUE, 250, 256); pill('B', RED, 250, 287);
-		text(padName ? 'Controller found. Press any button to start!' : 'Press a button on your controller, or any key', 480, 470, 22, padName ? '#8f8' : '#ffd43b', 'center');
-		if (padName) text(padName.slice(0, 70), 480, 500, 13, '#89a', 'center');
+		text('You did it!', 480, 220, 76, '#ffd43b', 'center');
+		text('Press any button to play again, or Back or Esc for the menu', 480, 290, 22, '#fff', 'center');
 	}
 }
 
@@ -705,7 +968,12 @@ addEventListener('resize', fit); fit();
 document.getElementById('mu').addEventListener('click', () => { wake(); toggleMusic(); cv.focus(); });
 if (!music.on) document.getElementById('mu').textContent = 'Music: off';
 document.getElementById('fs').addEventListener('click', () => { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} cv.focus(); });
-window.__game = { p, load, in_, get portals() { return portals; }, get levelIdx() { return levelIdx; }, get winT() { return winT; }, shoot, keys, grab, get boxes() { return boxes; }, get hOpen() { return hOpen; }, get roomT() { return roomT; } };
+window.__game = {
+	load, setMode, startGame, keys, grab: () => grab(players[0]), shoot: k => shoot(players[0], k), cast,
+	get p() { return players[0]; }, get players() { return players; }, get in_() { return players[0].in; }, get portals() { return portals; },
+	get levelIdx() { return levelIdx; }, get winT() { return winT; }, get boxes() { return boxes; }, get hOpen() { return open.H; }, get open() { return open; },
+	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, SOLO, COOP,
+};
 load(0);
 requestAnimationFrame(frame);
 setInterval(musicTick, 40);

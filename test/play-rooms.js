@@ -9,7 +9,7 @@ global.requestAnimationFrame=noop; global.setInterval=noop; Object.definePropert
 let src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').match(/<script>([\s\S]*)<\/script>/)[1]+'\n;global.T_={update,draw,keys,kq:()=>kq,pushKey:k=>{kq.push(k)},LEVELS};';
 eval(src);
 const G=window.__game, {update,draw,keys,pushKey,LEVELS}=global.T_;
-for(const L of LEVELS) for(const r of L.map) if(r.length!==24||L.map.length!==14) console.log('BAD ROW',L.name,r.length);
+for(const L of [...G.SOLO,...G.COOP]) for(const r of L.map) if(r.length!==24||L.map.length!==14) console.log('BAD ROW',L.name,r.length);
 const run=s=>{for(let i=0;i<s*60;i++){update(1/60);} draw();};
 const tap=k=>{pushKey(k);update(1/60);};
 const st=()=>`x=${Math.round(G.p.x)} y=${Math.round(G.p.y)} lvl=${G.levelIdx} win=${G.winT>0}`;
@@ -69,14 +69,50 @@ keys.ArrowLeft=true; run(.02); keys.ArrowLeft=false; G.p.vx=0; G.p.x=(Math.floor
 let n=0; until(()=>{ if(G.p.vy>1200&&G.p.y<170&&G.p.y>50){tap('KeyZ'); return true;} return false;},900); console.log('R11 blue', JSON.stringify(G.portals.b), 'vy', Math.round(G.p.vy));
 until(()=>G.p.x<100,300); console.log('R11 exit speed', Math.round(G.p.vx)); keys.ArrowRight=true; console.log('R11 end', until(()=>G.winT>0,400), st()); keys.ArrowRight=false;
 G.load(10); G.portals.b={tx:0,ty:2,nx:1,ny:0}; G.portals.r={tx:3,ty:12,nx:0,ny:-1}; keys.ArrowRight=true; tap('Space'); run(4); keys.ArrowRight=false; console.log('R11 slow walk-in (should be false)', G.winT>0);
-// 12 All together
-G.load(11); keys.ArrowLeft=true; run(.05); keys.ArrowLeft=false; tap('KeyZ'); keys.ArrowRight=true; until(()=>G.p.x>3.3*40); tap('KeyC'); until(()=>G.p.x>4.9*40); keys.ArrowRight=false; G.p.vx=0;
-until(()=>G.p.vy<0&&G.p.vy>-150); tap('KeyX'); console.log('R12 red', JSON.stringify(G.portals.r), 'held', G.boxes[0].held);
-keys.ArrowLeft=true; until(()=>G.p.x>500,900); keys.ArrowLeft=false; keys.ArrowRight=true; until(()=>G.p.x>18.4*40); keys.ArrowRight=false; tap('KeyC'); run(.5); console.log('R12 gate', G.hOpen);
-keys.ArrowRight=true; console.log('R12 end', until(()=>G.winT>0,300), st()); keys.ArrowRight=false;
-
 // ---- right-stick aiming
 G.load(0); G.in_.aim={x:Math.SQRT1_2,y:-Math.SQRT1_2}; G.shoot('b'); console.log('aim up-right from start', JSON.stringify(G.portals.b));
 G.in_.aim={x:-1,y:0}; G.shoot('r'); console.log('aim left', JSON.stringify(G.portals.r)); G.in_.aim=null;
 G.load(9); let hits=0; for(let x=60;x<660;x+=10) for(let a=0;a<90;a+=.5){ G.p.x=x; G.p.y=463; G.in_.aim={x:Math.cos(a*Math.PI/180),y:-Math.sin(a*Math.PI/180)}; G.portals.r=null; G.shoot('r'); if(G.portals.r&&G.portals.r.tx===23) hits++; }
 G.in_.aim=null; console.log('R10 floor shots that reach the far wall:', hits);
+
+// ---- room 11: no door on the ceiling over the ledge
+G.load(10); let over=0; for(let x=60;x<500;x+=8) for(let a=1;a<180;a+=.5){ G.p.x=x; G.p.y=463; G.in_.aim={x:Math.cos(a*Math.PI/180),y:-Math.sin(a*Math.PI/180)}; G.portals.r=null; G.shoot('r'); const q=G.portals.r; if(q&&(q.tx>=12||(q.nx===-1))) over++; }
+G.in_.aim=null; console.log('R11 doors reachable over or on the ledge (should be 0):', over);
+// ---- room 12 Light the way
+G.load(11); run(.1); console.log('R12 gate before (should be false)', G.open.H);
+G.in_.aim={x:Math.SQRT1_2,y:-Math.SQRT1_2}; G.p.x=357; G.shoot('b'); G.in_.aim=null; console.log('R12 45-degree shot', JSON.stringify(G.portals.b));
+G.portals.r={tx:8,ty:12,nx:0,ny:-1}; G.p.x=500; run(.1); console.log('R12 gate with light', G.open.H);
+keys.ArrowRight=true; console.log('R12 end', until(()=>G.winT>0,600), st()); keys.ArrowRight=false;
+G.load(11); G.portals.b={tx:17,ty:3,nx:-1,ny:0}; G.portals.r={tx:7,ty:12,nx:0,ny:-1}; run(.1); console.log('R12 door one square off (should be false)', G.open.H);
+// ---- room 13 Box drop
+G.load(12); keys.ArrowRight=true; until(()=>G.p.x>5.3*40); keys.ArrowRight=false; run(.2); keys.ArrowDown=true; tap('KeyX'); keys.ArrowDown=false; run(.1);
+console.log('R13 red under box', JSON.stringify(G.portals.r), 'box col', Math.floor(G.boxes[0].x/40));
+keys.ArrowRight=true; until(()=>G.p.x>317); keys.ArrowRight=false; G.p.x=317; G.p.vx=0; tap('KeyX'); console.log('R13 wall shot with gate shut (should stay on floor)', JSON.stringify(G.portals.r));
+G.portals.r={tx:5,ty:12,nx:0,ny:-1};
+keys.ArrowUp=true; keys.ArrowRight=true; tap('KeyZ'); keys.ArrowUp=false; keys.ArrowRight=false; G.p.vx=0; run(1.2);
+console.log('R13 blue', JSON.stringify(G.portals.b), 'box col', Math.floor(G.boxes[0].x/40), 'row', Math.floor(G.boxes[0].y/40), 'gate', G.open.H);
+G.p.x=317; keys.ArrowRight=true; run(.03); keys.ArrowRight=false; G.p.vx=0; tap('KeyX'); console.log('R13 red through open gate', JSON.stringify(G.portals.r));
+keys.ArrowLeft=true; run(.03); keys.ArrowLeft=false; tap('KeyZ'); console.log('R13 blue near', JSON.stringify(G.portals.b));
+keys.ArrowLeft=true; console.log('R13 end', until(()=>G.winT>0,600), st()); keys.ArrowLeft=false;
+// ---- room 14 Power plant
+G.load(13); G.portals.r={tx:9,ty:12,nx:0,ny:-1}; run(.2); G.portals.b={tx:18,ty:0,nx:0,ny:1}; run(1.2);
+console.log('R14 box col', Math.floor(G.boxes[0].x/40), 'gate with box only (should be false)', G.open.H);
+G.p.x=237; G.in_.aim={x:Math.SQRT1_2,y:-Math.SQRT1_2}; G.shoot('b'); G.in_.aim=null; console.log('R14 45-degree shot', JSON.stringify(G.portals.b));
+G.p.x=300; G.portals.r={tx:5,ty:12,nx:0,ny:-1}; run(.2); console.log('R14 gate with box and light', G.open.H);
+keys.ArrowLeft=true; G.p.x=180; console.log('R14 end', until(()=>G.winT>0,600), st()); keys.ArrowLeft=false;
+// ---- two players
+G.setMode(2); const P=()=>G.players;
+G.load(3); run(.1); console.log('C4 start: two bots', P().length, 'gate', G.open.H);
+P()[0].x=7.5*40; run(.1); console.log('C4 P1 on button', G.open.H); P()[1].x=15*40; run(.1); P()[0].x=3*40; run(.2); console.log('C4 P1 steps off (should be false)', G.open.H);
+G.portals.b={tx:0,ty:11,nx:1,ny:0}; G.portals.r={tx:23,ty:11,nx:-1,ny:0}; keys.ArrowLeft=true; until(()=>P()[0].x>800,300); keys.ArrowLeft=false;
+console.log('C4 P1 through the doors', Math.round(P()[0].x)); P()[0].x=20.5*40; run(.05); console.log('C4 one bot at exit: win yet? (should be false)', G.winT>0, 'done', P()[0].done);
+P()[1].x=20.5*40; run(.05); console.log('C4 end', G.winT>0);
+G.load(4); P()[0].x=7.5*40; P()[1].x=10.5*40; run(.1); console.log('C5 both bots on buttons', G.open.H); P()[1].x=9*40; run(.1); console.log('C5 one bot only (should be false)', G.open.H);
+G.boxes[0].x=10.5*40; run(.3); console.log('C5 bot plus box', G.open.H);
+G.load(6); run(.1); console.log('C7 before (should be false)', G.open.H, 'P2 col', Math.floor(P()[1].x/40));
+G.portals.b={tx:11,ty:3,nx:-1,ny:0}; G.portals.r={tx:17,ty:12,nx:0,ny:-1}; P()[1].x=14.5*40; run(.2); console.log('C7 light through both doors', G.open.H);
+P()[0].x=21.5*40; P()[1].x=21.5*40; run(.05); console.log('C7 end', G.winT>0);
+// each player shoots only their own colour
+G.load(0); G.portals.b=null; G.portals.r=null; keys.KeyZ=true; pushKey('KeyZ'); pushKey('KeyX'); update(1/60); keys.KeyZ=false; console.log('2P: player 1 keys make only blue', !!G.portals.b, !G.portals.r);
+pushKey('KeyO'); update(1/60); console.log('2P: player 2 key makes red', !!G.portals.r);
+G.setMode(1);
