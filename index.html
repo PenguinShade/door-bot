@@ -332,7 +332,7 @@ function musicTick() {
 	if (!music.on) { music.next = 0; return; }
 	const spb = 60 / 104 / 4;
 	if (music.next < ac.currentTime) music.next = ac.currentTime + .05;
-	while (music.next < ac.currentTime + .3) { musicStep(music.step, music.next); music.next += spb; music.step = (music.step + 1) % 256; }
+	while (music.next < ac.currentTime + .4) { musicStep(music.step, music.next); music.next += spb; music.step = (music.step + 1) % 256; }
 }
 function toggleMusic() {
 	music.on = !music.on;
@@ -689,7 +689,7 @@ function draw() {
 let last = performance.now();
 function frame(now) {
 	const dt = Math.min(.05, (now - last) / 1000); last = now;
-	update(dt); draw(); musicTick();
+	update(dt); draw();
 	requestAnimationFrame(frame);
 }
 function fit() {
@@ -706,6 +706,7 @@ document.getElementById('fs').addEventListener('click', () => { try { document.d
 window.__game = { p, load, in_, get portals() { return portals; }, get levelIdx() { return levelIdx; }, get winT() { return winT; }, shoot, keys, grab, get boxes() { return boxes; }, get hOpen() { return hOpen; } };
 load(0);
 requestAnimationFrame(frame);
+setInterval(musicTick, 40);
 try {
 	fetch('version.json', { cache: 'no-cache' }).then(r => r.json()).then(v => {
 		if (!v || !v.pushedAt) return;
