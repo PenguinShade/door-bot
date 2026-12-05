@@ -16,6 +16,8 @@ The whole game is `index.html`. Open it in a browser to play.
 | Pick up or drop a box | Y | C | Box |
 | Start the room over | Start | R | Round arrow |
 
+Press M, or the Music button, to turn the music on or off. A browser only starts sound after a click or a key press, so a controller alone can't start it.
+
 ## Test
 
 `node test/play-rooms.js` plays each room without a browser.

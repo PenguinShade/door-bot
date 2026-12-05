@@ -23,12 +23,16 @@
 	#turn { display: none; position: fixed; inset: 0; background: #1d2433; color: #fff; font: 700 24px system-ui, sans-serif; align-items: center; justify-content: center; text-align: center; padding: 20px; }
 	@media (orientation: portrait) { body.touch #turn { display: flex; } }
 	#stamp { position: fixed; left: 6px; bottom: 3px; font: 11px system-ui, sans-serif; color: #ffffff99; pointer-events: none; z-index: 3; }
+	#mu { position: fixed; right: 110px; bottom: 10px; font-size: 14px; padding: 6px 10px; border-radius: 8px; border: 0; background: #ffffff22; color: #fff; cursor: pointer; z-index: 2; }
+	body.touch #mu { top: 8px; bottom: auto; right: 70px; opacity: .6; }
+	body.touch #fs { left: 50%; right: auto !important; transform: translateX(-50%) !important; }
 	#fs { position: fixed; right: 10px; bottom: 10px; font-size: 14px; padding: 6px 10px; z-index: 2; border-radius: 8px; border: 0; background: #ffffff22; color: #fff; cursor: pointer; }
 </style>
 </head>
 <body>
 <canvas id="c" width="960" height="560" tabindex="0"></canvas>
 <button id="fs">Full screen</button>
+<button id="mu">Music: on</button>
 <div id="stamp">Not pushed</div>
 <div id="touch">
 	<div class="tb" id="tl" data-k="ArrowLeft">&#9664;</div>
@@ -274,6 +278,68 @@ function beep(f0, f1, dur, type, vol) {
 	} catch (e) {}
 }
 
+/* ---------- music: an original 8-bar loop, made from oscillators ---------- */
+const music = { on: true, next: 0, step: 0, out: null, send: null, noise: null };
+try { music.on = localStorage.getItem('doorbot-music') !== 'off'; } catch (e) {}
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const CHORDS = [[45, 57, 60, 64, 67], [41, 53, 57, 60, 64], [48, 55, 60, 64, 69], [43, 55, 59, 62, 64]]; // bass, then four arp notes
+const ARP = [1, 3, 2, 4, 3, 2, 4, 1, 2, 4, 3, 1, 4, 2, 3, 4];
+const LEAD = [76, 0, 0, 72, 0, 0, 74, 0, 76, 0, 0, 79, 0, 0, 76, 0, 74, 0, 0, 72, 0, 0, 69, 0, 72, 0, 0, 0, 0, 0, 0, 0];
+function musicSetup() {
+	music.out = ac.createGain(); music.out.gain.value = .55; music.out.connect(ac.destination);
+	const d = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain();
+	d.delayTime.value = 60 / 104 * .75; fb.gain.value = .35; wet.gain.value = .5;
+	music.send = ac.createGain(); music.send.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(music.out);
+	const buf = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate), ch = buf.getChannelData(0);
+	for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+	music.noise = buf;
+}
+function note(t, f, dur, type, vol, cut, echo) {
+	const o = ac.createOscillator(), a = ac.createGain(), fl = ac.createBiquadFilter();
+	o.type = type; o.frequency.setValueAtTime(f, t);
+	fl.type = 'lowpass'; fl.frequency.setValueAtTime(cut, t); fl.frequency.exponentialRampToValueAtTime(Math.max(200, cut * .3), t + dur);
+	a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(vol, t + .008); a.gain.exponentialRampToValueAtTime(.0005, t + dur);
+	o.connect(fl); fl.connect(a); a.connect(music.out); if (echo) a.connect(music.send);
+	o.start(t); o.stop(t + dur + .03);
+}
+function drum(t, kind) {
+	if (kind === 'kick') {
+		const o = ac.createOscillator(), a = ac.createGain();
+		o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + .12);
+		a.gain.setValueAtTime(.22, t); a.gain.exponentialRampToValueAtTime(.001, t + .16);
+		o.connect(a); a.connect(music.out); o.start(t); o.stop(t + .18);
+	} else {
+		const n = ac.createBufferSource(), a = ac.createGain(), fl = ac.createBiquadFilter();
+		n.buffer = music.noise; fl.type = 'highpass'; fl.frequency.value = kind === 'snare' ? 1800 : 7000;
+		a.gain.setValueAtTime(kind === 'snare' ? .07 : .035, t); a.gain.exponentialRampToValueAtTime(.001, t + (kind === 'snare' ? .12 : .04));
+		n.connect(fl); fl.connect(a); a.connect(music.out); n.start(t); n.stop(t + .15);
+	}
+}
+function musicStep(i, t) {
+	const bar = Math.floor(i / 16), s = i % 16, c = CHORDS[Math.floor(bar / 2) % 4], lap = Math.floor(i / 128) % 2;
+	if (s % 4 === 0) drum(t, 'kick');
+	if (s % 4 === 2) drum(t, 'hat');
+	if (bar % 2 === 1 && (s === 4 || s === 12)) drum(t, 'snare');
+	if ([0, 3, 6, 8, 11, 14].includes(s)) note(t, hz(c[0]), .2, 'sawtooth', .1, 700, false);
+	note(t, hz(c[ARP[s]] + (bar % 4 === 3 && s > 11 ? 12 : 0)), .13, 'square', .035, 2600, true);
+	const l = LEAD[i % 32];
+	if (lap === 1 && l) note(t, hz(l), .32, 'triangle', .07, 3000, true);
+}
+function musicTick() {
+	if (!ac || ac.state !== 'running' || !started) return;
+	if (!music.out) musicSetup();
+	music.out.gain.value = music.on ? .55 : 0;
+	if (!music.on) { music.next = 0; return; }
+	const spb = 60 / 104 / 4;
+	if (music.next < ac.currentTime) music.next = ac.currentTime + .05;
+	while (music.next < ac.currentTime + .3) { musicStep(music.step, music.next); music.next += spb; music.step = (music.step + 1) % 256; }
+}
+function toggleMusic() {
+	music.on = !music.on;
+	try { localStorage.setItem('doorbot-music', music.on ? 'on' : 'off'); } catch (e) {}
+	const b = document.getElementById('mu'); if (b) b.textContent = music.on ? 'Music: on' : 'Music: off';
+}
+
 /* ---------- input ---------- */
 const keys = {}, in_ = { ax: 0, ay: 0, jump: false, jumpHeld: false, blue: false, red: false, restart: false, next: false, prev: false, any: false };
 let kq = [], padPrev = [], padName = '';
@@ -284,7 +350,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-addEventListener('pointerdown', () => { wake(); kq.push('Click'); });
+addEventListener('pointerdown', e => { wake(); if (!(e.target && e.target.tagName === 'BUTTON')) kq.push('Click'); });
 function touchOn() { document.body.classList.add('touch'); fit(); }
 if (matchMedia('(pointer: coarse)').matches) document.addEventListener('DOMContentLoaded', touchOn);
 addEventListener('touchstart', touchOn, { once: true, passive: true });
@@ -308,6 +374,7 @@ function readInput() {
 		if (k === 'KeyX' || k === 'KeyK') red = true;
 		if (k === 'KeyR') restart = true;
 		if (k === 'KeyC') grab = true;
+		if (k === 'KeyM') toggleMusic();
 		if (k === 'KeyN') next = true;
 		if (k === 'KeyP') prev = true;
 	}
@@ -603,6 +670,7 @@ function draw() {
 	text(`Room ${levelIdx + 1} of ${LEVELS.length}: ${LEVELS[levelIdx].name}`, 14, 27, 18);
 	g.fillStyle = '#ffd43b'; for (let i = 0; i < stars.length; i++) { g.globalAlpha = i < starsGot ? 1 : .3; star(940 - i * 26, 22, 10, 0); } g.globalAlpha = 1;
 	text(LEVELS[levelIdx].hint, 480, 550, 15, '#fff', 'center');
+	if (started && (!ac || ac.state !== 'running')) text('Click or press a key to turn the sound on', 480, 52, 15, '#ffd43b', 'center');
 	if (winT > 0 && !allDone) text('Yay!', 480, 250, 80, '#ffd43b', 'center');
 	if (!started || allDone) {
 		g.fillStyle = 'rgba(20,28,45,.82)'; g.fillRect(0, 0, 960, 560);
@@ -610,9 +678,9 @@ function draw() {
 		if (allDone) { text('Press any button to play again', 480, 230, 24, '#fff', 'center'); return; }
 		const isT = document.body.classList.contains('touch');
 		if (isT) { text('Tap to start!', 480, 300, 40, '#fff', 'center'); text('Arrows move and aim. Blue and red buttons shoot doors.', 480, 350, 20, '#bcd', 'center'); return; }
-		const rows = [['Move', 'Stick or arrows'], ['Jump', 'A or Space'], ['Blue door', 'Left trigger, X button, or Z'], ['Red door', 'Right trigger, B button, or X key'], ['Aim', 'Right stick, any direction'], ['Pick up or drop a box', 'Y or C'], ['Start the room over', 'Start button or R']];
-		rows.forEach((r, i) => { text(r[0], 440, 205 + i * 34, 20, '#fff', 'right'); text(r[1], 470, 205 + i * 34, 20, '#bcd', 'left'); });
-		pill('X', BLUE, 250, 266); pill('B', RED, 250, 300);
+		const rows = [['Move', 'Stick or arrows'], ['Jump', 'A or Space'], ['Blue door', 'Left trigger, X button, or Z'], ['Red door', 'Right trigger, B button, or X key'], ['Aim', 'Right stick, any direction'], ['Pick up or drop a box', 'Y or C'], ['Start the room over', 'Start button or R'], ['Music on or off', 'M']];
+		rows.forEach((r, i) => { text(r[0], 440, 200 + i * 31, 20, '#fff', 'right'); text(r[1], 470, 200 + i * 31, 20, '#bcd', 'left'); });
+		pill('X', BLUE, 250, 256); pill('B', RED, 250, 287);
 		text(padName ? 'Controller found. Press any button to start!' : 'Press a button on your controller, or any key', 480, 470, 22, padName ? '#8f8' : '#ffd43b', 'center');
 		if (padName) text(padName.slice(0, 70), 480, 500, 13, '#89a', 'center');
 	}
@@ -621,7 +689,7 @@ function draw() {
 let last = performance.now();
 function frame(now) {
 	const dt = Math.min(.05, (now - last) / 1000); last = now;
-	update(dt); draw();
+	update(dt); draw(); musicTick();
 	requestAnimationFrame(frame);
 }
 function fit() {
@@ -632,6 +700,8 @@ function fit() {
 	if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
 }
 addEventListener('resize', fit); fit();
+document.getElementById('mu').addEventListener('click', () => { wake(); toggleMusic(); cv.focus(); });
+if (!music.on) document.getElementById('mu').textContent = 'Music: off';
 document.getElementById('fs').addEventListener('click', () => { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} cv.focus(); });
 window.__game = { p, load, in_, get portals() { return portals; }, get levelIdx() { return levelIdx; }, get winT() { return winT; }, shoot, keys, grab, get boxes() { return boxes; }, get hOpen() { return hOpen; } };
 load(0);
