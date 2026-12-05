@@ -22,12 +22,14 @@
 	#tre { right: 14px; top: 8px; width: 44px; height: 44px; font-size: 20px; }
 	#turn { display: none; position: fixed; inset: 0; background: #1d2433; color: #fff; font: 700 24px system-ui, sans-serif; align-items: center; justify-content: center; text-align: center; padding: 20px; }
 	@media (orientation: portrait) { body.touch #turn { display: flex; } }
+	#stamp { position: fixed; left: 6px; bottom: 3px; font: 11px system-ui, sans-serif; color: #ffffff99; pointer-events: none; z-index: 3; }
 	#fs { position: fixed; right: 10px; bottom: 10px; font-size: 14px; padding: 6px 10px; z-index: 2; border-radius: 8px; border: 0; background: #ffffff22; color: #fff; cursor: pointer; }
 </style>
 </head>
 <body>
 <canvas id="c" width="960" height="560" tabindex="0"></canvas>
 <button id="fs">Full screen</button>
+<div id="stamp">Not pushed</div>
 <div id="touch">
 	<div class="tb" id="tl" data-k="ArrowLeft">&#9664;</div>
 	<div class="tb" id="tr" data-k="ArrowRight">&#9654;</div>
@@ -634,6 +636,13 @@ document.getElementById('fs').addEventListener('click', () => { try { document.d
 window.__game = { p, load, in_, get portals() { return portals; }, get levelIdx() { return levelIdx; }, get winT() { return winT; }, shoot, keys, grab, get boxes() { return boxes; }, get hOpen() { return hOpen; } };
 load(0);
 requestAnimationFrame(frame);
+try {
+	fetch('version.json', { cache: 'no-cache' }).then(r => r.json()).then(v => {
+		if (!v || !v.pushedAt) return;
+		const when = new Date(v.pushedAt).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' });
+		document.getElementById('stamp').textContent = 'Updated ' + when;
+	}).catch(() => {});
+} catch (e) {}
 </script>
 </body>
 </html>
