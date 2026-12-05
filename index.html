@@ -548,7 +548,7 @@ function toggleMusic() {
 
 
 /* ---------- input ---------- */
-const keys = {}, G_ = { restart: false, menu: false, next: false, prev: false, any: false, confirm: false, left: false, right: false, click: null };
+const keys = {}, G_ = { restart: false, menu: false, next: false, prev: false, any: false, confirm: false, left: false, right: false, up: false, down: false, click: null };
 let kq = [], clicks = [], padPrev = {};
 addEventListener('keydown', e => {
 	if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
@@ -607,7 +607,9 @@ function padInput(gp) {
 	const dir = o.ax < -.5 ? -1 : o.ax > .5 ? 1 : 0;
 	if (dir && dir !== prev.sx) { if (dir < 0) G_.left = true; else G_.right = true; }
 	for (let i = 0; i < gp.buttons.length; i++) if (edge(i)) { G_.any = true; wake(); }
-	padPrev[gp.index] = { b: gp.buttons.map((_, i) => b(i)), sx: dir };
+	const dirY = o.ay < -.5 ? -1 : o.ay > .5 ? 1 : 0;
+	if (dirY && dirY !== prev.sy) { if (dirY < 0) G_.up = true; else G_.down = true; }
+	padPrev[gp.index] = { b: gp.buttons.map((_, i) => b(i)), sx: dir, sy: dirY };
 	return o;
 }
 function merge(a, b) {
@@ -619,7 +621,7 @@ function merge(a, b) {
 }
 function readInput() {
 	const pressed = kq; kq = [];
-	Object.assign(G_, { restart: false, menu: false, next: false, prev: false, confirm: false, left: false, right: false, click: clicks.shift() || null });
+	Object.assign(G_, { restart: false, menu: false, next: false, prev: false, confirm: false, left: false, right: false, up: false, down: false, click: clicks.shift() || null });
 	G_.any = pressed.length > 0 || !!G_.click;
 	for (const k of pressed) {
 		if (k === 'KeyR') G_.restart = true;
@@ -630,6 +632,8 @@ function readInput() {
 		if (k === 'Space' || k === 'Enter') G_.confirm = true;
 		if (k === 'ArrowLeft' || k === 'KeyA') G_.left = true;
 		if (k === 'ArrowRight' || k === 'KeyD') G_.right = true;
+		if (k === 'ArrowUp' || k === 'KeyW') G_.up = true;
+		if (k === 'ArrowDown' || k === 'KeyS') G_.down = true;
 	}
 	let pads = [];
 	try { pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(q => q && q.connected && q.buttons.length) : []; } catch (e) {}
@@ -846,10 +850,16 @@ function gates() {
 		if (open[ch] !== was) beep(open[ch] ? 200 : 800, open[ch] ? 800 : 200, .3, 'sawtooth', .07);
 	}
 }
-function startGame(m) {
+const ROOMS = [SOLO, COOP], menuRoom = [null, null];
+function pickRoom(i) { // the room the menu will start mode i + 1 in: the one picked, else where they left off
+	if (menuRoom[i] != null) return menuRoom[i];
+	let r = 0; try { r = parseInt(localStorage.getItem('doorbot-room-' + (i + 1)) || '0', 10) || 0; } catch (e) {}
+	return r < ROOMS[i].length ? r : 0;
+}
+const chip = (i, n) => ({ x: 117 + i * 390 + (n % 7) * 48, y: 370 + Math.floor(n / 7) * 38, w: 44, h: 32 });
+function startGame(m, room) {
 	setMode(m); screen = 'play'; wake();
-	let i = 0; try { i = parseInt(localStorage.getItem('doorbot-room-' + m) || '0', 10) || 0; } catch (e) {}
-	load(i < LEVELS.length ? i : 0);
+	load(room != null ? room : pickRoom(m - 1)); menuRoom[m - 1] = null;
 }
 function update(dt) {
 	time += dt;
@@ -857,7 +867,13 @@ function update(dt) {
 	if (screen === 'menu') {
 		if (G_.left) menuSel = 0;
 		if (G_.right) menuSel = 1;
-		if (G_.click) startGame(G_.click.x < 480 ? 1 : 2);
+		const n = ROOMS[menuSel].length;
+		if (G_.up) menuRoom[menuSel] = (pickRoom(menuSel) + n - 1) % n;
+		if (G_.down) menuRoom[menuSel] = (pickRoom(menuSel) + 1) % n;
+		let hit = null;
+		if (G_.click) for (let i = 0; i < 2; i++) for (let k = 0; k < ROOMS[i].length; k++) { const c = chip(i, k); if (G_.click.x >= c.x && G_.click.x < c.x + c.w && G_.click.y >= c.y - 3 && G_.click.y < c.y + c.h + 3) hit = [i, k]; }
+		if (hit) startGame(hit[0] + 1, hit[1]);
+		else if (G_.click) startGame(G_.click.x < 480 ? 1 : 2);
 		else if (G_.confirm) startGame(menuSel + 1);
 		return;
 	}
@@ -986,13 +1002,19 @@ function drawMenu() {
 		bots.forEach((s, n) => { const bx = x + 175 + (n - (bots.length - 1) / 2) * 60, by = 215 + (sel ? Math.sin(time * 5 + n) * 4 : 0); g.fillStyle = s[0]; rr(bx - 20, by - 26, 40, 52, 12); g.fill(); g.strokeStyle = s[1]; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(bx - 8, by - 8, 7, 0, 7); g.arc(bx + 8, by - 8, 7, 0, 7); g.fill(); g.fillStyle = '#222'; g.beginPath(); g.arc(bx - 6, by - 8, 3, 0, 7); g.arc(bx + 10, by - 8, 3, 0, 7); g.fill(); });
 		text(c[0], x + 175, 300, 34, '#fff', 'center'); text(c[1], x + 175, 332, 15, '#bcd', 'center');
 	});
+	for (let i = 0; i < 2; i++) for (let k = 0; k < ROOMS[i].length; k++) {
+		const c = chip(i, k), on = pickRoom(i) === k;
+		g.fillStyle = on ? (menuSel === i ? '#ffd43b' : '#8a7a3a') : '#283248'; rr(c.x, c.y, c.w, c.h, 8); g.fill();
+		g.strokeStyle = '#46536f'; g.lineWidth = 2; g.stroke();
+		g.font = '700 16px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = on ? '#1d2433' : '#cdd6e6'; g.fillText(String(k + 1), c.x + c.w / 2, c.y + 22);
+	}
 	const touch = document.body.classList.contains('touch');
-	text(touch ? 'Tap one to start' : 'Left or right to choose, then A or Space. Or click one.', 480, 400, 19, '#fff', 'center');
-	text(padCount + (padCount === 1 ? ' controller found' : ' controllers found') + (padCount ? '' : '. Press a button on each one.'), 480, 430, 16, padCount ? '#8f8' : '#ffd43b', 'center');
+	text(touch ? 'Tap a card to carry on, or tap a number to start at that room' : 'Left or right: 1 or 2 players.  Up or down: room.  A or Space: start.  Or click a card or a number.', 480, 470, 17, '#fff', 'center');
+	text(`Starting at room ${pickRoom(menuSel) + 1}: ${ROOMS[menuSel][pickRoom(menuSel)].name}` + '      ' + padCount + (padCount === 1 ? ' controller found' : ' controllers found') + (padCount ? '' : '. Press a button on each one.'), 480, 494, 15, padCount ? '#8f8' : '#ffd43b', 'center');
 	if (!touch) {
-		text('Stick: move    A: jump    Right stick: aim    Left and right trigger: your two doors    Y: box    Start: redo room    Back: this menu', 480, 478, 13, '#9ab', 'center');
-		text('Keyboard: arrows, Space, Z and X doors, C box, R redo, Esc menu, M music.   Player 2 keys: J L move, I K aim, U jump, O and P doors, H box', 480, 500, 13, '#9ab', 'center');
-		text('2 Players with one controller: the keyboard is player 1 and the controller is player 2.', 480, 522, 13, '#9ab', 'center');
+		text('Stick: move    A: jump    Right stick: aim    Left and right trigger: your two doors    Y: box    Start: redo room    Back: this menu', 480, 518, 12, '#9ab', 'center');
+		text('Keyboard: arrows, Space, Z and X doors, C box, R redo, Esc menu, M music.   Player 2 keys: J L move, I K aim, U jump, O and P doors, H box', 480, 535, 12, '#9ab', 'center');
+		text('2 Players with one controller: the keyboard is player 1 and the controller is player 2.', 480, 552, 12, '#9ab', 'center');
 	}
 }
 let K = 1;
@@ -1051,7 +1073,7 @@ window.__game = {
 	load, setMode, startGame, keys, grab: () => grab(players[0]), shoot: k => shoot(players[0], k), cast,
 	get p() { return players[0]; }, get players() { return players; }, get in_() { return players[0].in; }, get portals() { return portals; },
 	get levelIdx() { return levelIdx; }, get winT() { return winT; }, get boxes() { return boxes; }, get hOpen() { return open.H; }, get open() { return open; },
-	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, get streamSegs() { return streamSegs; }, SOLO, COOP,
+	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, T_click: c => clicks.push(c), get streamSegs() { return streamSegs; }, SOLO, COOP,
 };
 load(0);
 requestAnimationFrame(frame);

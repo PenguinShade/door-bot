@@ -184,3 +184,9 @@ console.log('C10 blue doors from the slab', JSON.stringify(G.portals.b1), JSON.s
 G.boxes[0].x=600; G.boxes[0].y=300; run(.5); console.log('C10 without the box (should be false)', G.open.H); Object.assign(G.boxes[0],{x:220,y:466,vx:0,vy:0}); run(.5);
 at(P()[0],4,11); console.log('C10 P1 to the exit', walkTo(0,'ArrowLeft',()=>P()[0].done), 'P2 to the exit', walkTo(1,'KeyL',()=>G.winT>0), 'C10 end', G.winT>0);
 G.setMode(1);
+// ---- menu: pick a room to start in
+pushKey('Escape'); update(1/60); console.log('MENU back on the menu', G.screen);
+pushKey('ArrowRight'); update(1/60); for(let i=0;i<3;i++){pushKey('ArrowUp'); update(1/60);} const want=(G.COOP.length*3+G.levelIdx*0+(parseInt('0')||0)); pushKey('Enter'); update(1/60);
+console.log('MENU up three times in 2 Players starts at room', G.levelIdx+1, 'of', G.COOP.length, 'players', G.players.length);
+pushKey('Escape'); update(1/60); G.T_click({x:117+2*48+10,y:370+38+10}); update(1/60); console.log('MENU clicking 1 Player chip 10 starts room', G.levelIdx+1, 'players', G.players.length);
+pushKey('Escape'); update(1/60); G.T_click({x:300,y:250}); update(1/60); console.log('MENU clicking the 1 Player card carries on at room', G.levelIdx+1);
