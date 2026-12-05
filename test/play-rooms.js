@@ -274,3 +274,8 @@ pushKey('ArrowRight'); update(1/60); for(let i=0;i<3;i++){pushKey('ArrowUp'); up
 console.log('MENU up three times in 2 Players starts at room', G.levelIdx+1, 'of', G.COOP.length, 'players', G.players.length);
 pushKey('Escape'); update(1/60); G.T_click({x:113+1*43+10,y:368+30+10}); update(1/60); console.log('MENU clicking 1 Player chip 10 starts room', G.levelIdx+1, 'players', G.players.length);
 pushKey('Escape'); update(1/60); G.T_click({x:300,y:250}); update(1/60); console.log('MENU clicking the 1 Player card carries on at room', G.levelIdx+1);
+// ---- names and hints are off until switched on from the menu; pointing; room results
+pushKey('Escape'); update(1/60); console.log('HINTS off by default', G.showHints===false); pushKey('KeyT'); update(1/60); console.log('HINTS T on the menu turns them on', G.showHints); G.T_click({x:800,y:30}); update(1/60); console.log('HINTS clicking the button turns them off, still on the menu', G.showHints===false, G.screen);
+pushKey('Enter'); update(1/60); pushKey('KeyV'); update(1/60); console.log('PING V drops a marker', G.pings.length, Math.round(G.pings[0].x), Math.round(G.pings[0].y)); run(3.2); console.log('PING fades after three seconds', G.pings.length===0);
+G.setMode(1); G.load(0); tap('KeyX'); keys.ArrowLeft=true; run(.05); tap('KeyZ'); until(()=>G.winT>0,300); keys.ArrowLeft=false; console.log('RESULT after room 1', JSON.stringify(G.result)); draw();
+

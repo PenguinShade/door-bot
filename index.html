@@ -605,13 +605,16 @@ let exits = [];
 let grid, stars, exitPos, buttons, wbtns, boxes, emitters, receivers, laserSegs = [], gateOpen, open = { H: false, h: false };
 let portals, parts, beams, levelIdx = 0, starsGot, winT, time = 0, roomT = 0, padT = 0;
 let players = [];
-const blank = () => ({ ax: 0, ay: 0, jump: false, jumpHeld: false, blue: false, red: false, grab: false, aim: null });
+const blank = () => ({ ax: 0, ay: 0, jump: false, jumpHeld: false, blue: false, red: false, grab: false, ping: false, aim: null });
 function makePlayer(i) { return { i, x: 0, y: 0, vx: 0, vy: 0, w: 26, h: 34, face: 1, ground: false, coyote: 0, buf: 0, squash: 0, jumping: false, done: false, in: blank() }; }
 function setMode(m) { mode = m; MATE = m === 2 ? { b1: 'b2', b2: 'b1', r1: 'r2', r2: 'r1' } : { b: 'r', r: 'b' }; LEVELS = m === 2 ? COOP : SOLO; players = m === 2 ? [makePlayer(0), makePlayer(1)] : [makePlayer(0)]; }
 setMode(1);
 const DIRS = { '>': [1, 0], '<': [-1, 0], 'v': [0, 1], 'A': [0, -1] };
 const SDIRS = { '}': [1, 0], '{': [-1, 0], 'n': [0, 1], 'u': [0, -1] }; // float stream blowers
 const OWN = { b: 0, d: 1 }; // panels only one player's doors stick to
+let showHints = false; try { showHints = localStorage.getItem('doorbot-hints') === '1'; } catch (e) {}
+let pings = [], doorsUsed = 0, result = null;
+const HINT_BTN = { x: 716, y: 16, w: 228, h: 34 };
 let semitters = [], streamSegs = [], kShut = false; // 'k' gate: shut while the 'r' light is on
 
 function load(i) {
@@ -620,7 +623,7 @@ function load(i) {
 	const L = LEVELS[levelIdx];
 	grid = L.map.map(r => r.padEnd(W, '#').slice(0, W).split(''));
 	stars = []; buttons = []; wbtns = []; boxes = []; emitters = []; receivers = []; laserSegs = []; semitters = []; streamSegs = []; kShut = false;
-	gateOpen = false; open = { H: false, h: false }; portals = {}; for (const k in MATE) portals[k] = null; exits = []; parts = []; beams = []; starsGot = 0; winT = 0; roomT = 0;
+	gateOpen = false; open = { H: false, h: false }; portals = {}; for (const k in MATE) portals[k] = null; exits = []; parts = []; beams = []; starsGot = 0; winT = 0; roomT = 0; pings = []; doorsUsed = 0; result = null;
 	let start = null, start2 = null;
 	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 		const c = grid[y][x];
@@ -728,7 +731,7 @@ function toggleMusic() {
 
 
 /* ---------- input ---------- */
-const keys = {}, G_ = { restart: false, menu: false, next: false, prev: false, any: false, confirm: false, left: false, right: false, up: false, down: false, click: null };
+const keys = {}, G_ = { restart: false, menu: false, next: false, prev: false, any: false, confirm: false, left: false, right: false, up: false, down: false, hints: false, click: null };
 let kq = [], clicks = [], padPrev = {};
 addEventListener('keydown', e => {
 	if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
@@ -754,8 +757,8 @@ for (const el of document.querySelectorAll('.tb')) {
 	el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
 }
 const KB = [
-	{ l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'], u: ['ArrowUp', 'KeyW'], d: ['ArrowDown', 'KeyS'], jump: 'Space', blue: 'KeyZ', red: 'KeyX', grab: 'KeyC' },
-	{ l: ['KeyJ'], r: ['KeyL'], u: ['KeyI'], d: ['KeyK'], jump: 'KeyU', blue: 'KeyO', red: 'KeyP', grab: 'KeyH' },
+	{ l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'], u: ['ArrowUp', 'KeyW'], d: ['ArrowDown', 'KeyS'], jump: 'Space', blue: 'KeyZ', red: 'KeyX', grab: 'KeyC', ping: 'KeyV' },
+	{ l: ['KeyJ'], r: ['KeyL'], u: ['KeyI'], d: ['KeyK'], jump: 'KeyU', blue: 'KeyO', red: 'KeyP', grab: 'KeyH', ping: 'KeyN' },
 ];
 function kbInput(n, pressed) {
 	const m = KB[n], o = blank(), any = a => a.some(k => keys[k]);
@@ -764,7 +767,7 @@ function kbInput(n, pressed) {
 	if (any(m.u)) o.ay -= 1;
 	if (any(m.d)) o.ay += 1;
 	o.jumpHeld = !!keys[m.jump]; o.jump = pressed.includes(m.jump);
-	o.blue = pressed.includes(m.blue); o.red = pressed.includes(m.red); o.grab = pressed.includes(m.grab);
+	o.blue = pressed.includes(m.blue); o.red = pressed.includes(m.red); o.grab = pressed.includes(m.grab); o.ping = pressed.includes(m.ping);
 	return o;
 }
 function padInput(gp) {
@@ -780,7 +783,8 @@ function padInput(gp) {
 	if (b(13)) o.ay += 1;
 	if (rm > .4) o.aim = { x: rx / rm, y: ry / rm };
 	o.jumpHeld = b(0); o.jump = edge(0);
-	o.blue = edge(2) || edge(4) || edge(6); o.red = edge(1) || edge(5) || edge(7); o.grab = edge(3);
+	o.blue = edge(2) || edge(4) || edge(6); o.red = edge(1) || edge(5) || edge(7); o.grab = edge(3); o.ping = edge(10) || edge(11);
+	if (edge(3)) G_.hints = true;
 	if (edge(9)) G_.restart = true;
 	if (edge(8)) G_.menu = true;
 	if (edge(0) || edge(9)) G_.confirm = true;
@@ -795,13 +799,13 @@ function padInput(gp) {
 function merge(a, b) {
 	const o = blank();
 	o.ax = Math.max(-1, Math.min(1, a.ax + b.ax)); o.ay = Math.max(-1, Math.min(1, a.ay + b.ay));
-	for (const k of ['jump', 'jumpHeld', 'blue', 'red', 'grab']) o[k] = a[k] || b[k];
+	for (const k of ['jump', 'jumpHeld', 'blue', 'red', 'grab', 'ping']) o[k] = a[k] || b[k];
 	o.aim = a.aim || b.aim;
 	return o;
 }
 function readInput() {
 	const pressed = kq; kq = [];
-	Object.assign(G_, { restart: false, menu: false, next: false, prev: false, confirm: false, left: false, right: false, up: false, down: false, click: clicks.shift() || null });
+	Object.assign(G_, { restart: false, menu: false, next: false, prev: false, confirm: false, left: false, right: false, up: false, down: false, hints: false, click: clicks.shift() || null });
 	G_.any = pressed.length > 0 || !!G_.click;
 	for (const k of pressed) {
 		if (k === 'KeyR') G_.restart = true;
@@ -809,6 +813,7 @@ function readInput() {
 		if (k === 'BracketRight') G_.next = true;
 		if (k === 'BracketLeft') G_.prev = true;
 		if (k === 'KeyM') toggleMusic();
+		if (k === 'KeyT') G_.hints = true;
 		if (k === 'Space' || k === 'Enter') G_.confirm = true;
 		if (k === 'ArrowLeft' || k === 'KeyA') G_.left = true;
 		if (k === 'ArrowRight' || k === 'KeyD') G_.right = true;
@@ -858,7 +863,7 @@ function shoot(q, k) {
 	if (!ok) { beep(180, 90, .15, 'square', .06); burst(hx, hy, '#888', 6); return; }
 	const at = portalAt(tx, ty, -dx, -dy);
 	if (at && at !== k) portals[at] = null;
-	portals[k] = { tx, ty, nx: -dx, ny: -dy };
+	portals[k] = { tx, ty, nx: -dx, ny: -dy }; doorsUsed++;
 	const hi = k === 'b' || k.endsWith('1');
 	beep(hi ? 520 : 390, hi ? 1040 : 780, .18, 'triangle');
 	burst(hx, hy, COL[k], 10);
@@ -1050,6 +1055,8 @@ function update(dt) {
 		if (G_.left) menuSel = 0;
 		if (G_.right) menuSel = 1;
 		const n = ROOMS[menuSel].length;
+		if (G_.click && G_.click.x >= HINT_BTN.x && G_.click.x < HINT_BTN.x + HINT_BTN.w && G_.click.y >= HINT_BTN.y && G_.click.y < HINT_BTN.y + HINT_BTN.h) { G_.hints = true; G_.click = null; }
+		if (G_.hints) { showHints = !showHints; try { localStorage.setItem('doorbot-hints', showHints ? '1' : '0'); } catch (e) {} }
 		if (G_.up) menuRoom[menuSel] = (pickRoom(menuSel) + n - 1) % n;
 		if (G_.down) menuRoom[menuSel] = (pickRoom(menuSel) + 1) % n;
 		let hit = null;
@@ -1076,6 +1083,7 @@ function update(dt) {
 		if (mode === 2) { if (q.in.blue) shoot(q, q.i === 0 ? 'b1' : 'r1'); if (q.in.red) shoot(q, q.i === 0 ? 'b2' : 'r2'); }
 		else { if (q.in.blue) shoot(q, 'b'); if (q.in.red) shoot(q, 'r'); }
 		if (q.in.grab) grab(q);
+		if (q.in.ping) { const d = aimDir(q), c = cast(q.x, q.y, d.x, d.y); pings.push({ x: c.hx, y: c.hy, c: SKIN[mode === 2 ? q.i + 1 : 0][0], t: 3 }); if (pings.length > 6) pings.shift(); beep(990, 1320, .12, 'sine', .08); }
 	}
 	const n = Math.max(1, Math.ceil(dt / (1 / 240)));
 	for (let i = 0; i < n; i++) { for (const q of active) stepPlayer(q, dt / n); for (const b of boxes) stepBox(b, dt / n); }
@@ -1092,11 +1100,16 @@ function update(dt) {
 	}
 	if (players.every(q => q.done)) {
 		winT = .001; burst(exitPos.x, exitPos.y, '', 70, true);
+		const key = 'doorbot-best-' + mode + '-' + levelIdx; let best = null; try { best = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+		const better = !best || doorsUsed < best.d || (doorsUsed === best.d && roomT < best.t);
+		result = { d: doorsUsed, t: roomT, best, better };
+		if (better) try { localStorage.setItem(key, JSON.stringify({ d: doorsUsed, t: Math.round(roomT) })); } catch (e) {}
 		[523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, f, .25, 'triangle'), i * 110));
 	}
 	tickParts(dt);
 }
 function tickParts(dt) {
+	for (const p of pings) p.t -= dt; pings = pings.filter(p => p.t > 0);
 	for (const q of parts) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.conf ? 500 : 200) * dt; }
 	parts = parts.filter(q => q.t > 0);
 	for (const b of beams) b.t -= dt;
@@ -1191,12 +1204,14 @@ function drawMenu() {
 		g.strokeStyle = '#46536f'; g.lineWidth = 2; g.stroke();
 		g.font = '700 16px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = on ? '#1d2433' : '#cdd6e6'; g.fillText(String(k + 1), c.x + c.w / 2, c.y + 19);
 	}
+	g.fillStyle = showHints ? '#3b5b3b' : '#283248'; rr(HINT_BTN.x, HINT_BTN.y, HINT_BTN.w, HINT_BTN.h, 10); g.fill(); g.strokeStyle = showHints ? '#8f8' : '#46536f'; g.lineWidth = 2; g.stroke();
+	text('Names and hints: ' + (showHints ? 'on' : 'off'), HINT_BTN.x + HINT_BTN.w / 2, HINT_BTN.y + 23, 16, showHints ? '#8f8' : '#cdd6e6', 'center');
 	const touch = document.body.classList.contains('touch');
-	text(touch ? 'Tap a card to carry on, or tap a number to start at that room' : 'Left or right: 1 or 2 players.  Up or down: room.  A or Space: start.  Or click a card or a number.', 480, 470, 17, '#fff', 'center');
-	text(`Starting at room ${pickRoom(menuSel) + 1}: ${ROOMS[menuSel][pickRoom(menuSel)].name}` + '      ' + padCount + (padCount === 1 ? ' controller found' : ' controllers found') + (padCount ? '' : '. Press a button on each one.'), 480, 494, 15, padCount ? '#8f8' : '#ffd43b', 'center');
+	text(touch ? 'Tap a card to carry on, or tap a number to start at that room' : 'Left or right: 1 or 2 players.  Up or down: room.  A or Space: start.  Y or T: names and hints.', 480, 470, 17, '#fff', 'center');
+	text(`Starting at room ${pickRoom(menuSel) + 1}` + (showHints ? ': ' + ROOMS[menuSel][pickRoom(menuSel)].name : '') + '      ' + padCount + (padCount === 1 ? ' controller found' : ' controllers found') + (padCount ? '' : '. Press a button on each one.'), 480, 494, 15, padCount ? '#8f8' : '#ffd43b', 'center');
 	if (!touch) {
-		text('Stick: move    A: jump    Right stick: aim    Left and right trigger: your two doors    Y: box    Start: redo room    Back: this menu', 480, 518, 12, '#9ab', 'center');
-		text('Keyboard: arrows, Space, Z and X doors, C box, R redo, Esc menu, M music.   Player 2 keys: J L move, I K aim, U jump, O and P doors, H box', 480, 535, 12, '#9ab', 'center');
+		text('Stick: move    A: jump    Right stick: aim    Left and right trigger: your two doors    Y: box    Click a stick: point    Start: redo room    Back: this menu', 480, 518, 12, '#9ab', 'center');
+		text('Keyboard: arrows, Space, Z X doors, C box, V point, R redo, Esc menu, M music.   Player 2: J L move, I K aim, U jump, O P doors, H box, N point', 480, 535, 12, '#9ab', 'center');
 		text('2 Players with one controller: the keyboard is player 1 and the controller is player 2.', 480, 552, 12, '#9ab', 'center');
 	}
 }
@@ -1223,11 +1238,19 @@ function draw() {
 	}
 	for (const q of parts) { g.globalAlpha = Math.min(1, q.t * 2); g.fillStyle = q.c; if (q.conf) g.fillRect(q.x, q.y, 7, 7); else { g.beginPath(); g.arc(q.x, q.y, 3, 0, 7); g.fill(); } }
 	g.globalAlpha = 1;
-	text(`Room ${levelIdx + 1} of ${LEVELS.length}: ${LEVELS[levelIdx].name}`, 14, 27, 18);
+	text(`Room ${levelIdx + 1} of ${LEVELS.length}` + (showHints ? ': ' + LEVELS[levelIdx].name : ''), 14, 27, 18);
+	for (const p of pings) { const k = (3 - p.t) * 2 % 1; g.globalAlpha = Math.min(1, p.t); g.strokeStyle = p.c; g.lineWidth = 4; g.beginPath(); g.arc(p.x, p.y, 8 + k * 22, 0, 7); g.stroke(); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 6, 0, 7); g.fill(); g.globalAlpha = 1; }
 	g.fillStyle = '#ffd43b'; for (let i = 0; i < stars.length; i++) { g.globalAlpha = i < starsGot ? 1 : .3; star(940 - i * 26, 22, 10, 0); } g.globalAlpha = 1;
-	if (roomT > HINT_AFTER) { g.globalAlpha = Math.min(1, roomT - HINT_AFTER); text(LEVELS[levelIdx].hint, 480, 550, 15, '#fff', 'center'); g.globalAlpha = 1; }
+	if (showHints) text(LEVELS[levelIdx].hint, 480, 550, 15, '#fff', 'center');
 	if (!ac || ac.state !== 'running') text('Click or press a key to turn the sound on', 480, 52, 15, '#ffd43b', 'center');
-	if (winT > 0 && screen === 'play') text('Yay!', 480, 250, 80, '#ffd43b', 'center');
+	if (winT > 0 && screen === 'play') {
+		text('Yay!', 480, 250, 80, '#ffd43b', 'center');
+		if (result) {
+			const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+			text(`Doors: ${result.d}     Time: ${mmss(result.t)}`, 480, 300, 24, '#fff', 'center');
+			text(result.best ? (result.better ? 'New best!' : `Best: ${result.best.d} doors, ${mmss(result.best.t)}`) : 'First time through!', 480, 332, 18, result.better ? '#8f8' : '#bcd', 'center');
+		}
+	}
 	if (screen === 'done') {
 		g.fillStyle = 'rgba(20,28,45,.82)'; g.fillRect(0, 0, 960, 560);
 		text('You did it!', 480, 220, 76, '#ffd43b', 'center');
@@ -1256,7 +1279,7 @@ window.__game = {
 	load, setMode, startGame, keys, grab: () => grab(players[0]), shoot: k => shoot(players[0], k), cast,
 	get p() { return players[0]; }, get players() { return players; }, get in_() { return players[0].in; }, get portals() { return portals; },
 	get levelIdx() { return levelIdx; }, get winT() { return winT; }, get boxes() { return boxes; }, get hOpen() { return open.H; }, get open() { return open; },
-	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, T_click: c => clicks.push(c), get streamSegs() { return streamSegs; }, get kShut() { return kShut; }, SOLO, COOP,
+	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, T_click: c => clicks.push(c), get streamSegs() { return streamSegs; }, get kShut() { return kShut; }, get showHints() { return showHints; }, get pings() { return pings; }, get result() { return result; }, SOLO, COOP,
 };
 load(0);
 requestAnimationFrame(frame);

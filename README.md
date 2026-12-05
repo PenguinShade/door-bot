@@ -14,6 +14,12 @@ With two controllers, each player uses one. With one controller, the keyboard is
 
 The later 2 Players rooms add two things. A bubble stream floats robots and boxes along it, goes through linked doors, and stops at glass; press jump to drop out. A blue panel takes only player 1's doors and a red panel only player 2's. An orange gate is shut while its light target is lit. A robot or box moving fast passes through a bubble stream without being caught.
 
+Room names and hints are hidden. The **Names and hints** switch at the top right of the start menu (or Y on a controller, T on the keyboard) turns them on if you get stuck.
+
+When a room is finished it shows how many doors you placed and how long it took, and remembers your best.
+
+To point something out to your partner, click a stick on the controller (V for player 1 or N for player 2 on the keyboard): a marker pulses where you are aiming.
+
 ## Controls
 
 | Action | Controller | Keyboard (player 1) | Keyboard (player 2) | Phone (held sideways) |
