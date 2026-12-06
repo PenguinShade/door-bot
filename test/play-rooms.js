@@ -52,6 +52,7 @@ G.load(6); keys.ArrowRight=true; console.log('R7 end', until(()=>G.winT>0), st()
 G.load(7); keys.ArrowRight=true; until(()=>G.p.x>6.4*40); tap('KeyC'); until(()=>G.p.x>12.4*40); keys.ArrowRight=false; tap('KeyC'); run(.5);
 console.log('R8 box on button', G.hOpen, Math.floor(G.boxes[0].x/40)); keys.ArrowRight=true; console.log('R8 end', until(()=>G.winT>0), st()); keys.ArrowRight=false;
 G.load(7); keys.ArrowRight=true; run(5); keys.ArrowRight=false; console.log('R8 without box (should be false)', G.winT>0, st());
+G.load(7); keys.ArrowRight=true; until(()=>G.p.x>12.4*40); keys.ArrowRight=false; G.p.vx=0; run(.2); tap('KeyX'); { let n=0; for(let a=0;a<360;a+=2){ const c=G.cast(G.p.x,G.p.y,Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)); if(c.ok) n++; } console.log('R8 standing on the button with the gate open', G.hOpen, 'door from a shot through it', JSON.stringify(G.portals.r), 'shots in any direction that make a door (should be 0):', n); }
 // 9 Special delivery
 G.load(8); keys.ArrowRight=true; until(()=>G.p.x>10.3*40); keys.ArrowRight=false; tap('KeyC');
 keys.ArrowLeft=true; until(()=>G.p.x<300); keys.Space=true; tap('Space'); run(.8); tap('Space'); run(.8); keys.Space=false; run(.4); tap('KeyZ'); keys.ArrowLeft=false;
