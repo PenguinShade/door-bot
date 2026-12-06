@@ -12,13 +12,12 @@ The numbers under each mode on the start menu jump straight to that room: click 
 
 With two controllers, each player uses one. With one controller, the keyboard is player 1 and the controller is player 2.
 
-The later 2 Players rooms add two things. A bubble stream floats robots and boxes along it, goes through linked doors, and stops at glass; press jump to drop out. A blue panel takes only player 1's doors and a red panel only player 2's. An orange gate is shut while its light target is lit. A gate never shuts on a robot or box standing in it. A robot or box moving fast passes through a bubble stream without being caught.
+The later 2 Players rooms add a few things. A bubble stream floats robots and boxes along it, goes through linked doors, and stops at glass; press jump to drop out. A blue panel takes only player 1's doors and a red panel only player 2's. An orange gate is shut while its light target is lit. A gate never shuts on a robot or box standing in it. A robot or box moving fast passes through a bubble stream without being caught. A robot, box or ball that falls in water pops back to where it started.
 
 Rooms 21 to 30 add more:
 
 - **Throwing.** Hold up or down (or aim the right stick) and press the box button to throw what you carry. With no aim, you set it down just in front of you. Boxes bounce and slide.
 - **Ball and hoop.** A ball in the hoop opens the yellow gates for good.
-- **Water.** A robot that falls in pops back to where it started. A box or ball pops back to where it started too.
 - **Watcher.** A purple robot that looks one way along the floor. If it sees you for about half a second, you pop back to your start. A box hides you. It bats away a box thrown at its front: knock it over with a box from behind or dropped on its head. Light in its eye dazzles it, and a dazzled watcher tips over if you bump it from behind.
 - **Mirror box.** Sends light the way its arrow points, which is the way you last pushed while carrying it.
 - **Light bridge.** A lamp shines a walkway that goes on through linked doors. Lying flat it is a floor you can jump up through; hold down and press jump to drop through it. Standing on end it is a wall.
