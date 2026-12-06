@@ -967,6 +967,54 @@ function load(i) {
 		q.sx = q.x; q.sy = q.y;
 	});
 	for (const b of boxes) { b.hx = b.x; b.hy = b.y; }
+	wire();
+}
+/* ---------- wiring: a line from each button, light target and hoop to the gates it works ---------- */
+let wires = [];
+const GATE_COL = { G: '#f59f00', H: '#1c7ed6', h: '#7048e8', k: '#d9480f' };
+function wire() {
+	wires = [];
+	const seen = {}, groups = { G: [], H: [], h: [], k: [] };
+	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { // each run of touching gate squares is one gate
+		const c = grid[y][x]; if (!groups[c] || seen[x + ',' + y]) continue;
+		const box = { x0: x, x1: x, y0: y, y1: y }, todo = [[x, y]]; seen[x + ',' + y] = true;
+		while (todo.length) {
+			const [a, b] = todo.pop();
+			box.x0 = Math.min(box.x0, a); box.x1 = Math.max(box.x1, a); box.y0 = Math.min(box.y0, b); box.y1 = Math.max(box.y1, b);
+			for (const [i, j] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (cell(i, j) === c && !seen[i + ',' + j]) { seen[i + ',' + j] = true; todo.push([i, j]); }
+		}
+		groups[c].push(box);
+	}
+	const inWall = (x, y) => { const c = cell(Math.floor(x / T), Math.floor(y / T)); return c !== '.' && c !== '=' && c !== '~'; };
+	const cover = pts => { // how much of a path runs inside walls and floors: wires hide there when they can
+		let n = 0;
+		for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay); for (let d = 10; d < len; d += 20) if (inWall(ax + (bx - ax) * d / len, ay + (by - ay) * d / len)) n++; }
+		return n;
+	};
+	const link = (sx, sy, on, chs, lead) => {
+		for (const ch of chs) for (const b of groups[ch]) {
+			const ax = Math.max(b.x0 * T + T / 2, Math.min((b.x1 + 1) * T - T / 2, sx)), ay = Math.max(b.y0 * T, Math.min((b.y1 + 1) * T, sy));
+			const hv = [[sx, sy], [ax, sy], [ax, ay]], vh = [[sx, sy], [sx, ay], [ax, ay]];
+			wires.push({ pts: [...lead, ...(cover(vh) > cover(hv) ? vh : hv)], col: GATE_COL[ch], ch, on });
+		}
+	};
+	for (const b of buttons) link((b.tx + .5) * T, (b.ty + 1) * T + 12, () => b.down, ['G'], [[(b.tx + .5) * T, (b.ty + 1) * T]]);
+	for (const w of wbtns) link((w.tx + .5) * T, (w.ty + 1) * T + 12, () => w.down, [w.ch], [[(w.tx + .5) * T, (w.ty + 1) * T]]);
+	for (const r of receivers) link((r.tx + .5) * T, (r.ty + .5) * T, () => r.lit, r.ch === 'h' ? ['h', 'k'] : ['H'], []);
+	for (const k of baskets) link((k.tx + .5) * T, k.ty * T + 10, () => k.full, ['G'], []);
+}
+function drawWires() {
+	for (const w of wires) {
+		const on = w.on(), a = w.pts[0], z = w.pts[w.pts.length - 1];
+		const path = () => { g.beginPath(); g.moveTo(a[0], a[1]); for (const q of w.pts) g.lineTo(q[0], q[1]); };
+		g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+		g.strokeStyle = 'rgba(20,28,45,.4)'; g.lineWidth = 6; path(); g.stroke(); // a dark edge, so it shows on light and dark blocks
+		g.globalAlpha = on ? 1 : .7; g.strokeStyle = w.col; g.lineWidth = on ? 3.5 : 2.5;
+		if (on) { g.shadowColor = '#fff'; g.shadowBlur = 8; } else g.setLineDash([5, 7]);
+		path(); g.stroke(); g.setLineDash([]);
+		g.fillStyle = on ? '#fff' : w.col; for (const q of [a, z]) { g.beginPath(); g.arc(q[0], q[1], 4, 0, 7); g.fill(); }
+		g.restore();
+	}
 }
 const cell = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 'X' : grid[y][x];
 function hard(c) { return c === '#' || c === 'X' || c === '^' || c === 'R' || c === 'r' || c === 'b' || c === 'd' || !!DIRS[c] || !!SDIRS[c] || !!BDIRS[c] || (c === 'G' && !gateOpen) || (c === 'H' && !open.H) || (c === 'h' && !open.h) || (c === 'k' && kShut); }
@@ -1621,7 +1669,7 @@ let K = 1;
 function draw() {
 	g.setTransform(K, 0, 0, K, 0, 0);
 	if (screen === 'menu') { drawMenu(); return; }
-	drawTiles(); for (const e of exits) drawExit(e);
+	drawTiles(); drawWires(); for (const e of exits) drawExit(e);
 	for (const s of stars) if (!s.got) { g.fillStyle = '#ffd43b'; star(s.x, s.y + Math.sin(time * 3 + s.x) * 3, 13, Math.sin(time * 2) * .3); g.strokeStyle = '#e8a700'; g.lineWidth = 2; g.stroke(); }
 	for (const s of streamSegs) {
 		const x1 = s.x0 + s.dx * s.len, y1 = s.y0 + s.dy * s.len;
@@ -1714,7 +1762,7 @@ window.__game = {
 	load, setMode, startGame, keys, grab: () => grab(players[0]), shoot: k => shoot(players[0], k), cast,
 	get p() { return players[0]; }, get players() { return players; }, get in_() { return players[0].in; }, get portals() { return portals; },
 	get levelIdx() { return levelIdx; }, get winT() { return winT; }, get boxes() { return boxes; }, get hOpen() { return open.H; }, get open() { return open; },
-	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, T_click: c => clicks.push(c), get streamSegs() { return streamSegs; }, get kShut() { return kShut; }, get showHints() { return showHints; }, get pings() { return pings; }, get result() { return result; }, get watchers() { return watchers; }, get baskets() { return baskets; }, get bridgeSegs() { return bridgeSegs; }, get gateOpen() { return gateOpen; }, get laserSegs() { return laserSegs; }, SOLO, COOP,
+	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, T_click: c => clicks.push(c), get streamSegs() { return streamSegs; }, get kShut() { return kShut; }, get showHints() { return showHints; }, get pings() { return pings; }, get result() { return result; }, get watchers() { return watchers; }, get baskets() { return baskets; }, get bridgeSegs() { return bridgeSegs; }, get gateOpen() { return gateOpen; }, get laserSegs() { return laserSegs; }, get wires() { return wires; }, SOLO, COOP,
 };
 load(0);
 requestAnimationFrame(frame);

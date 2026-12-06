@@ -504,3 +504,7 @@ console.log('R27 plain throws that score, from either bank or the exit roof (a f
 G.load(S(N)); n=0; for(let x=600;x<800;x+=2) for(const d of [1,-1]){ const c=G.cast(x,463,d*Math.SQRT1_2,-Math.SQRT1_2); if(c.ok&&c.tx===23&&c.ty<=3) n++; } console.log('R27 diagonal shots from the far bank that reach the wall by the hoop (should be 0):', n);
 G.load(S(N)); p().x=780; keys.ArrowLeft=true; let home=false; for(let i=0;i<120;i++){ update(1/60); if(p().x<200) home=true; } keys.ArrowLeft=false; console.log('R27 with the watcher awake, walking the far bank sends you home', home); }
 }
+// ---- wiring: every button, light target and hoop shows a line to the gates it works
+{ G.setMode(1); G.load(7); run(.1); const w=G.wires; console.log('WIRES room 8: one wire, from under the button to the foot of the gate', w.length, JSON.stringify(w[0].pts), 'live', w[0].on()); G.boxes[0].x=12.5*40; run(.3); console.log('WIRES live once the box is on the button', w[0].on());
+let bad=[]; for(const m of [1,2]){ G.setMode(m); const Ls=m===1?G.SOLO:G.COOP; Ls.forEach((L,i)=>{ G.load(i); const has=c=>L.map.some(r=>r.includes(c)), ch=new Set(G.wires.map(q=>q.ch)); for(const c of ['G','H','h','k']) if(has(c)!==ch.has(c)) bad.push(m+':'+L.name+':'+c); draw(); }); }
+console.log('WIRES every gate in every room has a wire, and no wire leads nowhere', bad.length===0, bad.join(' ')); G.setMode(1); G.load(0); }
