@@ -6,13 +6,22 @@ The whole game is `index.html`. Open it in a browser to play.
 
 ## Modes
 
-The start menu offers **1 Player** (one robot shoots both doors, 14 rooms) and **2 Players** (two robots, 22 rooms of their own, getting harder). In 2 Players, each robot has its own pair of doors: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue doors link only to blue, red only to red, but either robot may walk through any pair. The rooms need both players, and both robots must stand on an exit at the same time.
+The start menu offers **1 Player** (one robot shoots both doors, 14 rooms) and **2 Players** (two robots, 32 rooms of their own, getting harder). In 2 Players, each robot has its own pair of doors: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue doors link only to blue, red only to red, but either robot may walk through any pair. The rooms need both players, and both robots must stand on an exit at the same time.
 
 The numbers under each mode on the start menu jump straight to that room: click or tap one, or press up or down to pick it and then start. Clicking the card itself carries on where you left off.
 
 With two controllers, each player uses one. With one controller, the keyboard is player 1 and the controller is player 2.
 
 The later 2 Players rooms add two things. A bubble stream floats robots and boxes along it, goes through linked doors, and stops at glass; press jump to drop out. A blue panel takes only player 1's doors and a red panel only player 2's. An orange gate is shut while its light target is lit. A robot or box moving fast passes through a bubble stream without being caught.
+
+Rooms 23 to 32 add more:
+
+- **Throwing.** Hold up or down (or aim the right stick) and press the box button to throw what you carry. With no aim, you set it down just in front of you. Boxes bounce and slide.
+- **Ball and hoop.** A ball in the hoop opens the yellow gates for good.
+- **Water.** A robot that falls in pops back to where it started. A box or ball pops back to where it started too.
+- **Watcher.** A purple robot that looks one way along the floor. If it sees you for about half a second, you pop back to your start. A box hides you. It bats away a box thrown at its front: knock it over with a box from behind or dropped on its head. Light in its eye dazzles it, and a dazzled watcher tips over if you bump it from behind.
+- **Mirror box.** Sends light the way its arrow points, which is the way you last pushed while carrying it.
+- **Light bridge.** A lamp shines a walkway that goes on through linked doors. Lying flat it is a floor you can jump up through; hold down and press jump to drop through it. Standing on end it is a wall.
 
 Room names and hints are hidden. The **Names and hints** switch at the top right of the start menu (or Y on a controller, T on the keyboard) turns them on if you get stuck.
 
@@ -29,7 +38,7 @@ To point something out to your partner, click a stick on the controller (V for p
 | Jump | A | Space | U | Jump |
 | First door (blue; dark in 2 Players) | Left trigger, left bumper or X | Z | O | Blue button |
 | Second door (red; light in 2 Players) | Right trigger, right bumper or B | X | P | Red button |
-| Pick up or drop a box | Y | C | H | Box |
+| Pick up, set down or throw a box (aim to throw) | Y | C | H | Box |
 | Start the room over | Start | R | R | Round arrow |
 | Back to the menu | Back | Esc | Esc | |
 
