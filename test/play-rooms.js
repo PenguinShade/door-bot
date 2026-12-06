@@ -163,7 +163,7 @@ G.load(7); pushKey('KeyP'); update(1/60); console.log('C8 red shoots through the
 at(P()[0],2,11); run(.1); shot('KeyZ','ArrowUp'); console.log('C8 blue shoots the cap from inside the stream', JSON.stringify(G.portals.b1));
 G.portals.b2={tx:0,ty:1,nx:1,ny:0}; run(6); console.log('C8 blue rides to the glass and is pinned', Math.round(P()[0].x), Math.round(P()[0].y), 'no win', !(G.winT>0));
 at(P()[1],2,11); run(6); shot('KeyO','KeyL'); console.log('C8 red pinned at the glass shoots the red panel', JSON.stringify(G.portals.r1)); run(.2); console.log('C8 stream pieces with all four doors', G.streamSegs.length);
-console.log('C8 end', until(()=>G.winT>0,900), G.winT>0);
+until(()=>P()[0].done,900); pushKey('KeyU'); console.log('C8 both ride to the glass, then red hops out and steps back onto the red exit', walkTo(1,'KeyL',()=>G.winT>0,120), 'C8 end', G.winT>0);
 // C9 Special delivery
 G.load(8); at(P()[0],2,11); run(3); shot('KeyZ','ArrowRight'); console.log('C9 blue pinned shoots into the glass room', JSON.stringify(G.portals.b1));
 G.portals.b2={tx:2,ty:0,nx:0,ny:1}; at(P()[0],5,11); const bx=G.boxes[0]; bx.x=100; bx.y=440; bx.vx=0; bx.vy=0; run(8); console.log('C9 box floats onto the glass-room button', Math.floor(bx.x/40), Math.round(bx.y), 'gate (needs light too, should be false)', G.open.h);
@@ -188,7 +188,7 @@ G.setMode(1);
 G.setMode(2);
 G.load(10); G.portals.b1={tx:2,ty:0,nx:0,ny:1}; G.portals.b2={tx:0,ty:1,nx:1,ny:0}; at(P()[0],2,11); run(8); console.log('C11 bridge without light: P1 stopped at the gate, col', Math.floor(P()[0].x/40), Math.round(P()[0].y));
 at(P()[1],7,11); shot('KeyO','KeyL'); at(P()[1],10,11); shot('KeyP','KeyK'); at(P()[1],7,11); run(.3); console.log('C11 red doors', JSON.stringify(G.portals.r1), JSON.stringify(G.portals.r2), 'gate', G.open.h);
-run(3); pushKey('Space'); run(1); console.log('C11 P1 rides on and drops at the exit', Math.floor(P()[0].x/40), P()[0].done);
+run(3); pushKey('Space'); run(1); console.log('C11 P1 rides on, drops at col', Math.floor(P()[0].x/40), 'and walks to the blue exit', walkTo(0,'ArrowLeft',()=>P()[0].done,120));
 at(P()[1],2,11); run(10); pushKey('KeyU'); console.log('C11 end', until(()=>G.winT>0,200), G.winT>0);
 G.load(10); G.portals.b1={tx:2,ty:0,nx:0,ny:1}; G.portals.b2={tx:0,ty:5,nx:1,ny:0}; at(P()[0],2,11); run(8); console.log('C11 a bridge at row 5 dead-ends at the wall', Math.floor(P()[0].x/40), P()[0].y>150);
 G.load(10); G.portals.b1={tx:5,ty:12,nx:0,ny:-1}; G.portals.b2={tx:0,ty:1,nx:1,ny:0}; at(P()[0],7,11); walkTo(0,'ArrowLeft',()=>P()[0].ground&&P()[0].y>300&&P()[0].x<7*40-30,200); run(1); console.log('C11 walking through doors does not reach the upper floor', P()[0].y>300);
@@ -214,13 +214,14 @@ G.load(12); shot('KeyX','ArrowLeft'); at(P()[0],5,11); shot('KeyZ','ArrowUp'); c
 shot('KeyO','KeyJ'); P()[1].x=643; shot('KeyP','KeyI','KeyJ'); console.log('C13 red makes both doors on the blue side', JSON.stringify(G.portals.r1), JSON.stringify(G.portals.r2));
 at(P()[0],8,11); P()[0].x=317; shot('KeyZ','ArrowRight'); shot('KeyX','ArrowUp','ArrowRight'); console.log('C13 blue makes both doors on the red side', JSON.stringify(G.portals.b1), JSON.stringify(G.portals.b2));
 keys.ArrowLeft=true; keys.KeyL=true; const ok13=until(()=>G.winT>0,600); keys.ArrowLeft=false; keys.KeyL=false; console.log('C13 each walks into their wall door, bounces and reaches their exit', P()[0].done, P()[1].done, 'C13 end', ok13);
-// C14 Fall to rise, with a held button and a doorstop
+// C14 Fall to rise: blue's exit is behind the gate, so red holds the floor button
 G.load(13); fallFrom(0,1,'ArrowRight'); let l14=null; for(let i=0;i<90&&l14===null;i++){update(1/60); if(P()[0].ground) l14=Math.floor(P()[0].x/40);} console.log('C14 fall lands on col', l14);
-const rise14=n=>{ G.portals.b1={tx:l14,ty:12,nx:0,ny:-1}; G.portals.b2={tx:15,ty:12,nx:0,ny:-1}; const k=n?'KeyL':'ArrowRight'; fallFrom(n,1,k); until(()=>P()[n].y<120&&P()[n].x>560,200); keys[k]=true; const ok=until(()=>P()[n].ground&&P()[n].y<200,200); keys[k]=false; P()[n].vx=0; return ok; };
-console.log('C14 P1 up the chimney', rise14(0)); walkTo(0,'ArrowRight',()=>false,120); console.log('C14 alone, P1 is stopped by the gate at col', Math.floor(P()[0].x/40));
-at(P()[1],11,11); run(.2); walkTo(0,'ArrowRight',()=>Math.floor(P()[0].x/40)===18,200); console.log('C14 P2 holds the button, P1 stands in the gateway', G.open.H, Math.floor(P()[0].x/40));
-at(P()[1],8,11); run(.3); console.log('C14 P2 lets go, gate still held open', G.open.H); console.log('C14 P2 up the chimney', rise14(1));
-console.log('C14 P2 through the held gate to an exit', walkTo(1,'KeyL',()=>P()[1].done), 'P1', walkTo(0,'ArrowRight',()=>G.winT>0), 'C14 end', G.winT>0);
+const rise14=(n,side)=>{ G.portals.b1={tx:l14,ty:12,nx:0,ny:-1}; G.portals.b2={tx:15,ty:12,nx:0,ny:-1}; fallFrom(n,1,n?'KeyL':'ArrowRight'); until(()=>P()[n].y<120&&P()[n].x>560,200); const k=side<0?(n?'KeyJ':'ArrowLeft'):(n?'KeyL':'ArrowRight'); keys[k]=true; const ok=until(()=>P()[n].ground&&P()[n].y<200,200); keys[k]=false; P()[n].vx=0; return ok; };
+console.log('C14 P1 up the chimney', rise14(0,1)); walkTo(0,'ArrowRight',()=>false,120); console.log('C14 alone, P1 is stopped by the gate at col', Math.floor(P()[0].x/40));
+at(P()[1],11,11); run(.2); console.log('C14 P2 holds the button, P1 walks through to the blue exit', G.open.H, walkTo(0,'ArrowRight',()=>P()[0].done,200));
+at(P()[1],8,11); run(.3); console.log('C14 P2 lets go: the gate shuts behind P1, who is still home', !G.open.H, P()[0].done);
+console.log('C14 P2 up the chimney, landing on the left', rise14(1,-1), 'P2 to the red exit', walkTo(1,'KeyJ',()=>G.winT>0,200), 'C14 end', G.winT>0);
+G.load(13); at(P()[0],11,11); at(P()[1],13,3); console.log('C14 the other way round: P2 reaches the red exit', walkTo(1,'KeyJ',()=>P()[1].done,200)); at(P()[0],16,3); walkTo(0,'ArrowRight',()=>false,120); console.log('C14 but P1 is shut out at col', Math.floor(P()[0].x/40), 'no win', !(G.winT>0));
 G.load(13); G.portals.b1={tx:4,ty:12,nx:0,ny:-1}; G.portals.b2={tx:15,ty:12,nx:0,ny:-1}; at(P()[0],4,11); run(2); console.log('C14 stepping into the floor door without a fall stays down', P()[0].y>200);
 // C15 Two lights
 G.load(14); at(P()[0],20,6); shot('KeyX','ArrowRight'); console.log('C15 from the roof, a level shot reaches', JSON.stringify(G.portals.b2));
@@ -230,16 +231,22 @@ at(P()[0],15,11); at(P()[1],14,11); console.log('C15 P1 to an exit', walkTo(0,'A
 // C16 Shadow and doorstop
 G.load(15); run(.2); console.log('C16 light on, orange gate shut', G.receivers[0].lit, G.kShut);
 G.portals.b1={tx:15,ty:10,nx:-1,ny:0}; G.portals.b2={tx:1,ty:12,nx:0,ny:-1}; Object.assign(G.boxes[0],{x:200,y:420,vx:0,vy:0}); run(12); console.log('C16 box floats up into the beam', Math.floor(G.boxes[0].x/40), Math.round(G.boxes[0].y), 'light', G.receivers[0].lit, 'orange gate shut', G.kShut);
-at(P()[0],3,11); run(.2); console.log('C16 P1 on the button opens the blue gate', G.open.H); at(P()[1],14,11); walkTo(1,'KeyL',()=>Math.floor(P()[1].x/40)===18,300); console.log('C16 P2 stands in the gateway', Math.floor(P()[1].x/40));
-walkTo(0,'ArrowRight',()=>Math.floor(P()[0].x/40)===5,100); run(.3); console.log('C16 P1 off the button, gate still open', G.open.H); console.log('C16 P1 to an exit', walkTo(0,'ArrowRight',()=>Math.floor(P()[0].x/40)===22), 'P2', walkTo(1,'KeyL',()=>G.winT>0), 'C16 end', G.winT>0);
-G.load(15); at(P()[0],3,11); run(.2); at(P()[0],6,11); run(.3); console.log('C16 nobody in the gateway: gate shuts', !G.open.H);
-// C17 Light the lift
-G.load(16); fallFrom(0,1,'ArrowRight'); let l18=null; for(let i=0;i<90&&l18===null;i++){update(1/60); if(P()[0].ground) l18=Math.floor(P()[0].x/40);} console.log('C17 with the gate shut the bubbles stop under it; short fall lands on col', l18);
-G.portals.b1={tx:l18,ty:12,nx:0,ny:-1}; G.portals.b2={tx:15,ty:12,nx:0,ny:-1}; fallFrom(0,1,'ArrowRight'); run(3); console.log('C17 short fall does not reach the upper floor', P()[0].y>200);
-G.load(16); G.portals.r1={tx:23,ty:8,nx:-1,ny:0}; G.portals.r2={tx:0,ty:10,nx:1,ny:0}; run(.2); console.log('C17 red pair lights the target, gate', G.receivers[0].lit, G.open.h);
-fallFrom(0,1,'ArrowRight'); let l18b=null; for(let i=0;i<90&&l18b===null;i++){update(1/60); if(P()[0].ground) l18b=Math.floor(P()[0].x/40);}
-for(const n of [0,1]){ G.portals.b1={tx:l18b,ty:12,nx:0,ny:-1}; G.portals.b2={tx:15,ty:12,nx:0,ny:-1}; const k=n?'KeyL':'ArrowRight'; fallFrom(n,1,k); until(()=>P()[n].y<120&&P()[n].x>560,200); keys[k]=true; const ok=until(()=>P()[n].ground&&P()[n].y<200,200); keys[k]=false; P()[n].vx=0; console.log('C17 player', n+1, 'full fall, up the chimney', ok, Math.floor(P()[n].x/40)); }
-console.log('C17 P1 to an exit', walkTo(0,'ArrowRight',()=>P()[0].done), 'P2', walkTo(1,'KeyL',()=>G.winT>0), 'C17 end', G.winT>0);
+at(P()[1],3,11); run(.2); console.log('C16 P2 on the button opens the blue gate', G.open.H); at(P()[0],14,11); console.log('C16 P1 walks through both gates to the blue exit', walkTo(0,'ArrowRight',()=>P()[0].done,300));
+console.log('C16 P2 leaves the button and walks to the red exit', walkTo(1,'KeyL',()=>G.winT>0,400), 'gate shut again', !G.open.H, 'C16 end', G.winT>0);
+G.load(15); at(P()[0],3,11); run(.2); at(P()[0],6,11); run(.3); console.log('C16 nobody on the button: gate shuts', !G.open.H);
+// C17 Loop the loop: blue's doors make the speed, red's doors make the way out
+G.load(16); { const loopOut=(n,k)=>{ const p=P()[n]; let falls=0,last=p.y; for(let i=0;i<900;i++){ update(1/60); if(p.y<last-200) falls++; last=p.y; keys[k]=falls>=3&&p.x>100; if(p.ground&&p.y<200) break; } keys[k]=false; p.vx=0; return [falls, Math.floor(p.x/40), Math.round(p.y)]; };
+console.log('C17 blue cannot use the red panel', !G.cast(443,463,-Math.SQRT1_2,-Math.SQRT1_2,0).ok, 'red cannot use the ceiling', !G.cast(180,463,0,-1,1).ok);
+walkTo(1,'KeyJ',()=>P()[1].x<222,100); shot('KeyP','KeyK'); walkTo(1,'KeyL',()=>P()[1].x>=442,200); shot('KeyO','KeyI','KeyJ'); console.log('C17 red: floor door, then the red panel with an up-left shot from col 11', JSON.stringify(G.portals.r2), JSON.stringify(G.portals.r1));
+shot('KeyZ','ArrowUp'); shot('KeyX','ArrowDown'); console.log('C17 blue: ceiling door, then a door under their own feet', JSON.stringify(G.portals.b1), JSON.stringify(G.portals.b2));
+console.log('C17 blue falls three times, leans right and lands on the ledge [falls, col, y]', loopOut(0,'ArrowRight').join());
+walkTo(1,'KeyJ',()=>P()[1].x<=346,200); keys.KeyU=true; pushKey('KeyU'); keys.KeyJ=true; until(()=>P()[1].y<300&&Math.floor(P()[1].x/40)===4,120); keys.KeyU=false; keys.KeyJ=false; console.log('C17 red jumps over the red door into the loop', Math.floor(P()[1].x/40));
+console.log('C17 red loops and leans out the same way', loopOut(1,'KeyL').join());
+console.log('C17 P1 to the blue exit', walkTo(0,P()[0].x>740?'ArrowLeft':'ArrowRight',()=>P()[0].done,300), 'P2', walkTo(1,P()[1].x>820?'KeyJ':'KeyL',()=>G.winT>0,300), 'C17 end', G.winT>0);
+G.load(16); G.portals.r1={tx:0,ty:1,nx:1,ny:0}; G.portals.r2={tx:5,ty:12,nx:0,ny:-1}; G.portals.b1={tx:4,ty:0,nx:0,ny:1}; G.portals.b2={tx:4,ty:12,nx:0,ny:-1}; { const p=P()[0]; let falls=0,last=p.y; for(let i=0;i<600;i++){ update(1/60); if(p.y<last-200) falls++; last=p.y; keys.ArrowRight=falls>=1&&p.x>100; if(p.ground&&falls>=1) break; } keys.ArrowRight=false; console.log('C17 leaning out after one fall is too slow (lands on the floor)', p.y>400); }
+G.load(16); G.portals.r1={tx:0,ty:1,nx:1,ny:0}; G.portals.r2={tx:6,ty:12,nx:0,ny:-1}; at(P()[1],4,11); keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); run(3); keys.KeyL=false; keys.KeyU=false; console.log('C17 red alone, jumping into the red floor door, stays down', P()[1].y>400);
+{ let best=0; for(let fc=2;fc<=6;fc++) for(let pc=1;pc<=6;pc++){ if(pc===fc) continue; G.load(16); G.portals.b1={tx:fc,ty:12,nx:0,ny:-1}; G.portals.b2={tx:fc,ty:0,nx:0,ny:1}; const p=P()[0]; at(p,fc,11); let falls=0,last=p.y; for(let i=0;i<300&&falls<3;i++){ update(1/60); if(p.y<last-200) falls++; last=p.y; } G.portals.b2={tx:pc,ty:12,nx:0,ny:-1}; keys.ArrowRight=true; for(let i=0;i<200;i++){ update(1/60); if(p.ground) break; } keys.ArrowRight=false; if(p.y<400) best=Math.max(best,p.x); else best=Math.max(best,0); if(p.y<200) console.log('C17 EXPLOIT: blue alone pops up onto the ledge', fc, pc); } console.log('C17 blue alone, popping up out of a floor door, never reaches the ledge', best<507); }
+}
 // C18 One stream, two jobs
 G.load(17); run(.2); console.log('C18 trapdoor shut at start', G.kShut);
 G.portals.b1={tx:2,ty:0,nx:0,ny:1}; G.portals.b2={tx:0,ty:1,nx:1,ny:0}; G.portals.r1={tx:14,ty:11,nx:-1,ny:0}; G.portals.r2={tx:10,ty:12,nx:0,ny:-1}; at(P()[0],5,11); at(P()[1],7,11); Object.assign(G.boxes[0],{x:100,y:440,vx:0,vy:0}); run(12);
@@ -253,144 +260,129 @@ walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-G.boxes[0].x)<20,200); pushKey('KeyC
 Object.assign(G.boxes[0],{x:9.5*40,y:466,vx:0,vy:0}); run(.3); console.log('C19 box on the button, gate', G.open.H);
 G.portals.b1={tx:12,ty:0,nx:0,ny:1}; G.portals.b2={tx:5,ty:12,nx:0,ny:-1}; at(P()[0],5,11); run(.9); keys.ArrowRight=true; until(()=>P()[0].ground&&P()[0].y<240,240); keys.ArrowRight=false;
 console.log('C19 P1 to an exit', walkTo(0,'ArrowRight',()=>P()[0].done), 'P2', walkTo(1,'KeyL',()=>G.winT>0), 'C19 end', G.winT>0);
-// C20 Shade the lift
-G.load(19); run(.2); console.log('C20 beam lit, orange gate shut at start', G.receivers[0].lit, G.kShut); at(P()[0],11,11); run(.2); console.log('C20 P1 on the button opens the box room', G.open.H);
-at(P()[0],4,11); Object.assign(G.boxes[0],{x:7.5*40,y:346,vx:0,vy:0}); run(.5); console.log('C20 box on the tall block shades the beam', Math.round(G.boxes[0].y), 'lit', G.receivers[0].lit, 'orange gate shut', G.kShut);
-fallFrom(0,1,'ArrowRight'); let l20=null; for(let i=0;i<90&&l20===null;i++){update(1/60); if(P()[0].ground) l20=Math.floor(P()[0].x/40);}
-for(const n of [0,1]){ G.portals.b1={tx:l20,ty:12,nx:0,ny:-1}; G.portals.b2={tx:15,ty:12,nx:0,ny:-1}; const k=n?'KeyL':'ArrowRight'; fallFrom(n,1,k); until(()=>P()[n].y<120&&P()[n].x>560,200); keys[k]=true; const ok=until(()=>P()[n].ground&&P()[n].y<200,200); keys[k]=false; P()[n].vx=0; console.log('C20 player', n+1, 'full fall on col', l20, 'and up the chimney', ok); }
-console.log('C20 P1 to an exit', walkTo(0,'ArrowRight',()=>P()[0].done), 'P2', walkTo(1,'KeyL',()=>G.winT>0), 'C20 end', G.winT>0);
-// C21 Relay
-G.load(20); at(P()[0],5,11); P()[0].x=237; shot('KeyX','ArrowUp','ArrowRight'); console.log('C21 blue diagonal shot at the shaft wall', JSON.stringify(G.portals.b2));
-shot('KeyO','KeyJ'); console.log('C21 red through the window to the far shaft wall', JSON.stringify(G.portals.r1)); at(P()[1],15,11); shot('KeyP','KeyK'); console.log('C21 red floor door', JSON.stringify(G.portals.r2));
-G.portals.r2=null; at(P()[1],14,11); at(P()[0],15,11); G.portals.b1=null; shot('KeyZ','ArrowDown'); console.log('C21 blue cannot use the red floor panel', G.portals.b1===null);
-G.load(20); fallFrom(0,1,'ArrowRight'); let l17=null; for(let i=0;i<90&&l17===null;i++){update(1/60); if(P()[0].ground) l17=Math.floor(P()[0].x/40);} console.log('C21 fall lands on col', l17);
-const relay=()=>{G.portals.b1={tx:l17,ty:12,nx:0,ny:-1}; G.portals.b2={tx:7,ty:10,nx:-1,ny:0}; G.portals.r1={tx:0,ty:11,nx:1,ny:0}; G.portals.r2={tx:15,ty:12,nx:0,ny:-1};};
-relay(); at(P()[1],15,11); P()[1].y-=30; run(1); console.log('C21 red drops into the red floor door and lands in the shaft, col', Math.floor(P()[1].x/40));
-for(const n of [0,1]){ relay(); const k=n?'KeyL':'ArrowRight'; fallFrom(n,1,k); until(()=>P()[n].y<120&&P()[n].x>560,200); keys[k]=true; const ok=until(()=>P()[n].ground&&P()[n].y<200,200); keys[k]=false; P()[n].vx=0; console.log('C21 player', n+1, 'through all four doors and up the chimney', ok, Math.floor(P()[n].x/40)); }
-console.log('C21 P1 to an exit', walkTo(0,'ArrowRight',()=>P()[0].done), 'P2', walkTo(1,'KeyL',()=>G.winT>0), 'C21 end', G.winT>0);
-// C22 Shade and relay
-G.load(21); run(.2); console.log('C22 orange gate shut at start', G.kShut); at(P()[1],9,11); shot('KeyO','KeyJ'); console.log('C22 red window shot from left of the blocks', JSON.stringify(G.portals.r1));
-Object.assign(G.boxes[0],{x:11.5*40,y:346,vx:0,vy:0}); run(.5); console.log('C22 box on the tall block shades the beam, orange gate shut', G.kShut);
+// C20 Shade and relay
+G.load(19); run(.2); console.log('C20 orange gate shut at start', G.kShut); at(P()[1],9,11); shot('KeyO','KeyJ'); console.log('C20 red window shot from left of the blocks', JSON.stringify(G.portals.r1));
+Object.assign(G.boxes[0],{x:11.5*40,y:346,vx:0,vy:0}); run(.5); console.log('C20 box on the tall block shades the beam, orange gate shut', G.kShut);
 fallFrom(0,1,'ArrowRight'); let l22=null; for(let i=0;i<90&&l22===null;i++){update(1/60); if(P()[0].ground) l22=Math.floor(P()[0].x/40);}
-for(const n of [0,1]){ G.portals.b1={tx:l22,ty:12,nx:0,ny:-1}; G.portals.b2={tx:7,ty:10,nx:-1,ny:0}; G.portals.r1={tx:0,ty:11,nx:1,ny:0}; G.portals.r2={tx:15,ty:12,nx:0,ny:-1}; const k=n?'KeyL':'ArrowRight'; fallFrom(n,1,k); until(()=>P()[n].y<120&&P()[n].x>560,200); keys[k]=true; const ok=until(()=>P()[n].ground&&P()[n].y<200,200); keys[k]=false; P()[n].vx=0; console.log('C22 player', n+1, 'through all four doors and up', ok); }
-console.log('C22 P1 to an exit', walkTo(0,'ArrowRight',()=>P()[0].done), 'P2', walkTo(1,'KeyL',()=>G.winT>0), 'C22 end', G.winT>0);
-// ---- rooms 23-32: throwing, ball and hoop, watchers, mirror box, water, light bridges
+for(const n of [0,1]){ G.portals.b1={tx:l22,ty:12,nx:0,ny:-1}; G.portals.b2={tx:7,ty:10,nx:-1,ny:0}; G.portals.r1={tx:0,ty:11,nx:1,ny:0}; G.portals.r2={tx:15,ty:12,nx:0,ny:-1}; const k=n?'KeyL':'ArrowRight'; fallFrom(n,1,k); until(()=>P()[n].y<120&&P()[n].x>560,200); const sk=n?'KeyJ':'ArrowRight'; keys[sk]=true; const ok=until(()=>P()[n].ground&&P()[n].y<200,200); keys[sk]=false; P()[n].vx=0; console.log('C20 player', n+1, 'through all four doors and up', ok); }
+console.log('C20 P1 to an exit', walkTo(0,'ArrowRight',()=>P()[0].done), 'P2', walkTo(1,'KeyJ',()=>G.winT>0), 'C20 end', G.winT>0);
+// ---- rooms 21-30: throwing, ball and hoop, watchers, mirror box, water, light bridges
 G.setMode(2);
 {
 const col=b=>Math.floor(b.x/40), R=n=>G.COOP.findIndex(l=>l.name===n), J=o=>JSON.stringify(o);
 const hopOn=(n,jk,rk,x)=>{keys[jk]=true; pushKey(jk); walkTo(n,rk,()=>rk==='ArrowRight'||rk==='KeyL'?P()[n].x>x:P()[n].x<x,120); keys[jk]=false; until(()=>P()[n].ground,60);};
-// 23 Catch!
+// 21 Catch!
 G.load(R('Catch!')); let b=G.boxes[0];
 walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-b.x)<20,200); pushKey('KeyC'); update(1/60); walkTo(0,'ArrowRight',()=>P()[0].x>380,200);
-shot('KeyC','ArrowUp','ArrowRight'); let mx=0; until(()=>{mx=Math.max(mx,b.x); return b.ground&&Math.abs(b.vx)<5;},600); console.log('C23 lob from the bank: ball rests at col', col(b), 'x', Math.round(b.x), 'max x', Math.round(mx), 'held', !!b.held);
-walkTo(1,b.x>P()[1].x?'KeyL':'KeyJ',()=>Math.abs(P()[1].x-b.x)<20,300); pushKey('KeyH'); update(1/60); console.log('C23 P2 picks it up', b.held===P()[1]);
-walkTo(1,P()[1].x<780?'KeyL':'KeyJ',()=>Math.abs(P()[1].x-780)<5,300); shot('KeyH','KeyI'); until(()=>!!b.basket,200); console.log('C23 thrown up into the hoop', !!b.basket, 'gates', G.gateOpen);
-console.log('C23 P1 to exit', walkTo(0,'ArrowLeft',()=>P()[0].done,400), 'P2', walkTo(1,'KeyL',()=>G.winT>0,400), 'C23 end', G.winT>0);
-G.load(R('Catch!')); walkTo(0,'ArrowRight',()=>P()[0].y>500,300); run(.2); console.log('C23 walking into the water sends P1 home, col', col(P()[0]));
-G.load(R('Catch!')); b=G.boxes[0]; walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-b.x)<20,200); pushKey('KeyC'); update(1/60); walkTo(0,'ArrowRight',()=>P()[0].x>380,200); pushKey('KeyC'); run(2); console.log('C23 a plain drop at the edge: ball col', col(b), 'no gate', !G.gateOpen);
-// 24 Bonk!
+shot('KeyC','ArrowUp','ArrowRight'); let mx=0; until(()=>{mx=Math.max(mx,b.x); return b.ground&&Math.abs(b.vx)<5;},600); console.log('C21 lob from the bank: ball rests at col', col(b), 'x', Math.round(b.x), 'max x', Math.round(mx), 'held', !!b.held);
+walkTo(1,b.x>P()[1].x?'KeyL':'KeyJ',()=>Math.abs(P()[1].x-b.x)<20,300); pushKey('KeyH'); update(1/60); console.log('C21 P2 picks it up', b.held===P()[1]);
+walkTo(1,P()[1].x<780?'KeyL':'KeyJ',()=>Math.abs(P()[1].x-780)<5,300); shot('KeyH','KeyI'); until(()=>!!b.basket,200); console.log('C21 thrown up into the hoop', !!b.basket, 'gates', G.gateOpen);
+console.log('C21 P1 to exit', walkTo(0,'ArrowLeft',()=>P()[0].done,400), 'P2', walkTo(1,'KeyL',()=>G.winT>0,400), 'C21 end', G.winT>0);
+G.load(R('Catch!')); walkTo(0,'ArrowRight',()=>P()[0].y>500,300); run(.2); console.log('C21 walking into the water sends P1 home, col', col(P()[0]));
+G.load(R('Catch!')); b=G.boxes[0]; walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-b.x)<20,200); pushKey('KeyC'); update(1/60); walkTo(0,'ArrowRight',()=>P()[0].x>380,200); pushKey('KeyC'); run(2); console.log('C21 a plain drop at the edge: ball col', col(b), 'no gate', !G.gateOpen);
+// 22 Bonk!
 G.load(R('Bonk!')); b=G.boxes[0]; const w=G.watchers[0];
 walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-b.x)<20,200); pushKey('KeyC'); update(1/60); walkTo(0,'ArrowRight',()=>P()[0].x>184,200);
-shot('KeyC','ArrowUp','ArrowRight'); until(()=>b.ground&&Math.abs(b.vx)<5,600); console.log('C24 lob over the water: box rests at col', col(b), Math.round(b.x), Math.round(b.y));
-pushKey('KeyH'); update(1/60); console.log('C24 P2 picks up the box', b.held===P()[1], 'P2 seen so far', w.seen.join());
-keys.KeyU=true; pushKey('KeyU'); walkTo(1,'KeyL',()=>P()[1].ground&&P()[1].y<400,120); keys.KeyU=false; console.log('C24 P2 on the block', col(P()[1]), Math.round(P()[1].y));
-keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); until(()=>P()[1].ground&&P()[1].y<320,120); keys.KeyU=false; keys.KeyL=false; console.log('C24 P2 on the slab', col(P()[1]), Math.round(P()[1].y), 'home?', col(P()[1])===10);
-walkTo(1,'KeyL',()=>P()[1].x>806,300); pushKey('KeyH'); until(()=>w.out,120); console.log('C24 box dropped off the end of the slab bonks the watcher', w.out, 'box col', col(b));
+shot('KeyC','ArrowUp','ArrowRight'); until(()=>b.ground&&Math.abs(b.vx)<5,600); console.log('C22 lob over the water: box rests at col', col(b), Math.round(b.x), Math.round(b.y));
+pushKey('KeyH'); update(1/60); console.log('C22 P2 picks up the box', b.held===P()[1], 'P2 seen so far', w.seen.join());
+keys.KeyU=true; pushKey('KeyU'); walkTo(1,'KeyL',()=>P()[1].ground&&P()[1].y<400,120); keys.KeyU=false; console.log('C22 P2 on the block', col(P()[1]), Math.round(P()[1].y));
+keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); until(()=>P()[1].ground&&P()[1].y<320,120); keys.KeyU=false; keys.KeyL=false; console.log('C22 P2 on the slab', col(P()[1]), Math.round(P()[1].y), 'home?', col(P()[1])===10);
+walkTo(1,'KeyL',()=>P()[1].x>806,300); pushKey('KeyH'); until(()=>w.out,120); console.log('C22 box dropped off the end of the slab bonks the watcher', w.out, 'box col', col(b));
 run(1); keys.KeyL=true; until(()=>P()[1].ground&&P()[1].y>440,200); keys.KeyL=false; walkTo(1,b.x>P()[1].x?'KeyL':'KeyJ',()=>Math.abs(P()[1].x-b.x)<20,300); pushKey('KeyH'); update(1/60);
-walkTo(1,'KeyL',()=>col(P()[1])===22,300); pushKey('KeyH'); run(.6); console.log('C24 box on the button opens the gate for P1', G.open.H, col(b));
-console.log('C24 P1 to exit', walkTo(0,'ArrowLeft',()=>P()[0].done,400), 'P2', walkTo(1,'KeyJ',()=>G.winT>0,400), 'C24 end', G.winT>0);
-G.load(R('Bonk!')); at(P()[1],13,11); keys.KeyL=true; let far=0; until(()=>{far=Math.max(far,P()[1].x); return col(P()[1])===10&&far>560;},300); keys.KeyL=false; console.log('C24 running down the hall: zapped home after reaching x', Math.round(far), '(watcher at 820)');
-G.load(R('Bonk!')); at(P()[1],12,9); keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); far=0; until(()=>{far=Math.max(far,P()[1].x); return col(P()[1])===10&&far>560;},300); keys.KeyL=false; keys.KeyU=false; console.log('C24 P2 can run along the slab and hop down behind the watcher, x', Math.round(far)); at(P()[1],16,11); run(.6); console.log('C24 but with the watcher awake, standing on the exit sends P2 home', col(P()[1])===10);
-// 25 Got your back
+walkTo(1,'KeyL',()=>col(P()[1])===22,300); pushKey('KeyH'); run(.6); console.log('C22 box on the button opens the gate for P1', G.open.H, col(b));
+console.log('C22 P1 to exit', walkTo(0,'ArrowLeft',()=>P()[0].done,400), 'P2', walkTo(1,'KeyJ',()=>G.winT>0,400), 'C22 end', G.winT>0);
+G.load(R('Bonk!')); at(P()[1],13,11); keys.KeyL=true; let far=0; until(()=>{far=Math.max(far,P()[1].x); return col(P()[1])===10&&far>560;},300); keys.KeyL=false; console.log('C22 running down the hall: zapped home after reaching x', Math.round(far), '(watcher at 820)');
+G.load(R('Bonk!')); at(P()[1],12,9); keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); far=0; until(()=>{far=Math.max(far,P()[1].x); return col(P()[1])===10&&far>560;},300); keys.KeyL=false; keys.KeyU=false; console.log('C22 P2 can run along the slab and hop down behind the watcher, x', Math.round(far)); at(P()[1],16,11); run(.6); console.log('C22 but with the watcher awake, standing on the exit sends P2 home', col(P()[1])===10);
+// 23 Got your back
 G.load(R('Got your back')); const [b1,b2]=G.boxes, [wS,ws]=G.watchers;
-console.log('C25 watchers', wS.dir, ws.dir, 'reach', (run(.1), Math.round(wS.reach)), Math.round(ws.reach));
-at(P()[0],5,11); run(.5); console.log('C25 P1 in the hall is sent home', col(P()[0])===1);
-walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-b1.x)<20,100); pushKey('KeyC'); update(1/60); keys.Space=true; pushKey('Space'); walkTo(0,'ArrowRight',()=>P()[0].x>128,120); keys.Space=false; until(()=>P()[0].ground,60); console.log('C25 P1 on the block with the box', col(P()[0]), b1.held===P()[0]);
-shot('KeyC','ArrowUp','ArrowRight'); until(()=>wS.out||(b1.ground&&Math.abs(b1.vx)<5),400); console.log('C25 lob from the block: watcher on P1 side out', wS.out, 'box col', col(b1));
+console.log('C23 watchers', wS.dir, ws.dir, 'reach', (run(.1), Math.round(wS.reach)), Math.round(ws.reach));
+at(P()[0],5,11); run(.5); console.log('C23 P1 in the hall is sent home', col(P()[0])===1);
+walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-b1.x)<20,100); pushKey('KeyC'); update(1/60); keys.Space=true; pushKey('Space'); walkTo(0,'ArrowRight',()=>P()[0].x>128,120); keys.Space=false; until(()=>P()[0].ground,60); console.log('C23 P1 on the block with the box', col(P()[0]), b1.held===P()[0]);
+shot('KeyC','ArrowUp','ArrowRight'); until(()=>wS.out||(b1.ground&&Math.abs(b1.vx)<5),400); console.log('C23 lob from the block: watcher on P1 side out', wS.out, 'box col', col(b1));
 
 G.load(R('Got your back')); { const [c1,c2]=G.boxes, [vS,vs]=G.watchers;
 walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-c1.x)<30,100); pushKey('KeyC'); update(1/60); hopOn(0,'Space','ArrowRight',128);
-P()[0].in.aim={x:1,y:0}; G.grab(); P()[0].in.aim=null; until(()=>vS.out||(c1.ground&&Math.abs(c1.vx)<5),400); console.log('C25 flat stick throw from the block: watcher out', vS.out, 'box col', col(c1));
+P()[0].in.aim={x:1,y:0}; G.grab(); P()[0].in.aim=null; until(()=>vS.out||(c1.ground&&Math.abs(c1.vx)<5),400); console.log('C23 flat stick throw from the block: watcher out', vS.out, 'box col', col(c1));
 G.load(R('Got your back')); }
 { const [c1,c2]=G.boxes, [vS,vs]=G.watchers;
-walkTo(1,'KeyJ',()=>Math.abs(P()[1].x-c2.x)<30,100); pushKey('KeyH'); update(1/60); hopOn(1,'KeyU','KeyJ',832); console.log('C25 P2 on their block', col(P()[1]), Math.round(P()[1].y), c2.held===P()[1]);
-shot('KeyH','KeyI','KeyJ'); until(()=>vs.out||(c2.ground&&Math.abs(c2.vx)<5),400); console.log('C25 P2 lob: watcher on P2 side out', vs.out, 'box col', col(c2));
-walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-c1.x)<30,100); pushKey('KeyC'); update(1/60); hopOn(0,'Space','ArrowRight',128); shot('KeyC','ArrowUp','ArrowRight'); until(()=>vS.out||(c1.ground&&Math.abs(c1.vx)<5),400); console.log('C25 P1 lob: watcher on P1 side out', vS.out);
-console.log('C25 P1 to exit', walkTo(0,'ArrowRight',()=>P()[0].done,400), 'P2', walkTo(1,'KeyJ',()=>G.winT>0,400), 'C25 end', G.winT>0); }
+walkTo(1,'KeyJ',()=>Math.abs(P()[1].x-c2.x)<30,100); pushKey('KeyH'); update(1/60); hopOn(1,'KeyU','KeyJ',832); console.log('C23 P2 on their block', col(P()[1]), Math.round(P()[1].y), c2.held===P()[1]);
+shot('KeyH','KeyI','KeyJ'); until(()=>vs.out||(c2.ground&&Math.abs(c2.vx)<5),400); console.log('C23 P2 lob: watcher on P2 side out', vs.out, 'box col', col(c2));
+walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-c1.x)<30,100); pushKey('KeyC'); update(1/60); hopOn(0,'Space','ArrowRight',128); shot('KeyC','ArrowUp','ArrowRight'); until(()=>vS.out||(c1.ground&&Math.abs(c1.vx)<5),400); console.log('C23 P1 lob: watcher on P1 side out', vS.out);
+console.log('C23 P1 to exit', walkTo(0,'ArrowRight',()=>P()[0].done,400), 'P2', walkTo(1,'KeyJ',()=>G.winT>0,400), 'C23 end', G.winT>0); }
 
-// 26 Bridge of light
-G.load(R('Bridge of light')); run(.1); console.log('C26 lamp nook: one square of bridge', J(G.bridgeSegs));
-P()[0].x=165; shot('KeyZ','ArrowUp','ArrowLeft'); console.log('C26 nook door, shot from the floor', J(G.portals.b1));
-walkTo(0,'ArrowRight',()=>P()[0].x>281,200); shot('KeyX','ArrowUp','ArrowLeft'); run(.1); console.log('C26 high door', J(G.portals.b2), 'bridge', J(G.bridgeSegs[1]));
-run(.5); keys.Space=true; pushKey('Space'); run(1); keys.Space=false; console.log('C26 P1 cannot jump up to it', P()[0].y>400);
-walkTo(1,'KeyL',()=>P()[1].x>250,100); shot('KeyP','KeyI'); shot('KeyO','KeyK'); console.log('C26 P2 lift doors', J(G.portals.r1), J(G.portals.r2));
-until(()=>P()[1].ground&&P()[1].y<300,200); console.log('C26 P2 drops out of the ceiling onto the bridge', col(P()[1]), Math.round(P()[1].y));
-console.log('C26 P2 walks the bridge to an exit', walkTo(1,'KeyL',()=>col(P()[1])===22&&P()[1].done,500));
-walkTo(0,'ArrowLeft',()=>P()[0].y<300&&P()[0].ground,300); console.log('C26 P1 uses the lift too', Math.round(P()[0].y)); console.log('C26 P1 to an exit', walkTo(0,'ArrowRight',()=>G.winT>0,500), 'C26 end', G.winT>0);
-// 27 Mirror, mirror
-G.load(R('Mirror, mirror')); run(.1); console.log('C27 gate shut', !G.open.H);
-P()[0].x=257; shot('KeyX','ArrowUp','ArrowRight'); P()[0].x=230; shot('KeyZ','ArrowDown','ArrowRight'); run(.1); console.log('C27 blue doors', J(G.portals.b1), J(G.portals.b2), 'target', G.receivers[0].lit);
+// 24 Bridge of light
+G.load(R('Bridge of light')); run(.1); console.log('C24 lamp nook: one square of bridge', J(G.bridgeSegs));
+P()[0].x=165; shot('KeyZ','ArrowUp','ArrowLeft'); console.log('C24 nook door, shot from the floor', J(G.portals.b1));
+walkTo(0,'ArrowRight',()=>P()[0].x>281,200); shot('KeyX','ArrowUp','ArrowLeft'); run(.1); console.log('C24 high door', J(G.portals.b2), 'bridge', J(G.bridgeSegs[1]));
+run(.5); keys.Space=true; pushKey('Space'); run(1); keys.Space=false; console.log('C24 P1 cannot jump up to it', P()[0].y>400);
+walkTo(1,'KeyL',()=>P()[1].x>250,100); shot('KeyP','KeyI'); shot('KeyO','KeyK'); console.log('C24 P2 lift doors', J(G.portals.r1), J(G.portals.r2));
+until(()=>P()[1].ground&&P()[1].y<300,200); console.log('C24 P2 drops out of the ceiling onto the bridge', col(P()[1]), Math.round(P()[1].y));
+console.log('C24 P2 walks the bridge to an exit', walkTo(1,'KeyL',()=>col(P()[1])===22&&P()[1].done,500));
+walkTo(0,'ArrowLeft',()=>P()[0].y<300&&P()[0].ground,300); console.log('C24 P1 uses the lift too', Math.round(P()[0].y)); console.log('C24 P1 to an exit', walkTo(0,'ArrowRight',()=>G.winT>0,500), 'C24 end', G.winT>0);
+// 25 Mirror, mirror
+G.load(R('Mirror, mirror')); run(.1); console.log('C25 gate shut', !G.open.H);
+P()[0].x=257; shot('KeyX','ArrowUp','ArrowRight'); P()[0].x=230; shot('KeyZ','ArrowDown','ArrowRight'); run(.1); console.log('C25 blue doors', J(G.portals.b1), J(G.portals.b2), 'target', G.receivers[0].lit);
 { const m=G.boxes[0]; walkTo(1,'KeyL',()=>Math.abs(P()[1].x-m.x)<20,200); pushKey('KeyH'); update(1/60); walkTo(1,'KeyJ',()=>P()[1].x<650,200); walkTo(1,'KeyL',()=>P()[1].x>=657,60); run(.2);
-console.log('C27 P2 holds the mirror under the light, facing right', col(P()[1]), J(m.dir), 'target', G.receivers[0].lit, 'gate', G.open.H);
-console.log('C27 P1 to exit', walkTo(0,'ArrowLeft',()=>P()[0].done,400)); pushKey('KeyH'); run(.3); console.log('C27 mirror set down on the floor: target', G.receivers[0].lit);
-console.log('C27 P2 to exit', walkTo(1,'KeyL',()=>G.winT>0,300), 'C27 end', G.winT>0); }
-G.load(R('Mirror, mirror')); { const m=G.boxes[0]; G.portals.b1={tx:6,ty:12,nx:0,ny:-1}; G.portals.b2={tx:17,ty:0,nx:0,ny:1}; at(P()[0],6,11); P()[0].y-=20; run(1.5); console.log('C27 P1 can fall through to the right side', col(P()[0])); }
-// 28 Alley-oop
-G.load(R('Alley-oop')); { const o=G.boxes[0]; shot('KeyZ','ArrowRight'); console.log('C28 blue shoots along the floor through the glass', J(G.portals.b1));
-walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-o.x)<20,100); pushKey('KeyC'); update(1/60); P()[0].x=311; shot('KeyX','ArrowDown','ArrowRight'); console.log('C28 blue floor door', J(G.portals.b2));
-shot('KeyC','ArrowDown','ArrowRight'); until(()=>o.x>500,200); run(2); console.log('C28 ball thrown into the floor door comes out on the red side, col', col(o), Math.round(o.y), 'P1 still left', col(P()[0]));
-P()[1].x=597; shot('KeyP','KeyI','KeyL'); console.log('C28 red wall door', J(G.portals.r2)); shot('KeyZ','ArrowUp'); 
-walkTo(1,o.x>P()[1].x?'KeyL':'KeyJ',()=>Math.abs(P()[1].x-o.x)<20,300); pushKey('KeyH'); update(1/60); console.log('C28 red has the ball', o.held===P()[1]);
-walkTo(1,P()[1].x<671?'KeyL':'KeyJ',()=>Math.abs(P()[1].x-671)<4,300); P()[1].x=671; shot('KeyO','KeyK','KeyL'); console.log('C28 red floor door', J(G.portals.r1));
-shot('KeyH','KeyK','KeyL'); until(()=>!!o.basket,200); console.log('C28 ball flies out beside the hoop and goes in', !!o.basket, 'gate', G.gateOpen);
-console.log('C28 P1 to exit', walkTo(0,'ArrowLeft',()=>P()[0].done,400), 'P2', walkTo(1,'KeyJ',()=>G.winT>0,400), 'C28 end', G.winT>0); }
-G.load(R('Alley-oop')); { let hit=0; for(let x=60;x<430;x+=6) for(let a=-80;a<=80;a+=1){ const c=G.cast(x,463,Math.cos(a*Math.PI/180),-Math.sin(a*Math.PI/180),0); if(c.ok&&c.tx>11&&!(c.tx===23&&c.ty===11)) hit++; } console.log('C28 blue door spots on the red side other than the floor-level wall (should be 0):', hit); }
+console.log('C25 P2 holds the mirror under the light, facing right', col(P()[1]), J(m.dir), 'target', G.receivers[0].lit, 'gate', G.open.H);
+console.log('C25 P1 to exit', walkTo(0,'ArrowLeft',()=>P()[0].done,400)); pushKey('KeyH'); run(.3); console.log('C25 mirror set down on the floor: target', G.receivers[0].lit);
+console.log('C25 P2 to exit', walkTo(1,'KeyL',()=>G.winT>0,300), 'C25 end', G.winT>0); }
+G.load(R('Mirror, mirror')); { const m=G.boxes[0]; G.portals.b1={tx:6,ty:12,nx:0,ny:-1}; G.portals.b2={tx:17,ty:0,nx:0,ny:1}; at(P()[0],6,11); P()[0].y-=20; run(1.5); console.log('C25 P1 can fall through to the right side', col(P()[0])); }
+// 26 Alley-oop
+G.load(R('Alley-oop')); { const o=G.boxes[0]; shot('KeyZ','ArrowRight'); console.log('C26 blue shoots along the floor through the glass', J(G.portals.b1));
+walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-o.x)<20,100); pushKey('KeyC'); update(1/60); P()[0].x=311; shot('KeyX','ArrowDown','ArrowRight'); console.log('C26 blue floor door', J(G.portals.b2));
+shot('KeyC','ArrowDown','ArrowRight'); until(()=>o.x>500,200); run(2); console.log('C26 ball thrown into the floor door comes out on the red side, col', col(o), Math.round(o.y), 'P1 still left', col(P()[0]));
+P()[1].x=597; shot('KeyP','KeyI','KeyL'); console.log('C26 red wall door', J(G.portals.r2)); shot('KeyZ','ArrowUp'); 
+walkTo(1,o.x>P()[1].x?'KeyL':'KeyJ',()=>Math.abs(P()[1].x-o.x)<20,300); pushKey('KeyH'); update(1/60); console.log('C26 red has the ball', o.held===P()[1]);
+walkTo(1,P()[1].x<671?'KeyL':'KeyJ',()=>Math.abs(P()[1].x-671)<4,300); P()[1].x=671; shot('KeyO','KeyK','KeyL'); console.log('C26 red floor door', J(G.portals.r1));
+shot('KeyH','KeyK','KeyL'); until(()=>!!o.basket,200); console.log('C26 ball flies out beside the hoop and goes in', !!o.basket, 'gate', G.gateOpen);
+console.log('C26 P1 to exit', walkTo(0,'ArrowLeft',()=>P()[0].done,400), 'P2', walkTo(1,'KeyJ',()=>G.winT>0,400), 'C26 end', G.winT>0); }
+G.load(R('Alley-oop')); { let hit=0; for(let x=60;x<430;x+=6) for(let a=-80;a<=80;a+=1){ const c=G.cast(x,463,Math.cos(a*Math.PI/180),-Math.sin(a*Math.PI/180),0); if(c.ok&&c.tx>11&&!(c.tx===23&&c.ty===11)) hit++; } console.log('C26 blue door spots on the red side other than the floor-level wall (should be 0):', hit); }
 
-// 29 Light in its eyes
-G.load(R('Light in its eyes')); { const m=G.boxes[0], w=G.watchers[0]; run(.1); console.log('C29 watcher reach', Math.round(w.reach));
-walkTo(0,'ArrowLeft',()=>P()[0].x<64,60); shot('KeyZ','ArrowUp'); console.log('C29 door over the lamp', J(G.portals.b1));
-walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-m.x)<20,60); pushKey('KeyC'); update(1/60); hopOn(0,'Space','ArrowRight',168); console.log('C29 P1 on the block with the mirror', col(P()[0]), Math.round(P()[0].y), m.held===P()[0]);
-walkTo(0,'ArrowRight',()=>P()[0].ground&&P()[0].y>490,120); console.log('C29 P1 steps off into the pit', col(P()[0]), Math.round(P()[0].y), 'sent home', col(P()[0])===2, 'seen', w.seen[0].toFixed(2));
-shot('KeyX','ArrowUp'); run(.2); console.log('C29 after shooting up the mirror points up, watcher dazzled', w.dazzle); keys.ArrowRight=true; run(.1); keys.ArrowRight=false; run(.1); console.log('C29 door over the pit', J(G.portals.b2), 'mirror', J(m.dir), Math.round(m.y), 'watcher dazzled', w.dazzle);
+// 27 Light in its eyes
+G.load(R('Light in its eyes')); { const m=G.boxes[0], w=G.watchers[0]; run(.1); console.log('C27 watcher reach', Math.round(w.reach));
+walkTo(0,'ArrowLeft',()=>P()[0].x<64,60); shot('KeyZ','ArrowUp'); console.log('C27 door over the lamp', J(G.portals.b1));
+walkTo(0,'ArrowRight',()=>Math.abs(P()[0].x-m.x)<20,60); pushKey('KeyC'); update(1/60); hopOn(0,'Space','ArrowRight',168); console.log('C27 P1 on the block with the mirror', col(P()[0]), Math.round(P()[0].y), m.held===P()[0]);
+walkTo(0,'ArrowRight',()=>P()[0].ground&&P()[0].y>490,120); console.log('C27 P1 steps off into the pit', col(P()[0]), Math.round(P()[0].y), 'sent home', col(P()[0])===2, 'seen', w.seen[0].toFixed(2));
+shot('KeyX','ArrowUp'); run(.2); console.log('C27 after shooting up the mirror points up, watcher dazzled', w.dazzle); keys.ArrowRight=true; run(.1); keys.ArrowRight=false; run(.1); console.log('C27 door over the pit', J(G.portals.b2), 'mirror', J(m.dir), Math.round(m.y), 'watcher dazzled', w.dazzle);
 hopOn(1,'KeyU','KeyL',168); walkTo(1,'KeyL',()=>P()[1].ground&&P()[1].y>490,120); keys.KeyU=true; pushKey('KeyU'); walkTo(1,'KeyL',()=>P()[1].ground&&P()[1].y<470&&P()[1].x>320,120); keys.KeyU=false;
-console.log('C29 P2 through the pit and out', col(P()[1]), Math.round(P()[1].y)); console.log('C29 P2 walks past the watcher', walkTo(1,'KeyL',()=>P()[1].x>780,400), 'seen', w.seen[1].toFixed(2));
-console.log('C29 walking through it tips it over from behind', w.out);
-pushKey('KeyC'); update(1/60); keys.Space=true; pushKey('Space'); walkTo(0,'ArrowRight',()=>P()[0].ground&&P()[0].y<470&&P()[0].x>320,120); keys.Space=false; console.log('C29 P1 to exit', walkTo(0,'ArrowRight',()=>P()[0].done,500), 'P2', walkTo(1,'KeyL',()=>G.winT>0,200), 'C29 end', G.winT>0); }
-G.load(R('Light in its eyes')); { const m=G.boxes[0], w=G.watchers[0]; at(P()[0],6,12); m.held=P()[0]; run(.1); shot('KeyC','ArrowUp','ArrowRight'); until(()=>w.out||(m.ground&&Math.abs(m.vx)<5),300); console.log('C29 lobbing the mirror from the pit: watcher out (should be false)', w.out, 'box col', col(m));
+console.log('C27 P2 through the pit and out', col(P()[1]), Math.round(P()[1].y)); console.log('C27 P2 walks past the watcher', walkTo(1,'KeyL',()=>P()[1].x>780,400), 'seen', w.seen[1].toFixed(2));
+console.log('C27 walking through it tips it over from behind', w.out);
+pushKey('KeyC'); update(1/60); keys.Space=true; pushKey('Space'); walkTo(0,'ArrowRight',()=>P()[0].ground&&P()[0].y<470&&P()[0].x>320,120); keys.Space=false; console.log('C27 P1 to exit', walkTo(0,'ArrowRight',()=>P()[0].done,500), 'P2', walkTo(1,'KeyL',()=>G.winT>0,200), 'C27 end', G.winT>0); }
+G.load(R('Light in its eyes')); { const m=G.boxes[0], w=G.watchers[0]; at(P()[0],6,12); m.held=P()[0]; run(.1); shot('KeyC','ArrowUp','ArrowRight'); until(()=>w.out||(m.ground&&Math.abs(m.vx)<5),300); console.log('C27 lobbing the mirror from the pit: watcher out (should be false)', w.out, 'box col', col(m));
 G.load(R('Light in its eyes')); }
-{ const w=G.watchers[0]; at(P()[1],8,11); keys.KeyL=true; let far=0; until(()=>{far=Math.max(far,P()[1].x); return col(P()[1])===1&&far>400;},400); keys.KeyL=false; console.log('C29 without the light, a runner is sent home at x', Math.round(far)); }
-// 30 Mirror walk
-G.load(R('Mirror walk')); { const m=G.boxes[0]; P()[0].x=243; shot('KeyZ','ArrowUp','ArrowLeft'); console.log('C30 nook door', J(G.portals.b1));
-walkTo(0,'ArrowLeft',()=>P()[0].x<150,100); hopOn(0,'Space','ArrowLeft',112); console.log('C30 P1 on the little roof', col(P()[0]), Math.round(P()[0].y)); shot('KeyX','ArrowLeft'); run(.1); console.log('C30 bridge door', J(G.portals.b2), J(G.bridgeSegs[1]));
-walkTo(1,'KeyL',()=>Math.abs(P()[1].x-m.x)<20,60); pushKey('KeyH'); update(1/60); keys.KeyU=true; pushKey('KeyU'); until(()=>P()[1].ground&&P()[1].y<400,90); keys.KeyU=false; console.log('C30 P2 jumps up through the bridge and lands on it', Math.round(P()[1].y));
-walkTo(1,'KeyL',()=>P()[1].x>578,300); keys.KeyI=true; run(.2); console.log('C30 P2 over the water at col', col(P()[1]), 'mirror', J(m.dir), Math.round(m.y), 'target', G.receivers[0].lit, 'gate', G.open.H);
-walkTo(0,'ArrowRight',()=>P()[0].x>140,60); keys.ArrowDown=true; pushKey('Space'); run(.6); keys.ArrowDown=false; console.log('C30 P1 drops down through the bridge', Math.round(P()[0].y)); console.log('C30 P1 to exit', walkTo(0,'ArrowLeft',()=>P()[0].done,300));
-keys.KeyI=false; console.log('C30 P2 walks on to the island exit', walkTo(1,'KeyL',()=>G.winT>0,400), 'C30 end', G.winT>0); }
-G.load(R('Mirror walk')); { const m=G.boxes[0]; G.portals.b1={tx:0,ty:6,nx:1,ny:0}; G.portals.b2={tx:0,ty:9,nx:1,ny:0}; run(.1); at(P()[1],14,8); m.held=P()[1]; keys.KeyI=true; run(.3); keys.KeyI=false; pushKey('KeyH'); run(.6); console.log('C30 mirror set down on the bridge pointing up: target (should be false)', G.receivers[0].lit, J(m.dir), Math.round(m.y)); }
+{ const w=G.watchers[0]; at(P()[1],8,11); keys.KeyL=true; let far=0; until(()=>{far=Math.max(far,P()[1].x); return col(P()[1])===1&&far>400;},400); keys.KeyL=false; console.log('C27 without the light, a runner is sent home at x', Math.round(far)); }
+// 28 Mirror walk
+G.load(R('Mirror walk')); { const m=G.boxes[0]; P()[0].x=243; shot('KeyZ','ArrowUp','ArrowLeft'); console.log('C28 nook door', J(G.portals.b1));
+walkTo(0,'ArrowLeft',()=>P()[0].x<150,100); hopOn(0,'Space','ArrowLeft',112); console.log('C28 P1 on the little roof', col(P()[0]), Math.round(P()[0].y)); shot('KeyX','ArrowLeft'); run(.1); console.log('C28 bridge door', J(G.portals.b2), J(G.bridgeSegs[1]));
+walkTo(1,'KeyL',()=>Math.abs(P()[1].x-m.x)<20,60); pushKey('KeyH'); update(1/60); keys.KeyU=true; pushKey('KeyU'); until(()=>P()[1].ground&&P()[1].y<400,90); keys.KeyU=false; console.log('C28 P2 jumps up through the bridge and lands on it', Math.round(P()[1].y));
+walkTo(1,'KeyL',()=>P()[1].x>578,300); keys.KeyI=true; run(.2); console.log('C28 P2 over the water at col', col(P()[1]), 'mirror', J(m.dir), Math.round(m.y), 'target', G.receivers[0].lit, 'gate', G.open.H);
+walkTo(0,'ArrowRight',()=>P()[0].x>140,60); keys.ArrowDown=true; pushKey('Space'); run(.6); keys.ArrowDown=false; console.log('C28 P1 drops down through the bridge', Math.round(P()[0].y)); console.log('C28 P1 to exit', walkTo(0,'ArrowLeft',()=>P()[0].done,300));
+keys.KeyI=false; console.log('C28 P2 walks on to the island exit', walkTo(1,'KeyL',()=>G.winT>0,400), 'C28 end', G.winT>0); }
+G.load(R('Mirror walk')); { const m=G.boxes[0]; G.portals.b1={tx:0,ty:6,nx:1,ny:0}; G.portals.b2={tx:0,ty:9,nx:1,ny:0}; run(.1); at(P()[1],14,8); m.held=P()[1]; keys.KeyI=true; run(.3); keys.KeyI=false; pushKey('KeyH'); run(.6); console.log('C28 mirror set down on the bridge pointing up: target (should be false)', G.receivers[0].lit, J(m.dir), Math.round(m.y)); }
 
-// 31 Pull the rug
-G.load(R('Pull the rug')); { const o=G.boxes[0]; P()[0].x=165; shot('KeyZ','ArrowUp','ArrowLeft'); console.log('C31 nook door', J(G.portals.b1));
-walkTo(0,'ArrowRight',()=>P()[0].x>236,100); hopOn(0,'Space','ArrowRight',290); console.log('C31 P1 on the exit roof', col(P()[0]), Math.round(P()[0].y)); walkTo(0,'ArrowRight',()=>P()[0].x>=323,60); shot('KeyX','ArrowUp','ArrowLeft'); run(.1); console.log('C31 high door', J(G.portals.b2), 'bridge', J(G.bridgeSegs[1]));
-walkTo(1,'KeyL',()=>Math.abs(P()[1].x-o.x)<20,60); pushKey('KeyH'); update(1/60); walkTo(1,'KeyL',()=>P()[1].x>216,60); shot('KeyP','KeyI'); shot('KeyO','KeyK'); console.log('C31 P2 lift doors', J(G.portals.r1), J(G.portals.r2));
-until(()=>P()[1].ground&&P()[1].y<200,200); console.log('C31 P2 with the ball lands on the bridge', Math.round(P()[1].y), o.held===P()[1]);
-walkTo(1,'KeyL',()=>P()[1].x>=688,400); pushKey('KeyH'); run(1.5); console.log('C31 ball set down on the bridge over the hoop, col', col(o), Math.round(o.y), 'P2 col', col(P()[1]));
-walkTo(1,'KeyJ',()=>P()[1].x<600,100); walkTo(0,'ArrowRight',()=>P()[0].x>=363,60); shot('KeyX','ArrowUp','ArrowLeft'); console.log('C31 P1 moves the bridge door', J(G.portals.b2)); until(()=>!!o.basket,200); console.log('C31 ball drops into the hoop', !!o.basket, 'gate', G.gateOpen);
-run(2); console.log('C31 P2 fell in the water and is back at the start', col(P()[1]));
-walkTo(0,'ArrowLeft',()=>P()[0].ground&&P()[0].y>450&&P()[0].x<262,200); console.log('C31 P1 hops off the roof', col(P()[0]), Math.round(P()[0].y)); G.portals.r1=null; console.log('C31 P1 to exit', walkTo(0,'ArrowRight',()=>col(P()[0])===9&&P()[0].done,300), 'P2', walkTo(1,'KeyL',()=>G.winT>0,300), 'C31 end', G.winT>0); }
-G.load(R('Pull the rug')); { const o=G.boxes[0]; at(P()[0],9,9); o.held=P()[0]; run(.1); keys.Space=true; pushKey('Space'); run(.3); shot('KeyC','ArrowUp','ArrowRight'); keys.Space=false; let top=999; until(()=>{top=Math.min(top,o.y); return o.ground||!!o.basket||o.x<200;},300); console.log('C31 jump and lob from the roof: over the wall?', col(o)>10, 'in the hoop', !!o.basket, 'top y', Math.round(top)); }
-G.load(R('Pull the rug')); { G.portals.b1={tx:0,ty:8,nx:1,ny:0}; G.portals.b2={tx:0,ty:2,nx:1,ny:0}; run(.1); keys.Space=true; pushKey('Space'); run(1); keys.Space=false; console.log('C31 no jumping up to the bridge', P()[0].y>400); }
-// 32 Light from above
-G.load(R('Light from above')); { const m=G.boxes[0], w=G.watchers[0]; run(.1); console.log('C32 natural bridge', J(G.bridgeSegs[0]), 'reach', Math.round(w.reach));
-P()[0].x=163; shot('KeyX','ArrowUp','ArrowLeft'); P()[0].x=65; shot('KeyZ','ArrowDown','ArrowRight'); run(.1); console.log('C32 blue doors', J(G.portals.b1), J(G.portals.b2), 'beam pieces', G.laserSegs.length);
-walkTo(1,'KeyL',()=>Math.abs(P()[1].x-m.x)<20,60); pushKey('KeyH'); update(1/60); keys.KeyU=true; pushKey('KeyU'); until(()=>P()[1].ground&&P()[1].y<400,90); keys.KeyU=false; console.log('C32 P2 up on the bridge with the mirror', Math.round(P()[1].y));
-walkTo(1,'KeyL',()=>P()[1].x>=736,500); keys.KeyK=true; run(.2); console.log('C32 P2 over the watcher at x', Math.round(P()[1].x), 'mirror', J(m.dir), 'dazzled', w.dazzle, 'seen', w.seen.map(v=>v.toFixed(2)).join());
-at(P()[0],3,11); hopOn(0,'Space','ArrowRight',208); console.log('C32 P1 on the block', col(P()[0])); walkTo(0,'ArrowRight',()=>P()[0].x>262,60); keys.ArrowDown=true; pushKey('Space'); run(.5); keys.ArrowDown=false; console.log('C32 P1 drops through the bridge into the hall', Math.round(P()[0].y)); console.log('C32 P1 walks under and past the watcher', walkTo(0,'ArrowRight',()=>P()[0].x>790,500), 'seen', w.seen[0].toFixed(2));
-console.log('C32 tipped over from behind', w.out);
-keys.KeyK=false; pushKey('KeyH'); run(.3); walkTo(1,'KeyJ',()=>P()[1].x<560,300); keys.KeyK=true; pushKey('KeyU'); run(.8); keys.KeyK=false; console.log('C32 P2 drops through the bridge', Math.round(P()[1].y));
-console.log('C32 P1 to exit', walkTo(0,'ArrowRight',()=>col(P()[0])===22&&P()[0].done,300), 'P2', walkTo(1,'KeyL',()=>G.winT>0,500), 'C32 end', G.winT>0); }
-G.load(R('Light from above')); { const m=G.boxes[0], w=G.watchers[0]; at(P()[1],18,8); run(.2); keys.KeyK=true; pushKey('KeyU'); run(.5); keys.KeyK=false; console.log('C32 dropping through over the watcher lands on glass', Math.round(P()[1].y)<400);
-at(P()[1],14,8); P()[1].x=585; run(.1); keys.KeyK=true; pushKey('KeyU'); run(.35); keys.KeyK=false; keys.KeyL=true; let far=0; until(()=>{far=Math.max(far,P()[1].x); return col(P()[1])===3&&far>600;},300); keys.KeyL=false; console.log('C32 dropping in front and running: sent home at x', Math.round(far), col(P()[1])===3);
-at(P()[1],18,8); m.held=P()[1]; keys.KeyK=true; run(.2); keys.KeyK=false; pushKey('KeyH'); run(.5); console.log('C32 mirror left on the bridge: dazzled (should be false)', w.dazzle); }
+// 29 Pull the rug
+G.load(R('Pull the rug')); { const o=G.boxes[0]; P()[0].x=165; shot('KeyZ','ArrowUp','ArrowLeft'); console.log('C29 nook door', J(G.portals.b1));
+walkTo(0,'ArrowRight',()=>P()[0].x>236,100); hopOn(0,'Space','ArrowRight',290); console.log('C29 P1 on the exit roof', col(P()[0]), Math.round(P()[0].y)); walkTo(0,'ArrowRight',()=>P()[0].x>=323,60); shot('KeyX','ArrowUp','ArrowLeft'); run(.1); console.log('C29 high door', J(G.portals.b2), 'bridge', J(G.bridgeSegs[1]));
+walkTo(1,'KeyL',()=>Math.abs(P()[1].x-o.x)<20,60); pushKey('KeyH'); update(1/60); walkTo(1,'KeyL',()=>P()[1].x>216,60); shot('KeyP','KeyI'); shot('KeyO','KeyK'); console.log('C29 P2 lift doors', J(G.portals.r1), J(G.portals.r2));
+until(()=>P()[1].ground&&P()[1].y<200,200); console.log('C29 P2 with the ball lands on the bridge', Math.round(P()[1].y), o.held===P()[1]);
+walkTo(1,'KeyL',()=>P()[1].x>=688,400); pushKey('KeyH'); run(1.5); console.log('C29 ball set down on the bridge over the hoop, col', col(o), Math.round(o.y), 'P2 col', col(P()[1]));
+walkTo(1,'KeyJ',()=>P()[1].x<600,100); walkTo(0,'ArrowRight',()=>P()[0].x>=363,60); shot('KeyX','ArrowUp','ArrowLeft'); console.log('C29 P1 moves the bridge door', J(G.portals.b2)); until(()=>!!o.basket,200); console.log('C29 ball drops into the hoop', !!o.basket, 'gate', G.gateOpen);
+run(2); console.log('C29 P2 fell in the water and is back at the start', col(P()[1]));
+walkTo(0,'ArrowLeft',()=>P()[0].ground&&P()[0].y>450&&P()[0].x<262,200); console.log('C29 P1 hops off the roof', col(P()[0]), Math.round(P()[0].y)); G.portals.r1=null; console.log('C29 P1 to exit', walkTo(0,'ArrowRight',()=>col(P()[0])===9&&P()[0].done,300), 'P2', walkTo(1,'KeyL',()=>G.winT>0,300), 'C29 end', G.winT>0); }
+G.load(R('Pull the rug')); { const o=G.boxes[0]; at(P()[0],9,9); o.held=P()[0]; run(.1); keys.Space=true; pushKey('Space'); run(.3); shot('KeyC','ArrowUp','ArrowRight'); keys.Space=false; let top=999; until(()=>{top=Math.min(top,o.y); return o.ground||!!o.basket||o.x<200;},300); console.log('C29 jump and lob from the roof: over the wall?', col(o)>10, 'in the hoop', !!o.basket, 'top y', Math.round(top)); }
+G.load(R('Pull the rug')); { G.portals.b1={tx:0,ty:8,nx:1,ny:0}; G.portals.b2={tx:0,ty:2,nx:1,ny:0}; run(.1); keys.Space=true; pushKey('Space'); run(1); keys.Space=false; console.log('C29 no jumping up to the bridge', P()[0].y>400); }
+// 30 Light from above
+G.load(R('Light from above')); { const m=G.boxes[0], w=G.watchers[0]; run(.1); console.log('C30 natural bridge', J(G.bridgeSegs[0]), 'reach', Math.round(w.reach));
+P()[0].x=163; shot('KeyX','ArrowUp','ArrowLeft'); P()[0].x=65; shot('KeyZ','ArrowDown','ArrowRight'); run(.1); console.log('C30 blue doors', J(G.portals.b1), J(G.portals.b2), 'beam pieces', G.laserSegs.length);
+walkTo(1,'KeyL',()=>Math.abs(P()[1].x-m.x)<20,60); pushKey('KeyH'); update(1/60); keys.KeyU=true; pushKey('KeyU'); until(()=>P()[1].ground&&P()[1].y<400,90); keys.KeyU=false; console.log('C30 P2 up on the bridge with the mirror', Math.round(P()[1].y));
+walkTo(1,'KeyL',()=>P()[1].x>=736,500); keys.KeyK=true; run(.2); console.log('C30 P2 over the watcher at x', Math.round(P()[1].x), 'mirror', J(m.dir), 'dazzled', w.dazzle, 'seen', w.seen.map(v=>v.toFixed(2)).join());
+at(P()[0],3,11); hopOn(0,'Space','ArrowRight',208); console.log('C30 P1 on the block', col(P()[0])); walkTo(0,'ArrowRight',()=>P()[0].x>262,60); keys.ArrowDown=true; pushKey('Space'); run(.5); keys.ArrowDown=false; console.log('C30 P1 drops through the bridge into the hall', Math.round(P()[0].y)); console.log('C30 P1 walks under and past the watcher', walkTo(0,'ArrowRight',()=>P()[0].x>790,500), 'seen', w.seen[0].toFixed(2));
+console.log('C30 tipped over from behind', w.out);
+keys.KeyK=false; pushKey('KeyH'); run(.3); walkTo(1,'KeyJ',()=>P()[1].x<560,300); keys.KeyK=true; pushKey('KeyU'); run(.8); keys.KeyK=false; console.log('C30 P2 drops through the bridge', Math.round(P()[1].y));
+console.log('C30 P1 to exit', walkTo(0,'ArrowRight',()=>col(P()[0])===22&&P()[0].done,300), 'P2', walkTo(1,'KeyL',()=>G.winT>0,500), 'C30 end', G.winT>0); }
+G.load(R('Light from above')); { const m=G.boxes[0], w=G.watchers[0]; at(P()[1],18,8); run(.2); keys.KeyK=true; pushKey('KeyU'); run(.5); keys.KeyK=false; console.log('C30 dropping through over the watcher lands on glass', Math.round(P()[1].y)<400);
+at(P()[1],14,8); P()[1].x=585; run(.1); keys.KeyK=true; pushKey('KeyU'); run(.35); keys.KeyK=false; keys.KeyL=true; let far=0; until(()=>{far=Math.max(far,P()[1].x); return col(P()[1])===3&&far>600;},300); keys.KeyL=false; console.log('C30 dropping in front and running: sent home at x', Math.round(far), col(P()[1])===3);
+at(P()[1],18,8); m.held=P()[1]; keys.KeyK=true; run(.2); keys.KeyK=false; pushKey('KeyH'); run(.5); console.log('C30 mirror left on the bridge: dazzled (should be false)', w.dazzle); }
 }
 G.setMode(1);
 // ---- menu: pick a room to start in

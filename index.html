@@ -275,7 +275,7 @@ const COOP = [
 		'#......................#',
 		'#......................#',
 		'#...*..............*...#',
-		'#.P.................E..#',
+		'#.P................y.z.#',
 		'######............######',
 		'######............######',
 		'########..........######',
@@ -294,7 +294,7 @@ const COOP = [
 		'X..X.......XX....X.....X',
 		'X..h.......XX....H.....X',
 		'X..h.......XX....H.....X',
-		'XE.h..W.P..XX.2..H.w.E.X',
+		'Xy.h..W.P..XX.2..H.w.z.X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'A door for a friend', hint: 'Blue: climb up and shoot through the window, then shoot along the floor. Red: walk in.', map: [
@@ -305,11 +305,11 @@ const COOP = [
 		'X..........XX..........X',
 		'X..........XX..........X',
 		'X..........XX..........X',
-		'X..........==......E.w.#',
+		'X..........==......z.w.#',
 		'XXXXX......XX......XXXXX',
 		'X..h.......XX......XXXXX',
 		'X..h.XX....XX......XXXXX',
-		'XE.h.XX.P..==.2....#XXXX',
+		'Xy.h.XX.P..==.2....#XXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Box and buttons', hint: 'Blue: box on your button. Red: stand on yours. Then take turns holding the gates.', map: [
@@ -324,7 +324,7 @@ const COOP = [
 		'X..........XX..........X',
 		'X......H...XX......h...X',
 		'X......H...XX......h...X',
-		'X.PO.W.H.wEXX.2.W..h..EX',
+		'X.PO.W.H.wyXX.2.W..h..zX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Pass the light', hint: 'Blue: catch the light and send it through the window. Red: catch it and aim it at the target.', map: [
@@ -339,7 +339,7 @@ const COOP = [
 		'X..........XX..........X',
 		'X.......H..XX..H.......X',
 		'X.......H..XX..H.......X',
-		'X.P.....H.EXXE.H..2....X',
+		'X.P.....H.yXXz.H..2....X',
 		'XXXXXXXXXXXXXXXXXXXX#XXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Fling a friend', hint: 'Red: one door on the wall beside you. Stand at the left edge and aim down through the glass for the other. Blue: jump in!', map: [
@@ -348,13 +348,13 @@ const COOP = [
 		'X..........XX..........X',
 		'XP.........X#.2........X',
 		'XXX........==.X........X',
-		'XXX........==XX......EwX',
+		'XXX........==XX......ywX',
 		'XXX........==XX......XXX',
 		'XXX........==XX........X',
 		'XXX........==XX........X',
 		'XXX........XXXX...h....X',
 		'XXX........XXXX...h....X',
-		'XXX........XXXX...h..E.X',
+		'XXX........XXXX...h..z.X',
 		'XXXX#####XXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Going up', hint: 'Step into the bubbles to float up. One of you holds the top button while the other fetches the box.', map: [
@@ -362,7 +362,7 @@ const COOP = [
 		'X..............h.......X',
 		'X..............h.......X',
 		'X..............h.......X',
-		'X......W.......h...E.E.X',
+		'X......W.......h...y.z.X',
 		'X...XXXXXXXXXXXXXXXXXXXX',
 		'X.........X............X',
 		'X.........X............X',
@@ -384,7 +384,7 @@ const COOP = [
 		'X...........=..........X',
 		'X...........=..........X',
 		'X...........=..........X',
-		'X....P.2....=E.E.......d',
+		'X....P.2....=yz........d',
 		'XXuXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Special delivery', hint: 'Blue: float the box into the glass room, but step out of the bubbles yourself. Red: bend the light into the floor target.', map: [
@@ -399,7 +399,7 @@ const COOP = [
 		'X................X.....X',
 		'X................h.....X',
 		'X................h.....X',
-		'X...P.2O.........h.E.E.X',
+		'X...P.2O.........h.y.z.X',
 		'XXuXXXXXXdXXXrXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Four doors, one light', hint: 'The light needs all four doors, and the purple gate in its way needs the box on the button. Red can borrow a door to carry it over.', map: [
@@ -414,14 +414,14 @@ const COOP = [
 		'X..........XX..........X',
 		'b..........==..h.......d',
 		'XXXXXXX....XX......XXXXX',
-		'XE.H.w..dP.==..2O..H.E.X',
+		'Xy.H.w..dP.==..2O..H.z.X',
 		'XXXXXXXXXXXXXXXXXdXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Bridge and beam', hint: 'Bubbles can go through doors, so they can become a bridge. The purple gate wants light on the ceiling target.', map: [
 		'##########r###XXXXXXXXXX',
 		'#................h.....X',
 		'#................h.....X',
-		'#................h..E.EX',
+		'#................h..y.zX',
 		'#.............XXXXXXXXXX',
 		'#.............#XXXXXXXXX',
 		'#.............#XXXXXXXXX',
@@ -436,7 +436,7 @@ const COOP = [
 		'##X######XXXXXXXXXXXXXXX',
 		'#...............H......X',
 		'#...............H......X',
-		'#...............H.OE.E.X',
+		'#...............H.Oy.z.X',
 		'#........XXXXXXXXXXXXXXX',
 		'#........#XXXXXXXXXXXXXX',
 		'#........#XXXXXXXXXXXXXX',
@@ -452,7 +452,7 @@ const COOP = [
 		'X..........==..........X',
 		'X..........==..........X',
 		'X..........==..........X',
-		'XE.........==.........EX',
+		'Xy.........==.........zX',
 		'XXXX.......==.......XXXX',
 		'X..........==..........X',
 		'X..........==..........X',
@@ -462,11 +462,11 @@ const COOP = [
 		'd...P......==......2...b',
 		'XXXXX^XXXXXXXXXXXX^XXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Fall to rise', hint: 'Bubbles for height, a long fall for speed, and a floor door under the chimney to turn down into up. The gate needs the floor button, and stays open while someone stands in it.', map: [
+	{ name: 'Fall to rise', hint: 'Bubbles for height, a long fall for speed, and a floor door under the chimney to turn down into up. Blue\'s exit is behind the gate, and the gate is only open while someone holds the floor button.', map: [
 		'#X#######XXXXXXXXXXXXXXX',
 		'#........X........H....X',
 		'#........X........H....X',
-		'#........X........H.E.EX',
+		'#........X.z......H..y.X',
 		'#........XXXXXX.XXXXXXXX',
 		'#......................#',
 		'#......................#',
@@ -489,10 +489,10 @@ const COOP = [
 		'#.................H....X',
 		'#.................H....X',
 		'#.................H....X',
-		'#...P.2...........H.E.EX',
+		'#...P.2...........H.y.zX',
 		'########R#######A#######',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Shadow and doorstop', hint: 'The orange gate hates the light: float the box up into the beam. A gate stays open while someone stands in it.', map: [
+	{ name: 'In the shade', hint: 'The orange gate hates the light: float the box up into the beam. Blue\'s exit is behind the blue gate, so somebody has to hold the button.', map: [
 		'########################',
 		'>......................r',
 		'#......................#',
@@ -504,23 +504,23 @@ const COOP = [
 		'#......................#',
 		'#..............XXXXXXXXX',
 		'}..............#..X....X',
-		'#..W.P.2..O....k..H.E.EX',
+		'#..W.P.2..O....k.zH..y.X',
 		'########################',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Light the lift', hint: 'A gate cuts the bubbles short, so the fall is too small. Light the wall target to open it, then fall to rise.', map: [
-		'#X#######XXXXXXXXXXXXXXX',
-		'#........X.............X',
-		'#........X.............X',
-		'#........X..E.......E..X',
-		'#........XXXXXX.XXXXXXXX',
-		'#......................#',
-		'#h.....................#',
-		'#......................#',
-		'>......................#',
-		'#......................#',
-		'#......................r',
-		'#...P.2................#',
-		'#u######################',
+	{ name: 'Loop the loop', hint: 'Blue: a door on the floor and a door on the ceiling right above it, and you fall faster and faster. Red: a door on the red panel and a door on the floor next to Blue\'s. Fall a few times, then lean over into the red door.', map: [
+		'XXbbbbbXXXXXXXXXXXXXXXXX',
+		'd......................X',
+		'X......................X',
+		'X......................X',
+		'X.................y.z..X',
+		'X............XXXXXXXXXXX',
+		'X............XXXXXXXXXXX',
+		'X............XXXXXXXXXXX',
+		'X............XXXXXXXXXXX',
+		'X............XXXXXXXXXXX',
+		'X............XXXXXXXXXXX',
+		'X...P.2......XXXXXXXXXXX',
+		'X######XXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'One stream, two jobs', hint: 'The box has to sit in the far beam to open the orange trapdoor. What carries a box that far, and holds it there?', map: [
 		'##########R###XXXXXXXXvX',
@@ -528,7 +528,7 @@ const COOP = [
 		'#................H.....X',
 		'#................H.....X',
 		'#.............XXXXXkXXrX',
-		'#.............#XXXE.EXXX',
+		'#.............#XXXy.zXXX',
 		'#.............#XXXXXXXXX',
 		'#.............#XXXXXXXXX',
 		'#.............#XXXXXXXXX',
@@ -542,7 +542,7 @@ const COOP = [
 		'#..................H...X',
 		'#..................H...X',
 		'#..................H...X',
-		'#................O.HE.EX',
+		'#................O.Hy.zX',
 		'#...............XXXXXXXX',
 		'R......................#',
 		'#......................#',
@@ -552,41 +552,11 @@ const COOP = [
 		'#...P.2..W.............#',
 		'############^###########',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Shade the lift', hint: 'The orange gate cuts the bubbles while the beam is lit. The box can shade it, but the box is locked away and the beam is high.', map: [
-		'#X#######XXXXXXXXXXXXXXX',
-		'#........X.............X',
-		'#........X.............X',
-		'#........X..E.......E..X',
-		'#........XXXXXX.XXXXXXXX',
-		'#......................#',
-		'#k.....................#',
-		'#......................#',
-		'r......................<',
-		'#......#...............#',
-		'#.....##..........XXXXX#',
-		'#...P.##2..W......H..O.#',
-		'#u######################',
-		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Relay', hint: 'Blue falls for speed. Blue flies out of the shaft wall, straight into a red door, and out of the red floor under the chimney.', map: [
-		'#X######XXXXXXXXXXXXXXXX',
-		'#......#...............X',
-		'#......#...............X',
-		'#......#..E.........E..X',
-		'#......#XXXXXXX.XXXXXXXX',
-		'#......#...............#',
-		'#......#...............#',
-		'#......#...............#',
-		'#......#...............#',
-		'#......#...............#',
-		'#......#...............#',
-		'#..P...=......2........#',
-		'#ubbbbb#XXXXXXXdXXXXXXXX',
-		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Shade and relay', hint: 'Everything at once: shade the beam so the bubbles reach the top, then send Blue through all four doors.', map: [
 		'#X######XXXXXXXXXXXXXXXX',
 		'#......#...............X',
 		'#......#...............X',
-		'#......#..E.........E..X',
+		'#......#..z.........y..X',
 		'#......#XXXXXXX.XXXXXXXX',
 		'#......#...............#',
 		'#k.....#...............#',
@@ -609,7 +579,7 @@ const COOP = [
 		'X......................X',
 		'X......................X',
 		'XXXX................XXXX',
-		'XE.G..P.o......2....G.EX',
+		'Xy.G..P.o......2....G.zX',
 		'XXXXXXXXXX~~~~~XXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Bonk!', hint: 'The watcher sends you home if it sees you. Pass the box over the water. It bats away a box from the front: drop one on its head from up high. Then park the box on the button.', map: [
@@ -624,7 +594,7 @@ const COOP = [
 		'X.............XXXXXX...X',
 		'X......................X',
 		'XXX.........X..........X',
-		'XEHPO.....2.X...E...s.WX',
+		'XyHPO.....2.X...z...s.WX',
 		'XXXXX~~~~~XXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Got your back', hint: 'Each watcher looks through the glass at your friend. Throw your box so it slides into the back of the one on your side.', map: [
@@ -639,7 +609,7 @@ const COOP = [
 		'X..........==..........X',
 		'X..........==..........X',
 		'X..X.......==.......X..X',
-		'XPOX.....ES==sE.....XO2X',
+		'XPOX.....yS==sz.....XO2X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Bridge of light', hint: 'One of you bends the bridge: a door in the lamp nook, a door higher up the same wall. The other makes the lift up to it.', map: [
@@ -648,7 +618,7 @@ const COOP = [
 		'X......................X',
 		'X......................X',
 		'#......................X',
-		'#...................E.EX',
+		'#...................y.zX',
 		'X..................XXXXX',
 		'XX.................XXXXX',
 		'#.f................XXXXX',
@@ -669,7 +639,7 @@ const COOP = [
 		'#...........=..........X',
 		'XXX.........X..........X',
 		'XXX.........X..........R',
-		'XEH..P......X...2.M..E.X',
+		'XyH..P......X...2.M..z.X',
 		'########################',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Alley-oop', hint: 'Blue passes the ball through doors. Red drops it into a floor door so it flies out of the wall beside the hoop.', map: [
@@ -684,7 +654,7 @@ const COOP = [
 		'X..........=...........X',
 		'X..........=...........X',
 		'XXX........=...........X',
-		'XEG..P.o...=.E..2......#',
+		'XyG..P.o...=.z..2......#',
 		'############dddddddddddd',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Light in its eyes', hint: 'A watcher cannot see with light in its eye. One of you holds the mirror in the pit and points it. The other runs past: a dazzled watcher tips over when you bump it from behind.', map: [
@@ -699,7 +669,7 @@ const COOP = [
 		'X........XXXXXXXXXXXXXXX',
 		'X........XXXXXXXXXXXXXXX',
 		'X...X..................X',
-		'X2PMX.............s..EEX',
+		'X2PMX.............s..yzX',
 		'XAXXX...XXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Mirror walk', hint: 'Only a mirror held at just the right height catches the light. Where does the bridge need to be for that?', map: [
@@ -712,9 +682,9 @@ const COOP = [
 		'#.f....................X',
 		'X......................X',
 		'>......................X',
-		'#....................E.X',
+		'#....................z.X',
 		'XXX.................XXXX',
-		'XEH.P.2M............XXXX',
+		'XyH.P.2M............XXXX',
 		'XXXXXXXX~~~~~~~~~~~~XXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Pull the rug', hint: 'Carry the ball along a high bridge, set it down over the hoop, and have your friend take the bridge away.', map: [
@@ -729,7 +699,7 @@ const COOP = [
 		'#.f.......X............X',
 		'X.........X......U.....X',
 		'X......XXXX......X.....X',
-		'X.2Po..GEEX......X.....X',
+		'X.2Po..GzyX......X.....X',
 		'###########~~~~~~X~~~~~X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 	{ name: 'Light from above', hint: 'Send the light along the high row. One of you carries the mirror over the watcher and aims down. The other drops through the bridge (down and jump) and walks under.', map: [
@@ -744,7 +714,7 @@ const COOP = [
 		'#..................X...X',
 		'F..................X...X',
 		'X....X.........====....X',
-		'X.P2MX............s..EEX',
+		'X.P2MX............s..zyX',
 		'X#######XXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 ];
@@ -783,7 +753,7 @@ function load(i) {
 		if (c === 'P') { start = [x, y]; grid[y][x] = '.'; }
 		if (c === '2') { start2 = [x, y]; grid[y][x] = '.'; }
 		if (c === '*') { stars.push({ x: (x + .5) * T, y: (y + .5) * T, got: false }); grid[y][x] = '.'; }
-		if (c === 'E') { exitPos = { x: (x + .5) * T, y: (y + .5) * T }; exits.push(exitPos); grid[y][x] = '.'; }
+		if (c === 'E' || c === 'y' || c === 'z') { exitPos = { x: (x + .5) * T, y: (y + .5) * T, who: c === 'E' ? null : c === 'y' ? 0 : 1 }; exits.push(exitPos); grid[y][x] = '.'; } // y: player 1's exit, z: player 2's
 		if (c === 'B') { buttons.push({ tx: x, ty: y, down: false }); grid[y][x] = '.'; }
 		if (c === 'W' || c === 'w') { wbtns.push({ tx: x, ty: y, down: false, ch: c === 'W' ? 'H' : 'h' }); grid[y][x] = '.'; }
 		if (c === 'O' || c === 'M') { boxes.push({ x: (x + .5) * T, y: (y + 1) * T - 14, vx: 0, vy: 0, w: 28, h: 28, ground: false, held: null, squash: 0, bounce: .4, mirror: c === 'M', dir: [1, 0] }); grid[y][x] = '.'; }
@@ -1324,14 +1294,14 @@ function update(dt) {
 		if (cell(Math.floor(q.x / T), Math.floor(q.y / T)) === '~') { sendHome(q, '#4dabf7'); beep(500, 120, .3, 'sine', .1); }
 		for (const s of stars) if (!s.got && Math.abs(s.x - q.x) < 26 && Math.abs(s.y - q.y) < 30) { s.got = true; starsGot++; burst(s.x, s.y, '#ffd43b', 14); beep(880, 1760, .25, 'triangle'); }
 		for (const b of buttons) if (!b.down && q.ground && Math.floor(q.x / T) === b.tx && Math.floor(q.y / T) === b.ty) { b.down = true; gateOpen = true; beep(200, 800, .4, 'sawtooth', .08); burst((b.tx + .5) * T, (b.ty + 1) * T, '#ff4d4d', 16); }
-		const ex = exits.find(e => Math.abs(e.x - q.x) < 22 && Math.abs(e.y - q.y) < 28);
-		if (ex && !q.done) { burst(q.x, q.y, '#51cf66', 14); beep(660, 1320, .2, 'triangle'); }
+		const ex = exits.find(e => (e.who == null || e.who === q.i) && Math.abs(e.x - q.x) < 22 && Math.abs(e.y - q.y) < 28);
+		if (ex && !q.done) { burst(q.x, q.y, ex.who == null ? '#51cf66' : ex.who ? '#ff6b6b' : '#4dabf7', 14); beep(660, 1320, .2, 'triangle'); }
 		if (ex) exitPos = ex;
 		q.done = !!ex;
 	}
 	if (players.every(q => q.done)) {
 		winT = .001; burst(exitPos.x, exitPos.y, '', 70, true);
-		const key = 'doorbot-best-' + mode + '-' + levelIdx; let best = null; try { best = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+		const key = 'doorbot-best-' + mode + '-' + LEVELS[levelIdx].name; let best = null; try { best = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
 		const better = !best || doorsUsed < best.d || (doorsUsed === best.d && roomT < best.t);
 		result = { d: doorsUsed, t: roomT, best, better };
 		if (better) try { localStorage.setItem(key, JSON.stringify({ d: doorsUsed, t: Math.round(roomT) })); } catch (e) {}
@@ -1377,8 +1347,11 @@ function drawTiles() {
 }
 function drawExit(e) {
 	const { x, y } = e, pulse = .5 + .5 * Math.sin(time * 4);
-	g.fillStyle = `rgba(81,207,102,${.25 + .2 * pulse})`; g.beginPath(); g.arc(x, y, 28 + pulse * 4, 0, 7); g.fill();
-	g.fillStyle = '#2f9e44'; rr(x - 14, y - 20, 28, 40, 12); g.fill();
+	const c = e.who == null ? ['81,207,102', '#2f9e44'] : e.who === 0 ? ['77,171,247', '#1c7ed6'] : ['255,107,107', '#e03131']; // green for one player; blue and red in 2 Players
+	const home = e.who != null && players[e.who] && players[e.who].done;
+	g.fillStyle = `rgba(${c[0]},${home ? .7 : .25 + .2 * pulse})`; g.beginPath(); g.arc(x, y, 28 + pulse * 4, 0, 7); g.fill();
+	g.fillStyle = c[1]; rr(x - 14, y - 20, 28, 40, 12); g.fill();
+	if (home) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); }
 	g.fillStyle = '#fff'; star(x, y - 2, 9, time);
 }
 function star(x, y, r, rot) {
