@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Door Bot</title>
+<title>Portal Bots</title>
 <style>
 	html, body { margin: 0; height: 100%; background: #1d2433; overflow: hidden; }
 	body { display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; }
@@ -1213,6 +1213,157 @@ const COOP = [
 		'X...................GyzX',
 		'XuXXXXX^^^^^^^^^^^^XXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	// Rooms 51 to 60: the swap button, clock buttons, the ceiling button, the balloon, the wind-up mouse and its mouse hole
+	{ name: 'Trading places', hint: 'The green button with two arrows makes you trade places with your friend. Each exit is on the wrong side of the glass.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X..........==..........X',
+		'X..........==..........X',
+		'X..........==..........X',
+		'X..........==..........X',
+		'X..........==..........X',
+		'X..........==..........X',
+		'X..........==..........X',
+		'X..........==..........X',
+		'X..........==..........X',
+		'X..........==..........X',
+		'X.P..x...z.==.y......2.X',
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Tick tock', hint: 'The button with a clock stays down for four seconds after you step off, and then the gate shuts. One of you waits by the gate. The other presses and runs.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X................X.....X',
+		'X........X.......H.....X',
+		'XP2C.....X.......H..y.zX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Wind-up', hint: 'The wind-up mouse walks until it bumps into something, and it fits through the mouse hole. Set it down facing the hole. The blue button opens the trapdoor on its way.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X..X.........X.........X',
+		'X..X.........X.........X',
+		'X..X.........X.........X',
+		'X..X.........X.........X',
+		'X..X.........X.........X',
+		'X..X.........X.........X',
+		'X..X.........X.........X',
+		'X..X.........X.........X',
+		'X..X.........X.........X',
+		'X..h......W..:.........X',
+		'Xyzh.P.2a.XXXXXXXHXXXXXX',
+		'XXXXXXXXXXXXXXXXXwXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Let it go', hint: 'Hold the balloon and you drift down slowly, far enough to cross the water. Let go and it floats up. A balloon stuck under a roof pops, and a new one appears where it started.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X................XXXX..X',
+		'X................XXXX..X',
+		'X................XXXX..X',
+		'X................XXXX..X',
+		'X................XXXX..X',
+		'XP2.Q............XXXX..X',
+		'XXXXXX............8.X..X',
+		'XXXXXX..............X..X',
+		'XXXXXX..............X..X',
+		'XXXXXX..............H..X',
+		'XXXXXX..............HyzX',
+		'XXXXXX~~~~~~~~~~XXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Inside job', hint: 'Red is shut in with the box, and only Blue can make a door in the blue block. A block has two sides. Shoot the outside first, then trade places.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X.....X............X...X',
+		'X.....X............X...X',
+		'X.....X............X...X',
+		'X.....X............X...X',
+		'X.....X............X...X',
+		'X.....X............X...X',
+		'X.....X............X...X',
+		'X.....X............X...X',
+		'X.....X............X...X',
+		'X.....X............H...X',
+		'X2.zO.b.P.x....W...H.y.X',
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Mouse parade', hint: 'The watcher cannot see past the mouse. Stay behind it, and step onto the exits once it has walked past them.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X......................X',
+		'X......................X',
+		'X......................X',
+		'X......................X',
+		'X......................X',
+		'X......................X',
+		'X......................X',
+		'X......................X',
+		'X......................X',
+		'X......................X',
+		'XP2X.e..........yz..s..X',
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Double time', hint: 'Your clock button opens the gate on your friend\'s side, and theirs opens yours. Count to three, step off together and run down the stairs.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X........X....X........X',
+		'X........X....X........X',
+		'X........X....X........X',
+		'X........X....X........X',
+		'X........X....X........X',
+		'X........X....X........X',
+		'X........X....X........X',
+		'X.....P.CX....Xc.2.....X',
+		'X..XXXXXXX....XXXXXXX..X',
+		'XX.......h....H.......XX',
+		'XX.......h.yz.H.......XX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Air mail', hint: 'Red has the balloon and Blue has the doors. A balloon floats up into a door in the roof, and comes out of the other door still moving. The button is at the far end of the tunnel in the ceiling.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X............X8........b',
+		'X............XXXXXXXX==X',
+		'X......................X',
+		'X......................X',
+		'X......................X',
+		'X......................X',
+		'XXXbbbX................X',
+		'X.....=................X',
+		'X.....=................X',
+		'X.....=................X',
+		'X.2.Q.H..P.........y.z.X',
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Slow fuse', hint: 'The mouse presses the clock button in its hole, and the bridge only lasts while the clock runs. There is another mouse hole on the far side, so the mouse has to come too.', map: [
+		'XXXXXXXXXXXXXXXXXXXXXXXX',
+		'X.X.................X..X',
+		'X.X.................X..X',
+		'X.X.................X..X',
+		'X.X.................X..X',
+		'X.X.................X..X',
+		'X.X.................X..X',
+		'X.X.................X..X',
+		'X.X.................X..X',
+		'X.X.................X..X',
+		'X.X..............X..h..X',
+		'XC:.P2a.....Hf..:cX.hyzX',
+		'XXXXXXX~~~~~~XXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Beat the clock', hint: 'Four seconds is not enough to walk it, so build the short cut first. Red: a door by the clock and a door in the roof over the pit. Blue: from down in the pit, a door in its wall and a door high above the gate.', map: [
+		'XXXXXXXXXXXddXXXXXXXXXXX',
+		'X..................b...X',
+		'X..................b...X',
+		'X..................b...X',
+		'X..................X...X',
+		'X..................X...X',
+		'X..................X...X',
+		'X..................X...X',
+		'X......X...........X...X',
+		'X......X.....X.....X...X',
+		'd......X.....bX....H...X',
+		'dP.2C..X.....bX....Hy.zX',
+		'XXXXXXXX~XXXXXXXXXXXXXXX',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 ];
 
 // Playground: no puzzle and no exit. Two robots, lots of toys.
@@ -1282,6 +1433,8 @@ const OWN = { b: 0, d: 1 }; // panels only one player's doors stick to
 let showHints = false; try { showHints = localStorage.getItem('doorbot-hints') === '1'; } catch (e) {}
 let pings = [], doorsUsed = 0, result = null;
 const HINT_BTN = { x: 716, y: 16, w: 228, h: 34 };
+const TIMER = 4, WALK = 70; // seconds a timer button stays down; how fast a wind-up toy walks
+let swapFx = null;
 let semitters = [], streamSegs = [], kShut = false; // 'k' gate: shut while the 'r' light is on
 let watchers = [], baskets = [], bemitters = [], bridgeSegs = []; // grumpy watchers, ball baskets, light bridges
 const ZAP = .45, SHOT = .35; // seconds a watcher needs to see you, and how long its shot shows
@@ -1293,7 +1446,7 @@ function load(i) {
 	const L = LEVELS[levelIdx];
 	grid = L.map.map(r => r.padEnd(W, '#').slice(0, W).split(''));
 	stars = []; buttons = []; wbtns = []; boxes = []; emitters = []; receivers = []; laserSegs = []; semitters = []; streamSegs = []; kShut = false; watchers = []; baskets = []; bemitters = []; bridgeSegs = [];
-	score = 0; moonT = 0; chutes = []; toyN = 0;
+	score = 0; moonT = 0; chutes = []; toyN = 0; swapFx = null;
 	gateOpen = false; open = { H: false, h: false }; portals = {}; for (const k in MATE) portals[k] = null; exits = []; parts = []; beams = []; starsGot = 0; winT = 0; roomT = 0; pings = []; doorsUsed = 0; result = null;
 	let start = null, start2 = null;
 	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -1306,6 +1459,11 @@ function load(i) {
 		if (c === 'm') { buttons.push({ tx: x, ty: y, down: false, kind: 'moon' }); grid[y][x] = '.'; }
 		if (c === 'T') chutes.push({ tx: x, ty: y });
 		if (c === 'W' || c === 'w') { wbtns.push({ tx: x, ty: y, down: false, ch: c === 'W' ? 'H' : 'h' }); grid[y][x] = '.'; }
+		if (c === 'C' || c === 'c') { wbtns.push({ tx: x, ty: y, down: false, ch: c === 'C' ? 'H' : 'h', timer: true, t: 0 }); grid[y][x] = '.'; } // timer button: stays down a few seconds after you step off
+		if (c === '8' || c === '9') { wbtns.push({ tx: x, ty: y, down: false, ch: c === '8' ? 'H' : 'h', top: true }); grid[y][x] = '.'; } // ceiling button: pressed from below
+		if (c === 'x') { buttons.push({ tx: x, ty: y, down: false, kind: 'swap' }); grid[y][x] = '.'; } // swap button: the two robots trade places
+		if (c === 'Q') { boxes.push({ x: (x + .5) * T, y: (y + 1) * T - 38, vx: 0, vy: 0, w: 26, h: 30, ground: false, held: null, squash: 0, bounce: 0, float: true, still: 0, tied: true }); grid[y][x] = '.'; } // balloon: falls up
+		if (c === 'e' || c === 'a') { const d = c === 'e' ? 1 : -1; boxes.push({ x: (x + .5) * T, y: (y + 1) * T - 10, vx: 0, vy: 0, w: 26, h: 20, ground: false, held: null, squash: 0, bounce: 0, walker: true, wdir: d, hdir: d }); grid[y][x] = '.'; } // wind-up toy: walks until something turns it round
 		if (c === 'O' || c === 'M') { boxes.push({ x: (x + .5) * T, y: (y + 1) * T - 14, vx: 0, vy: 0, w: 28, h: 28, ground: false, held: null, squash: 0, bounce: .4, mirror: c === 'M', dir: [1, 0] }); grid[y][x] = '.'; }
 		if (c === 'o') { boxes.push({ x: (x + .5) * T, y: (y + 1) * T - 11, vx: 0, vy: 0, w: 22, h: 22, ground: false, held: null, squash: 0, bounce: .62, ball: true }); grid[y][x] = '.'; }
 		if (c === 'U') { baskets.push({ tx: x, ty: y, full: false }); grid[y][x] = '.'; }
@@ -1353,8 +1511,8 @@ function wire() {
 			wires.push({ pts: [...lead, ...(cover(vh) > cover(hv) ? vh : hv)], col: GATE_COL[ch], ch, on });
 		}
 	};
-	for (const b of buttons) if (b.kind !== 'moon') link((b.tx + .5) * T, (b.ty + 1) * T + 12, () => b.down, [b.kind ? 'T' : 'G'], [[(b.tx + .5) * T, (b.ty + 1) * T]]);
-	for (const w of wbtns) link((w.tx + .5) * T, (w.ty + 1) * T + 12, () => w.down, [w.ch], [[(w.tx + .5) * T, (w.ty + 1) * T]]);
+	for (const b of buttons) if (b.kind !== 'moon' && b.kind !== 'swap') link((b.tx + .5) * T, (b.ty + 1) * T + 12, () => b.down, [b.kind ? 'T' : 'G'], [[(b.tx + .5) * T, (b.ty + 1) * T]]);
+	for (const w of wbtns) link((w.tx + .5) * T, w.top ? w.ty * T - 12 : (w.ty + 1) * T + 12, () => w.down, [w.ch], [[(w.tx + .5) * T, w.top ? w.ty * T : (w.ty + 1) * T]]);
 	for (const r of receivers) link((r.tx + .5) * T, (r.ty + .5) * T, () => r.lit, r.ch === 'h' ? ['h', 'k'] : ['H'], []);
 	for (const k of baskets) link((k.tx + .5) * T, k.ty * T + 10, () => k.full, ['G'], []);
 }
@@ -1373,7 +1531,8 @@ function drawWires() {
 }
 const cell = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 'X' : grid[y][x];
 function hard(c) { return c === '#' || c === 'X' || c === 'T' || c === '^' || c === 'R' || c === 'r' || c === 'b' || c === 'd' || !!DIRS[c] || !!SDIRS[c] || !!BDIRS[c] || (c === 'G' && !gateOpen) || (c === 'H' && !open.H) || (c === 'h' && !open.h) || (c === 'k' && kShut); }
-function solid(x, y) { const c = cell(x, y); return c === '=' || hard(c); }
+function solid(x, y) { const c = cell(x, y); return c === '=' || c === ':' || hard(c); }
+const blocked = (b, x, y) => solid(x, y) && !(b.walker && cell(x, y) === ':'); // ':' is a mouse hole
 function blocksShot(x, y) { return hard(cell(x, y)); }
 const linked = k => !!(portals[k] && portals[MATE[k]]);
 function portalAt(tx, ty, nx, ny) {
@@ -1645,6 +1804,7 @@ function stepPlayer(p, dt) {
 	if (p.vy >= 0) p.jumping = false;
 	if (!in_.jumpHeld && p.vy < -260 && p.jumping) p.vy = -260;
 	p.vy = Math.min(VMAX, p.vy + grav() * dt);
+	if (p.vy > 100 && boxes.some(b => b.float && b.held === p)) p.vy = 100; // holding a balloon: you drift down
 	p.vx = Math.max(-VMAX, Math.min(VMAX, p.vx));
 	moveBody(p, dt);
 }
@@ -1655,7 +1815,7 @@ function moveBody(b, dt) {
 		const d = Math.sign(b.vx), tx = Math.floor((b.x + d * b.w / 2) / T);
 		const y0 = Math.floor((b.y - b.h / 2) / T), y1 = Math.floor((b.y + b.h / 2 - .01) / T);
 		let hit = false;
-		for (let ty = y0; ty <= y1; ty++) if (solid(tx, ty)) hit = true;
+		for (let ty = y0; ty <= y1; ty++) if (blocked(b, tx, ty)) hit = true;
 		if (hit) {
 			const k = portalAt(tx, Math.floor(b.y / T), -d, 0);
 			if (k && linked(k)) { teleport(b, k, Math.abs(b.vx)); return; }
@@ -1671,7 +1831,7 @@ function moveBody(b, dt) {
 		const d = Math.sign(b.vy), ty = Math.floor((b.y + d * b.h / 2) / T);
 		const x0 = Math.floor((b.x - b.w / 2) / T), x1 = Math.floor((b.x + b.w / 2 - .01) / T);
 		let hit = false;
-		for (let tx = x0; tx <= x1; tx++) if (solid(tx, ty)) hit = true;
+		for (let tx = x0; tx <= x1; tx++) if (blocked(b, tx, ty)) hit = true;
 		if (hit) {
 			const cx = Math.floor(b.x / T), k = portalAt(cx, ty, 0, -d);
 			if (k && linked(k)) { teleport(b, k, Math.abs(b.vy)); return; }
@@ -1695,17 +1855,28 @@ function stepBox(b, dt) {
 	if (b.basket) return;
 	const p = b.held;
 	if (p) {
-		b.x = p.x; b.y = p.y - p.h / 2 - b.h / 2 - 1; b.vx = p.vx; b.vy = p.vy;
+		b.x = p.x; b.y = p.y - p.h / 2 - b.h / 2 - 1; b.vx = p.vx; b.vy = p.vy; b.tied = false;
 		if (b.mirror && (aiming(p) || Math.abs(p.in.ax) > .3)) { const d = aimDir(p); b.dir = Math.abs(d.y) > Math.abs(d.x) ? [0, Math.sign(d.y)] : [Math.sign(d.x), 0]; }
+	} else if (b.tied) { b.vx = b.vy = 0; // a balloon stays tied to its peg until someone takes it
 	} else {
-		if (b.ground) b.vx -= Math.max(-(b.ball ? 420 : 1500) * dt, Math.min((b.ball ? 420 : 1500) * dt, b.vx)); else b.vx *= 1 - .2 * dt;
+		if (b.walker && b.ground && Math.abs(b.vx) <= WALK + 30) b.vx = b.wdir * WALK; // a wind-up toy keeps walking
+		else if (b.ground) b.vx -= Math.max(-(b.ball ? 420 : 1500) * dt, Math.min((b.ball ? 420 : 1500) * dt, b.vx)); else b.vx *= 1 - .2 * dt;
+		if (b.walker && Math.abs(b.vx) > WALK + 30) b.wdir = Math.sign(b.vx); // thrown, or out of a door: it walks on the way it is going
 		const fs = Math.hypot(b.vx, b.vy) > 500 ? null : floatSeg(b);
 		if (fs) { if (fs.dx) { b.vx = fs.dx * 150; b.vy = (fs.y0 - b.y) * 8; } else { b.vy = fs.dy * 150; b.vx = (fs.x0 - b.x) * 8; } }
+		else if (b.float) b.vy = Math.max(-170, b.vy - 600 * dt); // a balloon falls up
 		else b.vy = Math.min(VMAX, b.vy + grav() * dt);
+		const want = b.vx, ly = b.y;
 		moveBody(b, dt);
+		if (b.walker && b.ground && want && Math.sign(want) === b.wdir && Math.abs(want) <= WALK + 30 && b.vx === 0) { b.wdir = -b.wdir; beep(900, 700, .04, 'square', .02); } // bumped: turn round
+		if (b.float) { // a balloon stuck under a roof pops after a while and comes back where it started, unless it is holding a ceiling button
+			const onBtn = wbtns.some(w => w.top && Math.floor(b.x / T) === w.tx && Math.floor(b.y / T) === w.ty);
+			b.still = !fs && !onBtn && Math.abs(b.vx) < 25 && Math.abs(b.y - ly) < .2 ? b.still + dt : 0;
+			if (b.still > 4) { burst(b.x, b.y, '#ff8787', 16); beep(1200, 200, .08, 'square', .1); Object.assign(b, { x: b.hx, y: b.hy, vx: 0, vy: 0, still: 0, tied: true }); burst(b.x, b.y, '#fff', 8); }
+		}
 	}
 	const cx = Math.floor(b.x / T), cy = Math.floor(b.y / T);
-	if (cell(cx, cy) === '~') { burst(b.x, b.y, '#4dabf7', 14); beep(500, 120, .25, 'sine', .08); Object.assign(b, { x: b.hx, y: b.hy, vx: 0, vy: 0, held: null }); burst(b.x, b.y, '#fff', 8); return; }
+	if (cell(cx, cy) === '~') { burst(b.x, b.y, '#4dabf7', 14); beep(500, 120, .25, 'sine', .08); Object.assign(b, { x: b.hx, y: b.hy, vx: 0, vy: 0, held: null }); if (b.walker) b.wdir = b.hdir; if (b.float) b.tied = true; burst(b.x, b.y, '#fff', 8); return; }
 	b.hoopT = Math.max(0, (b.hoopT || 0) - dt);
 	if (sandbox) { for (const k of baskets) if (k.tx === cx && k.ty === cy) { if (!b.hoopT) { score++; k.pop = .5; burst(b.x, b.y, '', 30, true); [523, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, f, .18, 'triangle'), i * 80)); } b.hoopT = .4; } } // Playground: anything through a hoop scores, and falls on through
 	else if (b.ball) for (const k of baskets) if (!k.full && k.tx === cx && k.ty === cy) {
@@ -1714,7 +1885,7 @@ function stepBox(b, dt) {
 		if (baskets.every(q => q.full)) { gateOpen = true; beep(200, 800, .4, 'sawtooth', .08); }
 		return;
 	}
-	if (!b.held && Math.hypot(b.vx, b.vy) > 100) for (const w of watchers) if (!w.out && Math.abs(b.x - w.x) < 14 + b.w / 2 && Math.abs(b.y - w.y) < 48) {
+	if (!b.held && !b.float && Math.hypot(b.vx, b.vy) > 100) for (const w of watchers) if (!w.out && Math.abs(b.x - w.x) < 14 + b.w / 2 && Math.abs(b.y - w.y) < 48) {
 		// it bats away anything it sees coming: bonk it from behind, or drop something on its head
 		if ((b.x - w.x) * w.dir <= 6 || (b.y < w.y - 12 && b.vy > Math.abs(b.vx) * .5)) { w.out = true; b.vx *= -.3; burst(w.x, w.y - 10, '#ffd43b', 18); beep(700, 120, .35, 'square', .07); }
 		else if ((b.vx || 0) * w.dir < 0) { b.vx = w.dir * Math.max(220, Math.abs(b.vx) * .6); b.vy = -220; beep(300, 500, .08, 'square', .05); }
@@ -1726,13 +1897,14 @@ function grab(p, toss) { // toss: a door button was pressed while carrying, whic
 	const h = boxes.find(b => b.held === p);
 	if (h) {
 		h.held = null;
+		if (h.walker) h.wdir = p.face;
 		if (toss || aiming(p)) { const d = aimDir(p); h.vx = d.x * 520 + p.vx * .5; h.vy = d.y * 620 - 220 + Math.min(0, p.vy) * .5; h.ground = false; beep(260, 620, .14, 'triangle'); } // aim and let go: a throw
-		else { h.vx = p.ground ? 0 : p.vx; h.vy = p.ground ? 0 : p.vy; h.x += p.face * 14; if (corners(h).some(([x, y]) => solid(x, y))) h.x = p.x; beep(400, 200, .12, 'triangle'); } // set down a little in front
+		else { h.vx = p.ground ? 0 : p.vx; h.vy = p.ground ? 0 : p.vy; if (!h.float) h.x += p.face * 14; if (corners(h).some(([x, y]) => solid(x, y))) h.x = p.x; beep(400, 200, .12, 'triangle'); } // set down a little in front
 		if (corners(h).some(([x, y]) => solid(x, y))) { h.x = p.x; h.y = p.y; }
 		return;
 	}
 	let best = null, bd = 56;
-	for (const b of boxes) { if (b.held || b.basket) continue; const d = Math.hypot(b.x - p.x, b.y - p.y); if (d < bd) { bd = d; best = b; } }
+	for (const b of boxes) { if (b.held || b.basket) continue; let d = Math.hypot(b.x - p.x, b.y - p.y); if (b.float) d = Math.min(d, Math.hypot(b.x - p.x, b.y + 55 - p.y)); if (d < bd) { bd = d; best = b; } } // a balloon: its string counts too
 	if (best) { best.held = p; beep(300, 600, .12, 'triangle'); }
 }
 function lasers() {
@@ -1833,9 +2005,15 @@ function floatSeg(b) {
 	}
 	return f;
 }
-function gates() {
+function gates(dt) {
 	const active = players, bodies = [...active, ...boxes.filter(b => !b.held)];
-	for (const w of wbtns) w.down = bodies.some(b => Math.floor(b.x / T) === w.tx && Math.floor(b.y / T) === w.ty && b.y + b.h / 2 > (w.ty + 1) * T - 8);
+	for (const w of wbtns) {
+		const on = bodies.some(b => Math.floor(b.x / T) === w.tx && Math.floor(b.y / T) === w.ty && (w.top ? b.y - b.h / 2 < w.ty * T + 8 : b.y + b.h / 2 > (w.ty + 1) * T - 8));
+		if (w.timer) { // it stays down for a few seconds after you step off, ticking
+			if (on) w.t = TIMER; else { if (w.t > 0 && Math.ceil(w.t * 2) !== Math.ceil((w.t - dt) * 2)) beep(w.t < 1.5 ? 1400 : 1000, w.t < 1.5 ? 1400 : 1000, .03, 'square', .04); w.t = Math.max(0, w.t - dt); }
+			w.down = on || w.t > 0;
+		} else w.down = on;
+	}
 	for (const ch of ['H', 'h']) {
 		const ws = wbtns.filter(w => w.ch === ch), rs = receivers.filter(r => r.ch === ch);
 		const want = (ws.length + rs.length > 0) && ws.every(w => w.down) && rs.every(r => r.lit);
@@ -1852,6 +2030,22 @@ function moonHold() {
 	for (const b of buttons) if (b.kind === 'moon') { b.down = bodies.some(q => Math.floor(q.x / T) === b.tx && Math.floor(q.y / T) === b.ty && q.y + q.h / 2 > (b.ty + 1) * T - 8); on = on || b.down; }
 	if (on !== moonT > 0) beep(on ? 200 : 700, on ? 900 : 200, .4, 'sine', .08);
 	moonT = on ? 1 : 0;
+}
+// The swap button: when a robot or box lands on it, the two robots trade places, and each carries on the way the other was moving.
+function swapStep(dt) {
+	if (swapFx && (swapFx.t -= dt) <= 0) swapFx = null;
+	const bodies = [...players, ...boxes.filter(b => !b.held)];
+	for (const b of buttons) if (b.kind === 'swap') {
+		const on = bodies.some(q => Math.floor(q.x / T) === b.tx && Math.floor(q.y / T) === b.ty && q.y + q.h / 2 > (b.ty + 1) * T - 8);
+		if (on && !b.down && players.length === 2) {
+			const [p, q] = players, keep = ['x', 'y', 'vx', 'vy', 'ground', 'face', 'onBridge'], was = {};
+			for (const k of keep) was[k] = p[k]; for (const k of keep) p[k] = q[k]; for (const k of keep) q[k] = was[k];
+			p.coyote = q.coyote = 0; p.jumping = q.jumping = false; p.squash = q.squash = .3;
+			swapFx = { x0: p.x, y0: p.y, x1: q.x, y1: q.y, t: .45 };
+			burst(p.x, p.y, SKIN[1][0], 16); burst(q.x, q.y, SKIN[2][0], 16); beep(300, 1200, .12, 'sine', .1); beep(1200, 300, .12, 'sine', .1);
+		}
+		b.down = on;
+	}
 }
 /* ---------- Playground toys ---------- */
 function spawnToy() {
@@ -1887,7 +2081,7 @@ function pickRoom(i) { // the room the menu will start mode i + 1 in: the one pi
 	return r < ROOMS[i].length ? r : 0;
 }
 const CARD_X = [20, 330, 640], CARD_W = 300;
-const chip = (i, n) => ({ x: CARD_X[i] + 3 + (n % 13) * 22.8, y: 366 + Math.floor(n / 13) * 28, w: 20, h: 24 }); // 13 to a row: 50 rooms fit in four rows
+const chip = (i, n) => ({ x: CARD_X[i] + 3 + (n % 13) * 22.8, y: 338 + Math.floor(n / 13) * 28, w: 20, h: 24 }); // 13 to a row: 60 rooms fit in five rows
 function startGame(m, room) {
 	setMode(m); screen = 'play'; wake();
 	load(room != null ? room : pickRoom(m - 1)); menuRoom[m - 1] = null;
@@ -1933,8 +2127,8 @@ function update(dt) {
 	const n = Math.max(1, Math.ceil(dt / (1 / 240)));
 	for (let i = 0; i < n; i++) { for (const q of active) stepPlayer(q, dt / n); for (const b of boxes) stepBox(b, dt / n); }
 	padT = Math.max(0, padT - dt);
-	lasers(); streams(); gates(); watch(dt);
-	if (sandbox) playground(dt); else moonHold();
+	lasers(); streams(); gates(dt); watch(dt);
+	if (sandbox) playground(dt); else { moonHold(); swapStep(dt); }
 	for (const q of active) {
 		q.squash = Math.max(0, q.squash - dt); q.zap = Math.max(0, (q.zap || 0) - dt);
 		if (cell(Math.floor(q.x / T), Math.floor(q.y / T)) === '~') { sendHome(q, '#4dabf7'); beep(500, 120, .3, 'sine', .1); }
@@ -1973,6 +2167,7 @@ function drawTiles() {
 		const c = grid[y][x], px = x * T, py = y * T;
 		if (c === '#') { g.fillStyle = '#fff8e6'; g.fillRect(px, py, T, T); g.strokeStyle = '#e3d6b5'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, T - 2, T - 2); }
 		else if (c === 'b' || c === 'd') { const cc = c === 'b' ? ['#dbeaff', '#1c5fd6'] : ['#ffe3e3', '#c92a2a']; g.fillStyle = cc[0]; g.fillRect(px, py, T, T); g.strokeStyle = cc[1]; g.lineWidth = 3; g.strokeRect(px + 2, py + 2, T - 4, T - 4); g.fillStyle = cc[1]; g.beginPath(); g.arc(px + 20, py + 20, 5, 0, 7); g.fill(); }
+		else if (c === ':') { g.fillStyle = '#4a5368'; g.fillRect(px, py, T, T); g.fillStyle = '#5d6780'; for (const [a, b] of [[8, 8], [32, 8]]) { g.beginPath(); g.arc(px + a, py + b, 3, 0, 7); g.fill(); } g.fillStyle = '#1d2433'; g.beginPath(); g.moveTo(px + 6, py + T); g.lineTo(px + 6, py + 26); g.arc(px + 20, py + 26, 14, Math.PI, 0); g.lineTo(px + 34, py + T); g.fill(); }
 		else if (c === 'X' || c === 'T' || DIRS[c] || SDIRS[c] || BDIRS[c] || c === 'R' || c === 'r') {
 			g.fillStyle = '#4a5368'; g.fillRect(px, py, T, T); g.fillStyle = '#5d6780'; for (const [a, b] of [[8, 8], [32, 8], [8, 32], [32, 32]]) { g.beginPath(); g.arc(px + a, py + b, 3, 0, 7); g.fill(); }
 			if (c === 'T') { g.fillStyle = '#ffd43b'; rr(px + 4, py + 22, T - 8, 18, 5); g.fill(); g.fillStyle = '#2b3040'; rr(px + 9, py + 28, T - 18, 12, 3); g.fill(); } // toy chute
@@ -1990,15 +2185,31 @@ function drawTiles() {
 		else if (c === 'k') gate(px, py, !kShut, '#ffc078', '#d9480f');
 		else if (c === 'G') gate(px, py, gateOpen, '#ffd43b', '#333');
 	}
-	for (const b of wbtns) { const px = b.tx * T, py = (b.ty + 1) * T, hi = b.ch === 'H' ? ['#74c0fc', '#1c7ed6'] : ['#b197fc', '#7048e8']; g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = b.down ? hi[1] : hi[0]; rr(px + 5, py - (b.down ? 7 : 13), T - 10, b.down ? 3 : 9, 3); g.fill(); }
+	for (const b of wbtns) {
+		const px = b.tx * T, py = (b.ty + 1) * T, hi = b.ch === 'H' ? ['#74c0fc', '#1c7ed6'] : ['#b197fc', '#7048e8'];
+		if (b.top) { const cy = b.ty * T; g.fillStyle = '#777'; rr(px + 2, cy, T - 4, 5, 2); g.fill(); g.fillStyle = b.down ? hi[1] : hi[0]; rr(px + 5, cy + 4, T - 10, b.down ? 3 : 9, 3); g.fill(); continue; } // a ceiling button hangs down
+		g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = b.down ? hi[1] : hi[0]; rr(px + 5, py - (b.down ? 7 : 13), T - 10, b.down ? 3 : 9, 3); g.fill();
+		if (b.timer) { // a clock on a post: the coloured slice is the time left
+			const sx = px + 20, sy = py - 62, f = b.t / TIMER, hold = b.down && b.t >= TIMER;
+			g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy + 13); g.lineTo(sx, py - 14); g.stroke();
+			g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 14, 0, 7); g.fill();
+			if (f > 0) { g.fillStyle = f < .375 && Math.sin(time * 20) > 0 ? '#ff6b6b' : hi[0]; g.beginPath(); g.moveTo(sx, sy); g.arc(sx, sy, 13, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); g.fill(); }
+			g.strokeStyle = hi[1]; g.lineWidth = 3; g.beginPath(); g.arc(sx, sy, 14, 0, 7); g.stroke();
+			const a = hold ? -Math.PI / 2 : -Math.PI / 2 + f * Math.PI * 2; g.lineWidth = 2.5; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a) * 9, sy + Math.sin(a) * 9); g.stroke();
+			g.fillStyle = hi[1]; g.beginPath(); g.arc(sx, sy, 2.5, 0, 7); g.fill();
+		}
+	}
 	for (const b of buttons) {
-		const px = b.tx * T, py = (b.ty + 1) * T, moon = b.kind === 'moon';
-		g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = moon ? (b.down ? '#b08900' : '#ffd43b') : (b.down ? '#a33' : '#ff4d4d'); rr(px + 7, py - (b.down ? 7 : 13), T - 14, b.down ? 3 : 9, 3); g.fill();
+		const px = b.tx * T, py = (b.ty + 1) * T, moon = b.kind === 'moon', swap = b.kind === 'swap';
+		g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = swap ? (b.down ? '#087f5b' : '#20c997') : moon ? (b.down ? '#b08900' : '#ffd43b') : (b.down ? '#a33' : '#ff4d4d'); rr(px + 7, py - (b.down ? 7 : 13), T - 14, b.down ? 3 : 9, 3); g.fill();
 		if (b.kind) { // a little sign over a Playground button: a moon, or a ball
 			const sx = px + 20, sy = py - 62 + Math.sin(time * 2 + b.tx) * 2;
 			g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy + 12); g.lineTo(sx, py - 14); g.stroke();
-			g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 13, 0, 7); g.fill(); g.strokeStyle = moon ? '#f08c00' : '#e03131'; g.lineWidth = 3; g.stroke();
-			if (moon) { g.fillStyle = '#f59f00'; g.beginPath(); g.arc(sx, sy, 8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx + 4, sy - 2, 7, 0, 7); g.fill(); }
+			g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 13, 0, 7); g.fill(); g.strokeStyle = swap ? '#099268' : moon ? '#f08c00' : '#e03131'; g.lineWidth = 3; g.stroke();
+			if (swap) { // two arrows, one each way, in the robots' colours
+				for (const [d, yy, col] of [[1, -4, SKIN[1][1]], [-1, 4, SKIN[2][1]]]) { g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2.5; g.beginPath(); g.moveTo(sx - d * 7, sy + yy); g.lineTo(sx + d * 4, sy + yy); g.stroke(); g.beginPath(); g.moveTo(sx + d * 9, sy + yy); g.lineTo(sx + d * 3, sy + yy - 4); g.lineTo(sx + d * 3, sy + yy + 4); g.fill(); }
+			}
+			else if (moon) { g.fillStyle = '#f59f00'; g.beginPath(); g.arc(sx, sy, 8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx + 4, sy - 2, 7, 0, 7); g.fill(); }
 			else { g.fillStyle = '#ff922b'; g.beginPath(); g.arc(sx, sy, 7, 0, 7); g.fill(); g.fillStyle = '#e03131'; g.fillRect(sx - 1, sy - 12, 2, 5); g.fillRect(sx - 3, sy - 10, 6, 2); }
 		}
 	}
@@ -2052,8 +2263,9 @@ function drawBot(p) {
 function text(s, x, y, size, col, align) { g.font = `700 ${size}px system-ui, sans-serif`; g.textAlign = align || 'left'; g.lineWidth = Math.max(3, size / 6); g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(s, x, y); g.fillStyle = col || '#fff'; g.fillText(s, x, y); }
 function drawMenu() {
 	g.fillStyle = '#1d2433'; g.fillRect(0, 0, 960, 560);
-	text('Door Bot', 480, 105, 72, '#ffd43b', 'center');
+	text('Portal Bots', 480, 80, 62, '#ffd43b', 'center');
 	const cards = [['1 Player', 'One robot, both doors', SKIN[0]], ['2 Players', 'Two doors each. Work together.', SKIN[1]], ['Playground', 'No puzzles. Just play!', SKIN[2]]];
+	g.save(); g.translate(0, -28); // the cards sit high, to leave five rows of room numbers under them
 	cards.forEach((c, i) => {
 		const x = CARD_X[i], mid = x + CARD_W / 2, sel = menuSel === i;
 		g.fillStyle = sel ? '#34415e' : '#283248'; rr(x, 150, CARD_W, 210, 18); g.fill();
@@ -2068,6 +2280,7 @@ function drawMenu() {
 		}
 		text(c[0], mid, 300, 34, '#fff', 'center'); text(c[1], mid, 332, 15, '#bcd', 'center');
 	});
+	g.restore();
 	for (let i = 0; i < 3; i++) for (let k = 0; k < ROOMS[i].length; k++) {
 		const c = chip(i, k), on = pickRoom(i) === k;
 		g.fillStyle = on ? (menuSel === i ? '#ffd43b' : '#8a7a3a') : '#283248'; rr(c.x, c.y, c.w, c.h, 7); g.fill();
@@ -2152,7 +2365,30 @@ function draw() {
 	for (const k in portals) drawPortal(k);
 	for (const b of beams) { g.globalAlpha = b.t / .18; g.strokeStyle = b.c; g.lineWidth = 5; g.beginPath(); g.moveTo(b.x0, b.y0); g.lineTo(b.x1, b.y1); g.stroke(); g.globalAlpha = 1; }
 	for (const q of players) { if (q.zap > 0) { g.globalAlpha = .4 + .6 * Math.abs(Math.sin(q.zap * 20)); } drawBot(q); g.globalAlpha = 1; }
+	if (swapFx) { // the swap: a bright line between the two robots
+		const a = swapFx.t / .45; g.globalAlpha = a; g.strokeStyle = '#20c997'; g.lineWidth = 3 + a * 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(swapFx.x0, swapFx.y0); g.lineTo(swapFx.x1, swapFx.y1); g.stroke();
+		g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); for (const [x, y] of [[swapFx.x0, swapFx.y0], [swapFx.x1, swapFx.y1]]) { g.beginPath(); g.arc(x, y, 20 + (1 - a) * 30, 0, 7); g.stroke(); } g.globalAlpha = 1; g.lineCap = 'butt';
+	}
 	for (const b of boxes) {
+		if (b.float) { // balloon, with a string to grab
+			const wob = b.still > 2.5 ? Math.sin(time * 40) * 2 : 0, hx = b.held ? b.held.x : b.tied ? b.x : b.x + Math.sin(time * 2 + b.hx) * 3, hy = b.held ? b.held.y - 12 : b.tied ? b.y + 38 : b.y + 55;
+			if (b.tied) { g.fillStyle = '#868e96'; rr(b.x - 5, b.y + 33, 10, 5, 2); g.fill(); }
+			g.strokeStyle = '#868e96'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(b.x, b.y + 17); g.quadraticCurveTo(b.x + (b.held ? 0 : 5), (b.y + 17 + hy) / 2, hx, hy); g.stroke();
+			g.fillStyle = '#ff6b6b'; g.beginPath(); g.ellipse(b.x + wob, b.y, 13, 15, 0, 0, 7); g.fill(); g.strokeStyle = '#c92a2a'; g.lineWidth = 2.5; g.stroke();
+			g.fillStyle = '#c92a2a'; g.beginPath(); g.moveTo(b.x + wob, b.y + 14); g.lineTo(b.x + wob - 4, b.y + 19); g.lineTo(b.x + wob + 4, b.y + 19); g.fill();
+			g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(b.x + wob - 5, b.y - 6, 3, 5, -.5, 0, 7); g.fill();
+			continue;
+		}
+		if (b.walker) { // wind-up toy: a little mouse with a key in its back
+			const d = b.wdir, step = b.held ? 0 : Math.sin(time * 14) * 1.5, k = time * 6;
+			g.strokeStyle = '#f08c00'; g.lineWidth = 3; g.beginPath(); g.moveTo(b.x - d * 6, b.y - 8); g.lineTo(b.x - d * 6, b.y - 15); g.stroke(); g.beginPath(); g.ellipse(b.x - d * 6, b.y - 18, Math.abs(Math.cos(k)) * 5 + 1, 4, 0, 0, 7); g.stroke();
+			g.fillStyle = '#ced4da'; rr(b.x - 13, b.y - 9 + step * .3, 26, 17, 8); g.fill(); g.strokeStyle = '#495057'; g.lineWidth = 2.5; g.stroke();
+			g.fillStyle = '#ffa8a8'; g.beginPath(); g.arc(b.x + d * 4, b.y - 9, 5, 0, 7); g.fill(); g.strokeStyle = '#495057'; g.lineWidth = 2; g.stroke();
+			g.fillStyle = '#212529'; g.beginPath(); g.arc(b.x + d * 8, b.y - 2, 2.2, 0, 7); g.fill(); g.fillStyle = '#ff6b6b'; g.beginPath(); g.arc(b.x + d * 13, b.y + 2, 2.5, 0, 7); g.fill();
+			g.fillStyle = '#495057'; g.beginPath(); g.arc(b.x - 7, b.y + 8 + step, 3, 0, 7); g.arc(b.x + 7, b.y + 8 - step, 3, 0, 7); g.fill();
+			g.strokeStyle = '#495057'; g.lineWidth = 2; g.beginPath(); g.moveTo(b.x - d * 13, b.y + 2); g.quadraticCurveTo(b.x - d * 20, b.y - 4, b.x - d * 22, b.y + 4); g.stroke();
+			continue;
+		}
 		if (b.ball) { g.fillStyle = '#ff922b'; g.beginPath(); g.arc(b.x, b.y, 11, 0, 7); g.fill(); g.strokeStyle = '#d9480f'; g.lineWidth = 2.5; g.stroke(); g.beginPath(); g.arc(b.x, b.y, 11, b.x / 11 + .6, b.x / 11 + 2.5); g.lineTo(b.x, b.y); g.stroke(); continue; }
 		if (b.mirror) {
 			g.fillStyle = '#dee2e6'; rr(b.x - 14, b.y - 14, 28, 28, 5); g.fill(); g.strokeStyle = '#868e96'; g.lineWidth = 3; g.stroke();
@@ -2210,7 +2446,7 @@ window.__game = {
 	load, setMode, startGame, keys, grab: () => grab(players[0]), shoot: k => shoot(players[0], k), cast,
 	get p() { return players[0]; }, get players() { return players; }, get in_() { return players[0].in; }, get portals() { return portals; },
 	get levelIdx() { return levelIdx; }, get winT() { return winT; }, get boxes() { return boxes; }, get hOpen() { return open.H; }, get open() { return open; },
-	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, T_click: c => clicks.push(c), get streamSegs() { return streamSegs; }, get kShut() { return kShut; }, get showHints() { return showHints; }, get pings() { return pings; }, get result() { return result; }, get watchers() { return watchers; }, get baskets() { return baskets; }, get bridgeSegs() { return bridgeSegs; }, get gateOpen() { return gateOpen; }, get laserSegs() { return laserSegs; }, get wires() { return wires; }, SOLO, COOP, PLAY, get sandbox() { return sandbox; }, get score() { return score; }, get moonT() { return moonT; }, get buttons() { return buttons; },
+	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, T_click: c => clicks.push(c), get streamSegs() { return streamSegs; }, get kShut() { return kShut; }, get showHints() { return showHints; }, get pings() { return pings; }, get result() { return result; }, get watchers() { return watchers; }, get baskets() { return baskets; }, get bridgeSegs() { return bridgeSegs; }, get gateOpen() { return gateOpen; }, get laserSegs() { return laserSegs; }, get wires() { return wires; }, SOLO, COOP, PLAY, get sandbox() { return sandbox; }, get score() { return score; }, get moonT() { return moonT; }, get buttons() { return buttons; }, get wbtns() { return wbtns; }, TIMER, WALK,
 };
 load(0);
 requestAnimationFrame(frame);
