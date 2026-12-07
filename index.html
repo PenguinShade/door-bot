@@ -355,7 +355,7 @@ const SOLO = [
 		'XEG..P..o..............X',
 		'XXX######u##~~~~~~~~~~~X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Sneak up', hint: 'The watcher sends you home if it sees you for too long. It cannot see behind it. Throw the box at its back: hold down and toward it, then press the box button.', map: [
+	{ name: 'Sneak up', hint: 'The watcher sends you home if it sees you for too long. It cannot see behind it. Throw the box at its back: aim down and toward it, then press a door button.', map: [
 		'########################',
 		'#......................#',
 		'#......................#',
@@ -762,7 +762,7 @@ const COOP = [
 		'#..P...=..##..2.....O..#',
 		'#ubbbbb#XXXXXXXdXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Catch!', hint: 'To throw, hold up and a direction, then press the box button. Throw the ball over the water. Your friend throws it up into the hoop.', map: [
+	{ name: 'Catch!', hint: 'To throw, aim, then press a door button: with your hands full, the door buttons throw. Throw the ball over the water. Your friend throws it up into the hoop.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X......................X',
 		'X......................X',
@@ -1421,11 +1421,11 @@ function stepBox(b, dt) {
 }
 const aiming = p => !!p.in.aim || Math.abs(p.in.ay) > .5; // pushing up or down, or the right stick
 function corners(b) { return [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => [Math.floor((b.x + sx * (b.w / 2 - .01)) / T), Math.floor((b.y + sy * (b.h / 2 - .01)) / T)]); }
-function grab(p) {
+function grab(p, toss) { // toss: a door button was pressed while carrying, which always throws
 	const h = boxes.find(b => b.held === p);
 	if (h) {
 		h.held = null;
-		if (aiming(p)) { const d = aimDir(p); h.vx = d.x * 520 + p.vx * .5; h.vy = d.y * 620 - 220 + Math.min(0, p.vy) * .5; h.ground = false; beep(260, 620, .14, 'triangle'); } // aim and let go: a throw
+		if (toss || aiming(p)) { const d = aimDir(p); h.vx = d.x * 520 + p.vx * .5; h.vy = d.y * 620 - 220 + Math.min(0, p.vy) * .5; h.ground = false; beep(260, 620, .14, 'triangle'); } // aim and let go: a throw
 		else { h.vx = p.ground ? 0 : p.vx; h.vy = p.ground ? 0 : p.vy; h.x += p.face * 14; if (corners(h).some(([x, y]) => solid(x, y))) h.x = p.x; beep(400, 200, .12, 'triangle'); } // set down a little in front
 		if (corners(h).some(([x, y]) => solid(x, y))) { h.x = p.x; h.y = p.y; }
 		return;
@@ -1607,7 +1607,8 @@ function update(dt) {
 	const active = players;
 	for (const q of active) {
 		if (q.in.jump) { q.buf = .12; q.jumping = true; }
-		if (mode === 2) { if (q.in.blue) shoot(q, q.i === 0 ? 'b1' : 'r1'); if (q.in.red) shoot(q, q.i === 0 ? 'b2' : 'r2'); }
+		if ((q.in.blue || q.in.red) && boxes.some(b => b.held === q)) grab(q, true); // hands full: a door button throws what you carry, the way you aim
+		else if (mode === 2) { if (q.in.blue) shoot(q, q.i === 0 ? 'b1' : 'r1'); if (q.in.red) shoot(q, q.i === 0 ? 'b2' : 'r2'); }
 		else { if (q.in.blue) shoot(q, 'b'); if (q.in.red) shoot(q, 'r'); }
 		if (q.in.grab) grab(q);
 		if (q.in.ping) { const d = aimDir(q), c = cast(q.x, q.y, d.x, d.y); pings.push({ x: c.hx, y: c.hy, c: SKIN[mode === 2 ? q.i + 1 : 0][0], t: 3 }); if (pings.length > 6) pings.shift(); beep(990, 1320, .12, 'sine', .08); }
@@ -1762,8 +1763,8 @@ function drawMenu() {
 	text(touch ? 'Tap a card to play, or tap a number to start at that room' : 'Left or right: 1 Player, 2 Players or Playground.  Up or down: room.  A or Space: start.  Y or T: names and hints.', 480, 470, 17, '#fff', 'center');
 	text(`Starting at room ${pickRoom(menuSel) + 1}` + (showHints ? ': ' + ROOMS[menuSel][pickRoom(menuSel)].name : '') + '      ' + padCount + (padCount === 1 ? ' controller found' : ' controllers found') + (padCount ? '' : '. Press a button on each one.'), 480, 494, 15, padCount ? '#8f8' : '#ffd43b', 'center');
 	if (!touch) {
-		text('Stick: move    A: jump    Right stick: aim    Left and right trigger: your two doors    Y: box (aim and press to throw)    Click a stick: point    Start: redo room    Back: this menu', 480, 518, 12, '#9ab', 'center');
-		text('Keyboard: arrows, Space, Z X doors, C box (hold up to throw), V point, R redo, Esc menu, M music.   Player 2: J L, I K aim, U jump, O P doors, H box, N point', 480, 535, 12, '#9ab', 'center');
+		text('Stick: move   A: jump   Right stick: aim   Triggers: doors, or throw what you carry   Y: pick up, put down   Click a stick: point   Start: redo   Back: menu', 480, 518, 12, '#9ab', 'center');
+		text('Keyboard: arrows, Space, Z X doors or throw, C box, V point, R redo, Esc menu, M music.   Player 2: J L, I K aim, U jump, O P doors or throw, H box, N point', 480, 535, 12, '#9ab', 'center');
 		text('2 Players with one controller: the keyboard is player 1 and the controller is player 2.', 480, 552, 12, '#9ab', 'center');
 	}
 }

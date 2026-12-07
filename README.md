@@ -27,7 +27,7 @@ Rooms 15 to 27 in 1 Player and the later 2 Players rooms add a few things. A bub
 
 1 Player rooms 20 to 27 and 2 Players rooms 21 to 30 add more:
 
-- **Throwing.** Hold up or down (or aim the right stick) and press the box button to throw what you carry. With no aim, you set it down just in front of you. Boxes bounce and slide.
+- **Throwing.** While you carry something, the two door buttons throw it the way you aim, so you can't make a door with your hands full: set it down first. The box button sets it down just in front of you (or throws it if you are aiming up or down). Boxes bounce and slide.
 - **Ball and hoop.** A ball in the hoop opens the yellow gates for good.
 - **Watcher.** A purple robot that looks one way along the floor. If it sees you for about half a second, you pop back to your start. A box hides you. It bats away a box thrown at its front: knock it over with a box from behind or dropped on its head. Light in its eye dazzles it, and a dazzled watcher tips over if you bump it from behind.
 - **Mirror box.** Sends light the way its arrow points, which is the way you last pushed while carrying it.
@@ -46,9 +46,9 @@ To point something out to your partner, click a stick on the controller (V for p
 | Move | Left stick or d-pad | Arrow keys | J and L | Left and right arrows |
 | Aim | Right stick, any direction | Up and down arrows, with left or right for a diagonal | I and K | Up and down arrows |
 | Jump | A | Space | U | Jump |
-| First door (blue; dark in 2 Players) | Left trigger, left bumper or X | Z | O | Blue button |
-| Second door (red; light in 2 Players) | Right trigger, right bumper or B | X | P | Red button |
-| Pick up, set down or throw a box (aim to throw) | Y | C | H | Box |
+| First door (blue; dark in 2 Players), or throw what you carry | Left trigger, left bumper or X | Z | O | Blue button |
+| Second door (red; light in 2 Players), or throw what you carry | Right trigger, right bumper or B | X | P | Red button |
+| Pick up or set down a box, ball or mirror | Y | C | H | Box |
 | Start the room over | Start | R | R | Round arrow |
 | Back to the menu | Back | Esc | Esc | |
 
