@@ -6,7 +6,18 @@ The whole game is `index.html`. Open it in a browser to play.
 
 ## Modes
 
-The start menu offers **1 Player** (one robot shoots both doors, 27 rooms) and **2 Players** (two robots, 30 rooms of their own, getting harder). In 2 Players, each robot has its own pair of doors: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue doors link only to blue, red only to red, but either robot may walk through any pair. The rooms need both players. Each room has a blue exit and a red exit, and each robot must stand on the exit of its own colour at the same time.
+The start menu offers **1 Player** (one robot shoots both doors, 27 rooms), **2 Players** (two robots, 30 rooms of their own, getting harder) and **Playground** (two robots, three rooms full of toys, no puzzle). In 2 Players, each robot has its own pair of doors: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue doors link only to blue, red only to red, but either robot may walk through any pair. The rooms need both players. Each room has a blue exit and a red exit, and each robot must stand on the exit of its own colour at the same time.
+
+**Playground** has no exit and nothing to solve: Toy box, Bounce house and Water park. Both robots have their doors, and the rooms are full of boxes, balls, bounce pads, bubble streams and hoops.
+
+- The **red button** drops a new toy from the yellow hatch in the ceiling. Past ten extra toys, the oldest one pops.
+- The **yellow button** turns on moon time for 15 seconds: everything falls slowly and jumps go three times as high. Press it again to stop early.
+- The **blue button** in Toy box opens the trapdoor under the ball closet.
+- Anything that goes through a **hoop** scores a point, and the count shows at the top right.
+- Light on a **light target** sets off confetti.
+- A box or ball can press a button too.
+
+Start the room over to tidy up. The numbers on the menu, or `[` and `]`, change playground.
 
 The numbers under each mode on the start menu jump straight to that room: click or tap one, or press up or down to pick it and then start. Clicking the card itself carries on where you left off.
 

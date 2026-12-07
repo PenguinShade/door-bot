@@ -411,7 +411,7 @@ G.setMode(1);
 pushKey('Escape'); update(1/60); console.log('MENU back on the menu', G.screen);
 pushKey('ArrowRight'); update(1/60); for(let i=0;i<3;i++){pushKey('ArrowUp'); update(1/60);} const want=(G.COOP.length*3+G.levelIdx*0+(parseInt('0')||0)); pushKey('Enter'); update(1/60);
 console.log('MENU up three times in 2 Players starts at room', G.levelIdx+1, 'of', G.COOP.length, 'players', G.players.length);
-pushKey('Escape'); update(1/60); G.T_click({x:112+9*31.6+10,y:368+10}); update(1/60); console.log('MENU clicking 1 Player chip 10 starts room', G.levelIdx+1, 'players', G.players.length);
+pushKey('Escape'); update(1/60); G.T_click({x:22+9*27.1+10,y:368+10}); update(1/60); console.log('MENU clicking 1 Player chip 10 starts room', G.levelIdx+1, 'players', G.players.length);
 pushKey('Escape'); update(1/60); G.T_click({x:300,y:250}); update(1/60); console.log('MENU clicking the 1 Player card carries on at room', G.levelIdx+1);
 // ---- names and hints are off until switched on from the menu; pointing; room results
 pushKey('Escape'); update(1/60); console.log('HINTS off by default', G.showHints===false); pushKey('KeyT'); update(1/60); console.log('HINTS T on the menu turns them on', G.showHints); G.T_click({x:800,y:30}); update(1/60); console.log('HINTS clicking the button turns them off, still on the menu', G.showHints===false, G.screen);
@@ -508,3 +508,18 @@ G.load(S(N)); p().x=780; keys.ArrowLeft=true; let home=false; for(let i=0;i<120;
 { G.setMode(1); G.load(7); run(.1); const w=G.wires; console.log('WIRES room 8: one wire, from under the button to the foot of the gate', w.length, JSON.stringify(w[0].pts), 'live', w[0].on()); G.boxes[0].x=12.5*40; run(.3); console.log('WIRES live once the box is on the button', w[0].on());
 let bad=[]; for(const m of [1,2]){ G.setMode(m); const Ls=m===1?G.SOLO:G.COOP; Ls.forEach((L,i)=>{ G.load(i); const has=c=>L.map.some(r=>r.includes(c)), ch=new Set(G.wires.map(q=>q.ch)); for(const c of ['G','H','h','k']) if(has(c)!==ch.has(c)) bad.push(m+':'+L.name+':'+c); draw(); }); }
 console.log('WIRES every gate in every room has a wire, and no wire leads nowhere', bad.length===0, bad.join(' ')); G.setMode(1); G.load(0); }
+// ---- Playground: a third menu card, two robots, toys and no exit
+{ pushKey('Escape'); update(1/60); G.T_click({x:790,y:250}); update(1/60); console.log('PLAY clicking the Playground card starts it', G.sandbox, 'players', G.players.length, 'room', G.levelIdx+1, 'of', G.PLAY.length);
+for(const L of G.PLAY) for(const r of L.map) if(r.length!==24||L.map.length!==14) console.log('BAD ROW',L.name,r.length);
+const P=()=>G.players, toys=()=>G.boxes.length;
+G.setMode(3); G.load(0); run(.3); const n0=toys(); at(P()[0],17,11); run(.2); console.log('PLAY standing on the red button drops a toy from the chute', toys()-n0, 'its wire is live', G.wires.find(w=>w.ch==='T').on());
+for(let i=0;i<14;i++){ at(P()[0],16,11); run(.1); at(P()[0],17,11); run(.1); } console.log('PLAY pressing it 15 times keeps at most 10 extra toys', toys()-n0);
+G.load(0); run(.2); const jump=()=>{ at(P()[1],2,11); run(.1); let top=999; keys.KeyU=true; pushKey('KeyU'); for(let i=0;i<200;i++){ update(1/60); top=Math.min(top,P()[1].y); } keys.KeyU=false; return Math.round(463-top); };
+const j1=jump(); at(P()[0],19,11); run(.2); const mt=G.moonT>0; at(P()[0],18,11); const j2=jump(); console.log('PLAY the yellow button turns moon time on', mt, 'jump height before and during', j1, j2); run(16); console.log('PLAY moon time ends by itself', G.moonT===0);
+G.load(0); run(.2); const ballsUp=G.boxes.filter(b=>b.y<90).length; at(P()[0],21,11); run(1.5); console.log('PLAY the blue button opens the trapdoor: balls up top before and after', ballsUp, G.boxes.filter(b=>b.y<90).length);
+G.load(0); run(.2); { const b=G.boxes.find(q=>q.ball); b.x=15.5*40; b.y=60; b.vx=0; b.vy=0; run(1); const s1=G.score; const c=G.boxes.find(q=>!q.ball&&!q.mirror); c.x=15.5*40; c.y=60; c.vx=0; c.vy=0; run(1); console.log('PLAY a ball through the hoop scores, and so does a box', s1, G.score, 'the ball fell on through', b.y>200); }
+G.load(0); run(.1); G.portals.b1={tx:23,ty:3,nx:-1,ny:0}; G.portals.b2={tx:0,ty:7,nx:1,ny:0}; console.log('PLAY light sent to the target', until(()=>G.receivers[0].lit,120), 'no exit, so no win', G.winT===0);
+G.load(1); run(3); console.log('PLAY bounce house: toys that start on pads are still bouncing after 3 seconds', G.boxes.filter(b=>!b.ground).length>=3);
+G.load(2); run(.3); { const q=P()[0]; keys.ArrowRight=true; const inRiver=until(()=>Math.abs(q.y-260)<12&&q.vx>100,200); keys.ArrowRight=false; const up=until(()=>q.y<70&&Math.abs(q.x-20.5*40)<10,600); keys.ArrowLeft=true; const onB=until(()=>q.ground&&q.onBridge,200); keys.ArrowLeft=false; console.log('PLAY water park: the pad throws you into the river', inRiver, 'the lift takes you to the top', up, 'and you can step onto the bridge', onB);
+walkTo(0,'ArrowLeft',()=>q.x<9.5*40,400); keys.ArrowDown=true; pushKey('Space'); update(1/60); keys.ArrowDown=false; run(1.5); console.log('PLAY dropping into the pond pops you back to the start', col(q)); }
+for(let i=0;i<3;i++){ G.load(i); run(5); } console.log('PLAY all three playgrounds run for 5 seconds each', true); G.setMode(1); G.load(0); }

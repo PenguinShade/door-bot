@@ -914,15 +914,66 @@ const COOP = [
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 ];
 
+// Playground: no puzzle and no exit. Two robots, lots of toys.
+const PLAY = [
+	{ name: 'Toy box', hint: 'Red button: more toys. Yellow button: moon jumps. Blue button: ball shower. Anything through the hoop scores.', map: [
+		'#######T################',
+		'#.................#oooo#',
+		'#..............U..#HHHH#',
+		'>......................#',
+		'#......................#',
+		'#..........####........#',
+		'#......................#',
+		'#......................r',
+		'#...###................#',
+		'#......................#',
+		'#......................#',
+		'#.P.2.O.o.O..o.M.B.m.W.#',
+		'#######^^###u###########',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Bounce house', hint: 'Everything bounces on the pink pads. Try the yellow moon button, then jump.', map: [
+		'####T##############T####',
+		'#......................#',
+		'#..U................U..#',
+		'#......................#',
+		'#......................#',
+		'#........o....o........#',
+		'#.......########.......#',
+		'#......................#',
+		'#......................#',
+		'#..##..............##..#',
+		'#......................#',
+		'#o...P2.O...Bm...O...o.#',
+		'#^^^^###^^^^##^^^^#^^^^#',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+	{ name: 'Water park', hint: 'Bounce on the pad to catch the river of bubbles. It carries you to the lift, and the lift to the bridge.', map: [
+		'###T####################',
+		'#......................#',
+		'#......................#',
+		'#......................f',
+		'#......................#',
+		'#......................#',
+		'}......................#',
+		'#......................#',
+		'#........U.............#',
+		'#......................#',
+		'#......................#',
+		'#BP2........o.O..oO..o.#',
+		'####^^~~~~~~###^^###u###',
+		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
+];
+
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 let mode = 1, LEVELS = SOLO, screen = 'menu', menuSel = 0, padCount = 0;
+let sandbox = false, slot = 1, score = 0, moonT = 0, chutes = [], toyN = 0; // Playground: two robots, no exit; slot is the menu card (1, 2 or 3)
+const grav = () => moonT > 0 ? GRAV * .3 : GRAV, TOY_MAX = 10;
 let exits = [];
 let grid, stars, exitPos, buttons, wbtns, boxes, emitters, receivers, laserSegs = [], gateOpen, open = { H: false, h: false };
 let portals, parts, beams, levelIdx = 0, starsGot, winT, time = 0, roomT = 0, padT = 0;
 let players = [];
 const blank = () => ({ ax: 0, ay: 0, jump: false, jumpHeld: false, blue: false, red: false, grab: false, ping: false, aim: null });
 function makePlayer(i) { return { i, x: 0, y: 0, vx: 0, vy: 0, w: 26, h: 34, face: 1, ground: false, coyote: 0, buf: 0, squash: 0, jumping: false, done: false, in: blank() }; }
-function setMode(m) { mode = m; MATE = m === 2 ? { b1: 'b2', b2: 'b1', r1: 'r2', r2: 'r1' } : { b: 'r', r: 'b' }; LEVELS = m === 2 ? COOP : SOLO; players = m === 2 ? [makePlayer(0), makePlayer(1)] : [makePlayer(0)]; }
+function setMode(m) { slot = m; sandbox = m === 3; mode = m = m === 1 ? 1 : 2; MATE = m === 2 ? { b1: 'b2', b2: 'b1', r1: 'r2', r2: 'r1' } : { b: 'r', r: 'b' }; LEVELS = sandbox ? PLAY : m === 2 ? COOP : SOLO; players = m === 2 ? [makePlayer(0), makePlayer(1)] : [makePlayer(0)]; }
 setMode(1);
 const DIRS = { '>': [1, 0], '<': [-1, 0], 'v': [0, 1], 'A': [0, -1] };
 const SDIRS = { '}': [1, 0], '{': [-1, 0], 'n': [0, 1], 'u': [0, -1] }; // float stream blowers
@@ -937,10 +988,11 @@ const BDIRS = { F: 1, f: -1 }; // light bridge lamps: F shines right, f shines l
 
 function load(i) {
 	levelIdx = (i + LEVELS.length) % LEVELS.length;
-	try { localStorage.setItem('doorbot-room-' + mode, String(levelIdx)); } catch (e) {}
+	try { localStorage.setItem('doorbot-room-' + slot, String(levelIdx)); } catch (e) {}
 	const L = LEVELS[levelIdx];
 	grid = L.map.map(r => r.padEnd(W, '#').slice(0, W).split(''));
 	stars = []; buttons = []; wbtns = []; boxes = []; emitters = []; receivers = []; laserSegs = []; semitters = []; streamSegs = []; kShut = false; watchers = []; baskets = []; bemitters = []; bridgeSegs = [];
+	score = 0; moonT = 0; chutes = []; toyN = 0;
 	gateOpen = false; open = { H: false, h: false }; portals = {}; for (const k in MATE) portals[k] = null; exits = []; parts = []; beams = []; starsGot = 0; winT = 0; roomT = 0; pings = []; doorsUsed = 0; result = null;
 	let start = null, start2 = null;
 	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -949,7 +1001,9 @@ function load(i) {
 		if (c === '2') { start2 = [x, y]; grid[y][x] = '.'; }
 		if (c === '*') { stars.push({ x: (x + .5) * T, y: (y + .5) * T, got: false }); grid[y][x] = '.'; }
 		if (c === 'E' || c === 'y' || c === 'z') { exitPos = { x: (x + .5) * T, y: (y + .5) * T, who: c === 'E' ? null : c === 'y' ? 0 : 1 }; exits.push(exitPos); grid[y][x] = '.'; } // y: player 1's exit, z: player 2's
-		if (c === 'B') { buttons.push({ tx: x, ty: y, down: false }); grid[y][x] = '.'; }
+		if (c === 'B') { buttons.push({ tx: x, ty: y, down: false, kind: sandbox ? 'toys' : null }); grid[y][x] = '.'; }
+		if (c === 'm') { buttons.push({ tx: x, ty: y, down: false, kind: 'moon' }); grid[y][x] = '.'; }
+		if (c === 'T') chutes.push({ tx: x, ty: y });
 		if (c === 'W' || c === 'w') { wbtns.push({ tx: x, ty: y, down: false, ch: c === 'W' ? 'H' : 'h' }); grid[y][x] = '.'; }
 		if (c === 'O' || c === 'M') { boxes.push({ x: (x + .5) * T, y: (y + 1) * T - 14, vx: 0, vy: 0, w: 28, h: 28, ground: false, held: null, squash: 0, bounce: .4, mirror: c === 'M', dir: [1, 0] }); grid[y][x] = '.'; }
 		if (c === 'o') { boxes.push({ x: (x + .5) * T, y: (y + 1) * T - 11, vx: 0, vy: 0, w: 22, h: 22, ground: false, held: null, squash: 0, bounce: .62, ball: true }); grid[y][x] = '.'; }
@@ -971,10 +1025,10 @@ function load(i) {
 }
 /* ---------- wiring: a line from each button, light target and hoop to the gates it works ---------- */
 let wires = [];
-const GATE_COL = { G: '#f59f00', H: '#1c7ed6', h: '#7048e8', k: '#d9480f' };
+const GATE_COL = { G: '#f59f00', H: '#1c7ed6', h: '#7048e8', k: '#d9480f', T: '#e03131' };
 function wire() {
 	wires = [];
-	const seen = {}, groups = { G: [], H: [], h: [], k: [] };
+	const seen = {}, groups = { G: [], H: [], h: [], k: [], T: [] };
 	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { // each run of touching gate squares is one gate
 		const c = grid[y][x]; if (!groups[c] || seen[x + ',' + y]) continue;
 		const box = { x0: x, x1: x, y0: y, y1: y }, todo = [[x, y]]; seen[x + ',' + y] = true;
@@ -998,7 +1052,7 @@ function wire() {
 			wires.push({ pts: [...lead, ...(cover(vh) > cover(hv) ? vh : hv)], col: GATE_COL[ch], ch, on });
 		}
 	};
-	for (const b of buttons) link((b.tx + .5) * T, (b.ty + 1) * T + 12, () => b.down, ['G'], [[(b.tx + .5) * T, (b.ty + 1) * T]]);
+	for (const b of buttons) if (b.kind !== 'moon') link((b.tx + .5) * T, (b.ty + 1) * T + 12, () => b.down, [b.kind ? 'T' : 'G'], [[(b.tx + .5) * T, (b.ty + 1) * T]]);
 	for (const w of wbtns) link((w.tx + .5) * T, (w.ty + 1) * T + 12, () => w.down, [w.ch], [[(w.tx + .5) * T, (w.ty + 1) * T]]);
 	for (const r of receivers) link((r.tx + .5) * T, (r.ty + .5) * T, () => r.lit, r.ch === 'h' ? ['h', 'k'] : ['H'], []);
 	for (const k of baskets) link((k.tx + .5) * T, k.ty * T + 10, () => k.full, ['G'], []);
@@ -1017,7 +1071,7 @@ function drawWires() {
 	}
 }
 const cell = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 'X' : grid[y][x];
-function hard(c) { return c === '#' || c === 'X' || c === '^' || c === 'R' || c === 'r' || c === 'b' || c === 'd' || !!DIRS[c] || !!SDIRS[c] || !!BDIRS[c] || (c === 'G' && !gateOpen) || (c === 'H' && !open.H) || (c === 'h' && !open.h) || (c === 'k' && kShut); }
+function hard(c) { return c === '#' || c === 'X' || c === 'T' || c === '^' || c === 'R' || c === 'r' || c === 'b' || c === 'd' || !!DIRS[c] || !!SDIRS[c] || !!BDIRS[c] || (c === 'G' && !gateOpen) || (c === 'H' && !open.H) || (c === 'h' && !open.h) || (c === 'k' && kShut); }
 function solid(x, y) { const c = cell(x, y); return c === '=' || hard(c); }
 function blocksShot(x, y) { return hard(cell(x, y)); }
 const linked = k => !!(portals[k] && portals[MATE[k]]);
@@ -1289,7 +1343,7 @@ function stepPlayer(p, dt) {
 	if (p.buf > 0 && p.coyote > 0) { p.vy = -JUMP; p.buf = 0; p.coyote = 0; p.ground = false; p.squash = .2; beep(330, 660, .12, 'square', .05); }
 	if (p.vy >= 0) p.jumping = false;
 	if (!in_.jumpHeld && p.vy < -260 && p.jumping) p.vy = -260;
-	p.vy = Math.min(VMAX, p.vy + GRAV * dt);
+	p.vy = Math.min(VMAX, p.vy + grav() * dt);
 	p.vx = Math.max(-VMAX, Math.min(VMAX, p.vx));
 	moveBody(p, dt);
 }
@@ -1346,12 +1400,14 @@ function stepBox(b, dt) {
 		if (b.ground) b.vx -= Math.max(-(b.ball ? 420 : 1500) * dt, Math.min((b.ball ? 420 : 1500) * dt, b.vx)); else b.vx *= 1 - .2 * dt;
 		const fs = Math.hypot(b.vx, b.vy) > 500 ? null : floatSeg(b);
 		if (fs) { if (fs.dx) { b.vx = fs.dx * 150; b.vy = (fs.y0 - b.y) * 8; } else { b.vy = fs.dy * 150; b.vx = (fs.x0 - b.x) * 8; } }
-		else b.vy = Math.min(VMAX, b.vy + GRAV * dt);
+		else b.vy = Math.min(VMAX, b.vy + grav() * dt);
 		moveBody(b, dt);
 	}
 	const cx = Math.floor(b.x / T), cy = Math.floor(b.y / T);
 	if (cell(cx, cy) === '~') { burst(b.x, b.y, '#4dabf7', 14); beep(500, 120, .25, 'sine', .08); Object.assign(b, { x: b.hx, y: b.hy, vx: 0, vy: 0, held: null }); burst(b.x, b.y, '#fff', 8); return; }
-	if (b.ball) for (const k of baskets) if (!k.full && k.tx === cx && k.ty === cy) {
+	b.hoopT = Math.max(0, (b.hoopT || 0) - dt);
+	if (sandbox) { for (const k of baskets) if (k.tx === cx && k.ty === cy) { if (!b.hoopT) { score++; k.pop = .5; burst(b.x, b.y, '', 30, true); [523, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, f, .18, 'triangle'), i * 80)); } b.hoopT = .4; } } // Playground: anything through a hoop scores, and falls on through
+	else if (b.ball) for (const k of baskets) if (!k.full && k.tx === cx && k.ty === cy) {
 		k.full = true; Object.assign(b, { basket: k, held: null, x: (cx + .5) * T, y: (cy + .5) * T + 4, vx: 0, vy: 0 });
 		burst(b.x, b.y, '#ffd43b', 20); beep(523, 1047, .3, 'triangle', .1);
 		if (baskets.every(q => q.full)) { gateOpen = true; beep(200, 800, .4, 'sawtooth', .08); }
@@ -1480,13 +1536,41 @@ function gates() {
 	const inK = [...active, ...boxes].some(b => corners(b).some(([x, y]) => cell(x, y) === 'k'));
 	kShut = open.h ? (kShut || !inK) : false;
 }
-const ROOMS = [SOLO, COOP], menuRoom = [null, null];
+/* ---------- Playground toys ---------- */
+function spawnToy() {
+	if (!chutes.length) return;
+	const c = chutes[toyN % chutes.length], ball = toyN % 3 !== 2, x = (c.tx + .5) * T, y = (c.ty + 1) * T + 16; toyN++;
+	const b = { x, y, hx: x, hy: y, vx: (Math.random() - .5) * 260, vy: 120, w: ball ? 22 : 28, h: ball ? 22 : 28, ground: false, held: null, squash: .2, bounce: ball ? .62 : .4, ball, dir: [1, 0], toy: true };
+	boxes.push(b); burst(x, y, '#ffd43b', 12); beep(300, 900, .15, 'square', .06);
+	const toys = boxes.filter(q => q.toy);
+	if (toys.length > TOY_MAX) { const old = toys[0]; burst(old.x, old.y, '#fff', 10); boxes.splice(boxes.indexOf(old), 1); } // the oldest extra toy pops
+}
+function playground(dt) {
+	if (moonT > 0) { moonT = Math.max(0, moonT - dt); if (!moonT) beep(700, 200, .4, 'sine', .08); }
+	const bodies = [...players, ...boxes.filter(b => !b.held)];
+	for (const b of buttons) { // anything that lands on a button presses it
+		const on = bodies.some(q => q.ground && Math.floor(q.x / T) === b.tx && Math.floor(q.y / T) === b.ty);
+		if (on && !b.down) {
+			burst((b.tx + .5) * T, (b.ty + 1) * T, b.kind === 'moon' ? '#ffd43b' : '#ff4d4d', 12);
+			if (b.kind === 'moon') { moonT = moonT > 0 ? 0 : 15; beep(moonT ? 200 : 700, moonT ? 900 : 200, .5, 'sine', .09); } else spawnToy();
+		}
+		b.down = on;
+	}
+	for (const r of receivers) { // light on a target: a party
+		if (r.lit && !r.was) { burst((r.tx + .5) * T, (r.ty + .5) * T, '', 60, true); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, f, .25, 'triangle'), i * 110)); }
+		if (r.lit && Math.random() < dt * 6) burst((r.tx + .5) * T, (r.ty + .5) * T, '', 3, true);
+		r.was = r.lit;
+	}
+	for (const k of baskets) k.pop = Math.max(0, (k.pop || 0) - dt);
+}
+const ROOMS = [SOLO, COOP, PLAY], menuRoom = [null, null, null];
 function pickRoom(i) { // the room the menu will start mode i + 1 in: the one picked, else where they left off
 	if (menuRoom[i] != null) return menuRoom[i];
 	let r = 0; try { r = parseInt(localStorage.getItem('doorbot-room-' + (i + 1)) || '0', 10) || 0; } catch (e) {}
 	return r < ROOMS[i].length ? r : 0;
 }
-const chip = (i, n) => ({ x: 112 + i * 390 + (n % 11) * 31.6, y: 368 + Math.floor(n / 11) * 29, w: 28, h: 25 });
+const CARD_X = [20, 330, 640], CARD_W = 300;
+const chip = (i, n) => ({ x: CARD_X[i] + 2 + (n % 11) * 27.1, y: 368 + Math.floor(n / 11) * 29, w: 24, h: 25 });
 function startGame(m, room) {
 	setMode(m); screen = 'play'; wake();
 	load(room != null ? room : pickRoom(m - 1)); menuRoom[m - 1] = null;
@@ -1495,17 +1579,17 @@ function update(dt) {
 	time += dt;
 	readInput();
 	if (screen === 'menu') {
-		if (G_.left) menuSel = 0;
-		if (G_.right) menuSel = 1;
+		if (G_.left) menuSel = Math.max(0, menuSel - 1);
+		if (G_.right) menuSel = Math.min(2, menuSel + 1);
 		const n = ROOMS[menuSel].length;
 		if (G_.click && G_.click.x >= HINT_BTN.x && G_.click.x < HINT_BTN.x + HINT_BTN.w && G_.click.y >= HINT_BTN.y && G_.click.y < HINT_BTN.y + HINT_BTN.h) { G_.hints = true; G_.click = null; }
 		if (G_.hints) { showHints = !showHints; try { localStorage.setItem('doorbot-hints', showHints ? '1' : '0'); } catch (e) {} }
 		if (G_.up) menuRoom[menuSel] = (pickRoom(menuSel) + n - 1) % n;
 		if (G_.down) menuRoom[menuSel] = (pickRoom(menuSel) + 1) % n;
 		let hit = null;
-		if (G_.click) for (let i = 0; i < 2; i++) for (let k = 0; k < ROOMS[i].length; k++) { const c = chip(i, k); if (G_.click.x >= c.x && G_.click.x < c.x + c.w && G_.click.y >= c.y - 3 && G_.click.y < c.y + c.h + 3) hit = [i, k]; }
+		if (G_.click) for (let i = 0; i < 3; i++) for (let k = 0; k < ROOMS[i].length; k++) { const c = chip(i, k); if (G_.click.x >= c.x && G_.click.x < c.x + c.w && G_.click.y >= c.y - 3 && G_.click.y < c.y + c.h + 3) hit = [i, k]; }
 		if (hit) startGame(hit[0] + 1, hit[1]);
-		else if (G_.click) startGame(G_.click.x < 480 ? 1 : 2);
+		else if (G_.click) startGame(G_.click.x < 325 ? 1 : G_.click.x < 635 ? 2 : 3);
 		else if (G_.confirm) startGame(menuSel + 1);
 		return;
 	}
@@ -1516,7 +1600,7 @@ function update(dt) {
 	if (G_.prev) load(levelIdx - 1);
 	if (winT > 0) {
 		winT += dt; tickParts(dt);
-		if (winT > 1.8) { if (levelIdx === LEVELS.length - 1) { screen = 'done'; winT = 0; try { localStorage.setItem('doorbot-room-' + mode, '0'); } catch (e) {} } else load(levelIdx + 1); }
+		if (winT > 1.8) { if (levelIdx === LEVELS.length - 1) { screen = 'done'; winT = 0; try { localStorage.setItem('doorbot-room-' + slot, '0'); } catch (e) {} } else load(levelIdx + 1); }
 		return;
 	}
 	roomT += dt;
@@ -1532,11 +1616,12 @@ function update(dt) {
 	for (let i = 0; i < n; i++) { for (const q of active) stepPlayer(q, dt / n); for (const b of boxes) stepBox(b, dt / n); }
 	padT = Math.max(0, padT - dt);
 	lasers(); streams(); gates(); watch(dt);
+	if (sandbox) playground(dt);
 	for (const q of active) {
 		q.squash = Math.max(0, q.squash - dt); q.zap = Math.max(0, (q.zap || 0) - dt);
 		if (cell(Math.floor(q.x / T), Math.floor(q.y / T)) === '~') { sendHome(q, '#4dabf7'); beep(500, 120, .3, 'sine', .1); }
 		for (const s of stars) if (!s.got && Math.abs(s.x - q.x) < 26 && Math.abs(s.y - q.y) < 30) { s.got = true; starsGot++; burst(s.x, s.y, '#ffd43b', 14); beep(880, 1760, .25, 'triangle'); }
-		for (const b of buttons) if (!b.down && q.ground && Math.floor(q.x / T) === b.tx && Math.floor(q.y / T) === b.ty) { b.down = true; gateOpen = true; beep(200, 800, .4, 'sawtooth', .08); burst((b.tx + .5) * T, (b.ty + 1) * T, '#ff4d4d', 16); }
+		if (!sandbox) for (const b of buttons) if (!b.down && q.ground && Math.floor(q.x / T) === b.tx && Math.floor(q.y / T) === b.ty) { b.down = true; gateOpen = true; beep(200, 800, .4, 'sawtooth', .08); burst((b.tx + .5) * T, (b.ty + 1) * T, '#ff4d4d', 16); }
 		const ex = exits.find(e => (e.who == null || e.who === q.i) && Math.abs(e.x - q.x) < 22 && Math.abs(e.y - q.y) < 28);
 		if (ex && !q.done) { burst(q.x, q.y, ex.who == null ? '#51cf66' : ex.who ? '#ff6b6b' : '#4dabf7', 14); beep(660, 1320, .2, 'triangle'); }
 		if (ex) exitPos = ex;
@@ -1570,8 +1655,9 @@ function drawTiles() {
 		const c = grid[y][x], px = x * T, py = y * T;
 		if (c === '#') { g.fillStyle = '#fff8e6'; g.fillRect(px, py, T, T); g.strokeStyle = '#e3d6b5'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, T - 2, T - 2); }
 		else if (c === 'b' || c === 'd') { const cc = c === 'b' ? ['#dbeaff', '#1c5fd6'] : ['#ffe3e3', '#c92a2a']; g.fillStyle = cc[0]; g.fillRect(px, py, T, T); g.strokeStyle = cc[1]; g.lineWidth = 3; g.strokeRect(px + 2, py + 2, T - 4, T - 4); g.fillStyle = cc[1]; g.beginPath(); g.arc(px + 20, py + 20, 5, 0, 7); g.fill(); }
-		else if (c === 'X' || DIRS[c] || SDIRS[c] || BDIRS[c] || c === 'R' || c === 'r') {
+		else if (c === 'X' || c === 'T' || DIRS[c] || SDIRS[c] || BDIRS[c] || c === 'R' || c === 'r') {
 			g.fillStyle = '#4a5368'; g.fillRect(px, py, T, T); g.fillStyle = '#5d6780'; for (const [a, b] of [[8, 8], [32, 8], [8, 32], [32, 32]]) { g.beginPath(); g.arc(px + a, py + b, 3, 0, 7); g.fill(); }
+			if (c === 'T') { g.fillStyle = '#ffd43b'; rr(px + 4, py + 22, T - 8, 18, 5); g.fill(); g.fillStyle = '#2b3040'; rr(px + 9, py + 28, T - 18, 12, 3); g.fill(); } // toy chute
 			if (DIRS[c]) { g.fillStyle = '#ffa94d'; g.beginPath(); g.arc(px + 20 + DIRS[c][0] * 12, py + 20 + DIRS[c][1] * 12, 9, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(px + 20 + DIRS[c][0] * 12, py + 20 + DIRS[c][1] * 12, 4, 0, 7); g.fill(); }
 			if (SDIRS[c]) { g.fillStyle = '#38d9a9'; g.beginPath(); g.arc(px + 20 + SDIRS[c][0] * 10, py + 20 + SDIRS[c][1] * 10, 12, 0, 7); g.fill(); g.fillStyle = '#e6fcf5'; g.beginPath(); g.arc(px + 20 + SDIRS[c][0] * 10, py + 20 + SDIRS[c][1] * 10, 6, 0, 7); g.fill(); }
 			if (BDIRS[c]) { g.fillStyle = '#3bc9db'; rr(px + (BDIRS[c] > 0 ? 28 : 0), py + 24, 12, 16, 3); g.fill(); g.fillStyle = '#e3fafc'; rr(px + (BDIRS[c] > 0 ? 32 : 2), py + 29, 6, 8, 2); g.fill(); }
@@ -1587,7 +1673,17 @@ function drawTiles() {
 		else if (c === 'G') gate(px, py, gateOpen, '#ffd43b', '#333');
 	}
 	for (const b of wbtns) { const px = b.tx * T, py = (b.ty + 1) * T, hi = b.ch === 'H' ? ['#74c0fc', '#1c7ed6'] : ['#b197fc', '#7048e8']; g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = b.down ? hi[1] : hi[0]; rr(px + 5, py - (b.down ? 7 : 13), T - 10, b.down ? 3 : 9, 3); g.fill(); }
-	for (const b of buttons) { const px = b.tx * T, py = (b.ty + 1) * T; g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = b.down ? '#a33' : '#ff4d4d'; rr(px + 7, py - (b.down ? 7 : 13), T - 14, b.down ? 3 : 9, 3); g.fill(); }
+	for (const b of buttons) {
+		const px = b.tx * T, py = (b.ty + 1) * T, moon = b.kind === 'moon';
+		g.fillStyle = '#777'; rr(px + 2, py - 5, T - 4, 5, 2); g.fill(); g.fillStyle = moon ? (b.down ? '#b08900' : '#ffd43b') : (b.down ? '#a33' : '#ff4d4d'); rr(px + 7, py - (b.down ? 7 : 13), T - 14, b.down ? 3 : 9, 3); g.fill();
+		if (b.kind) { // a little sign over a Playground button: a moon, or a ball
+			const sx = px + 20, sy = py - 62 + Math.sin(time * 2 + b.tx) * 2;
+			g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy + 12); g.lineTo(sx, py - 14); g.stroke();
+			g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 13, 0, 7); g.fill(); g.strokeStyle = moon ? '#f08c00' : '#e03131'; g.lineWidth = 3; g.stroke();
+			if (moon) { g.fillStyle = '#f59f00'; g.beginPath(); g.arc(sx, sy, 8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx + 4, sy - 2, 7, 0, 7); g.fill(); }
+			else { g.fillStyle = '#ff922b'; g.beginPath(); g.arc(sx, sy, 7, 0, 7); g.fill(); g.fillStyle = '#e03131'; g.fillRect(sx - 1, sy - 12, 2, 5); g.fillRect(sx - 3, sy - 10, 6, 2); }
+		}
+	}
 }
 function drawExit(e) {
 	const { x, y } = e, pulse = .5 + .5 * Math.sin(time * 4);
@@ -1639,25 +1735,31 @@ function text(s, x, y, size, col, align) { g.font = `700 ${size}px system-ui, sa
 function drawMenu() {
 	g.fillStyle = '#1d2433'; g.fillRect(0, 0, 960, 560);
 	text('Door Bot', 480, 105, 72, '#ffd43b', 'center');
-	const cards = [['1 Player', 'One robot, both doors', SKIN[0]], ['2 Players', 'Two doors each. Work together.', SKIN[1]]];
+	const cards = [['1 Player', 'One robot, both doors', SKIN[0]], ['2 Players', 'Two doors each. Work together.', SKIN[1]], ['Playground', 'No puzzles. Just play!', SKIN[2]]];
 	cards.forEach((c, i) => {
-		const x = 110 + i * 390, sel = menuSel === i;
-		g.fillStyle = sel ? '#34415e' : '#283248'; rr(x, 150, 350, 210, 18); g.fill();
+		const x = CARD_X[i], mid = x + CARD_W / 2, sel = menuSel === i;
+		g.fillStyle = sel ? '#34415e' : '#283248'; rr(x, 150, CARD_W, 210, 18); g.fill();
 		g.strokeStyle = sel ? '#ffd43b' : '#46536f'; g.lineWidth = sel ? 5 : 2; g.stroke();
 		const bots = i === 0 ? [SKIN[0]] : [SKIN[1], SKIN[2]];
-		bots.forEach((s, n) => { const bx = x + 175 + (n - (bots.length - 1) / 2) * 60, by = 215 + (sel ? Math.sin(time * 5 + n) * 4 : 0); g.fillStyle = s[0]; rr(bx - 20, by - 26, 40, 52, 12); g.fill(); g.strokeStyle = s[1]; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(bx - 8, by - 8, 7, 0, 7); g.arc(bx + 8, by - 8, 7, 0, 7); g.fill(); g.fillStyle = '#222'; g.beginPath(); g.arc(bx - 6, by - 8, 3, 0, 7); g.arc(bx + 10, by - 8, 3, 0, 7); g.fill(); });
-		text(c[0], x + 175, 300, 34, '#fff', 'center'); text(c[1], x + 175, 332, 15, '#bcd', 'center');
+		bots.forEach((s, n) => { const bx = mid + (n - (bots.length - 1) / 2) * 60, by = 215 + (sel ? Math.sin(time * 5 + n) * 4 : 0); g.fillStyle = s[0]; rr(bx - 20, by - 26, 40, 52, 12); g.fill(); g.strokeStyle = s[1]; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(bx - 8, by - 8, 7, 0, 7); g.arc(bx + 8, by - 8, 7, 0, 7); g.fill(); g.fillStyle = '#222'; g.beginPath(); g.arc(bx - 6, by - 8, 3, 0, 7); g.arc(bx + 10, by - 8, 3, 0, 7); g.fill(); });
+		if (i === 2) { // toys on the Playground card
+			const hop = sel ? Math.abs(Math.sin(time * 4)) * 14 : 0;
+			g.fillStyle = '#ff922b'; g.beginPath(); g.arc(x + 58, 228 - hop, 13, 0, 7); g.fill(); g.strokeStyle = '#d9480f'; g.lineWidth = 3; g.stroke();
+			g.fillStyle = '#69db7c'; rr(x + 226, 200 + hop * .6, 30, 30, 6); g.fill(); g.strokeStyle = '#2f9e44'; g.lineWidth = 3; g.stroke();
+			g.fillStyle = '#ffd43b'; star(x + 44, 182, 9, time); star(x + 262, 180, 7, -time);
+		}
+		text(c[0], mid, 300, 34, '#fff', 'center'); text(c[1], mid, 332, 15, '#bcd', 'center');
 	});
-	for (let i = 0; i < 2; i++) for (let k = 0; k < ROOMS[i].length; k++) {
+	for (let i = 0; i < 3; i++) for (let k = 0; k < ROOMS[i].length; k++) {
 		const c = chip(i, k), on = pickRoom(i) === k;
 		g.fillStyle = on ? (menuSel === i ? '#ffd43b' : '#8a7a3a') : '#283248'; rr(c.x, c.y, c.w, c.h, 7); g.fill();
 		g.strokeStyle = '#46536f'; g.lineWidth = 2; g.stroke();
-		g.font = '700 14px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = on ? '#1d2433' : '#cdd6e6'; g.fillText(String(k + 1), c.x + c.w / 2, c.y + 18);
+		g.font = '700 13px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = on ? '#1d2433' : '#cdd6e6'; g.fillText(String(k + 1), c.x + c.w / 2, c.y + 18);
 	}
 	g.fillStyle = showHints ? '#3b5b3b' : '#283248'; rr(HINT_BTN.x, HINT_BTN.y, HINT_BTN.w, HINT_BTN.h, 10); g.fill(); g.strokeStyle = showHints ? '#8f8' : '#46536f'; g.lineWidth = 2; g.stroke();
 	text('Names and hints: ' + (showHints ? 'on' : 'off'), HINT_BTN.x + HINT_BTN.w / 2, HINT_BTN.y + 23, 16, showHints ? '#8f8' : '#cdd6e6', 'center');
 	const touch = document.body.classList.contains('touch');
-	text(touch ? 'Tap a card to carry on, or tap a number to start at that room' : 'Left or right: 1 or 2 players.  Up or down: room.  A or Space: start.  Y or T: names and hints.', 480, 470, 17, '#fff', 'center');
+	text(touch ? 'Tap a card to play, or tap a number to start at that room' : 'Left or right: 1 Player, 2 Players or Playground.  Up or down: room.  A or Space: start.  Y or T: names and hints.', 480, 470, 17, '#fff', 'center');
 	text(`Starting at room ${pickRoom(menuSel) + 1}` + (showHints ? ': ' + ROOMS[menuSel][pickRoom(menuSel)].name : '') + '      ' + padCount + (padCount === 1 ? ' controller found' : ' controllers found') + (padCount ? '' : '. Press a button on each one.'), 480, 494, 15, padCount ? '#8f8' : '#ffd43b', 'center');
 	if (!touch) {
 		text('Stick: move    A: jump    Right stick: aim    Left and right trigger: your two doors    Y: box (aim and press to throw)    Click a stick: point    Start: redo room    Back: this menu', 480, 518, 12, '#9ab', 'center');
@@ -1670,6 +1772,10 @@ function draw() {
 	g.setTransform(K, 0, 0, K, 0, 0);
 	if (screen === 'menu') { drawMenu(); return; }
 	drawTiles(); drawWires(); for (const e of exits) drawExit(e);
+	if (moonT > 0) { // moon time: a night sky, and everything falls slowly
+		g.fillStyle = 'rgba(50,35,120,.25)'; g.fillRect(0, 0, 960, 560);
+		g.fillStyle = '#fff'; for (let i = 0; i < 18; i++) { g.globalAlpha = .4 + .4 * Math.sin(time * 3 + i * 1.7); g.beginPath(); g.arc((i * 211 + 60) % 880 + 40, (i * 97 + 50) % 420 + 50, 2, 0, 7); g.fill(); } g.globalAlpha = 1;
+	}
 	for (const s of stars) if (!s.got) { g.fillStyle = '#ffd43b'; star(s.x, s.y + Math.sin(time * 3 + s.x) * 3, 13, Math.sin(time * 2) * .3); g.strokeStyle = '#e8a700'; g.lineWidth = 2; g.stroke(); }
 	for (const s of streamSegs) {
 		const x1 = s.x0 + s.dx * s.len, y1 = s.y0 + s.dy * s.len;
@@ -1687,7 +1793,7 @@ function draw() {
 	for (const k of baskets) { // a hoop with a net
 		const x = (k.tx + .5) * T, y = k.ty * T + 10;
 		g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); for (let i = -2; i <= 2; i++) { g.moveTo(x + i * 8, y); g.lineTo(x + i * 5, y + 26); } g.moveTo(x - 13, y + 13); g.lineTo(x + 13, y + 13); g.stroke();
-		g.strokeStyle = k.full ? '#51cf66' : '#ff922b'; g.lineWidth = 5; g.beginPath(); g.ellipse(x, y, 18, 5, 0, 0, 7); g.stroke();
+		g.strokeStyle = k.full || k.pop > 0 ? '#51cf66' : '#ff922b'; g.lineWidth = 5; g.beginPath(); g.ellipse(x, y, 18, 5, 0, 0, 7); g.stroke();
 	}
 	for (const w of watchers) {
 		if (!w.out && !w.dazzle) { // what it can see
@@ -1721,7 +1827,11 @@ function draw() {
 	}
 	for (const q of parts) { g.globalAlpha = Math.min(1, q.t * 2); g.fillStyle = q.c; if (q.conf) g.fillRect(q.x, q.y, 7, 7); else { g.beginPath(); g.arc(q.x, q.y, 3, 0, 7); g.fill(); } }
 	g.globalAlpha = 1;
-	text(`Room ${levelIdx + 1} of ${LEVELS.length}` + (showHints ? ': ' + LEVELS[levelIdx].name : ''), 14, 27, 18);
+	text(`${sandbox ? 'Playground' : 'Room'} ${levelIdx + 1} of ${LEVELS.length}` + (showHints ? ': ' + LEVELS[levelIdx].name : ''), 14, 27, 18);
+	if (sandbox) {
+		if (baskets.length) { g.fillStyle = '#ff922b'; g.beginPath(); g.arc(900, 22, 10, 0, 7); g.fill(); g.strokeStyle = '#d9480f'; g.lineWidth = 2.5; g.stroke(); text(String(score), 918, 29, 20); }
+		if (moonT > 0) { g.fillStyle = '#ffd43b'; g.beginPath(); g.arc(440, 22, 10, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.35)'; rr(458, 16, 84, 12, 6); g.fill(); g.fillStyle = '#ffd43b'; rr(458, 16, 84 * moonT / 15, 12, 6); g.fill(); }
+	}
 	for (const p of pings) { const k = (3 - p.t) * 2 % 1; g.globalAlpha = Math.min(1, p.t); g.strokeStyle = p.c; g.lineWidth = 4; g.beginPath(); g.arc(p.x, p.y, 8 + k * 22, 0, 7); g.stroke(); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 6, 0, 7); g.fill(); g.globalAlpha = 1; }
 	g.fillStyle = '#ffd43b'; for (let i = 0; i < stars.length; i++) { g.globalAlpha = i < starsGot ? 1 : .3; star(940 - i * 26, 22, 10, 0); } g.globalAlpha = 1;
 	if (showHints) text(LEVELS[levelIdx].hint, 480, 550, 15, '#fff', 'center');
@@ -1762,7 +1872,7 @@ window.__game = {
 	load, setMode, startGame, keys, grab: () => grab(players[0]), shoot: k => shoot(players[0], k), cast,
 	get p() { return players[0]; }, get players() { return players; }, get in_() { return players[0].in; }, get portals() { return portals; },
 	get levelIdx() { return levelIdx; }, get winT() { return winT; }, get boxes() { return boxes; }, get hOpen() { return open.H; }, get open() { return open; },
-	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, T_click: c => clicks.push(c), get streamSegs() { return streamSegs; }, get kShut() { return kShut; }, get showHints() { return showHints; }, get pings() { return pings; }, get result() { return result; }, get watchers() { return watchers; }, get baskets() { return baskets; }, get bridgeSegs() { return bridgeSegs; }, get gateOpen() { return gateOpen; }, get laserSegs() { return laserSegs; }, get wires() { return wires; }, SOLO, COOP,
+	get roomT() { return roomT; }, get screen() { return screen; }, get receivers() { return receivers; }, T_click: c => clicks.push(c), get streamSegs() { return streamSegs; }, get kShut() { return kShut; }, get showHints() { return showHints; }, get pings() { return pings; }, get result() { return result; }, get watchers() { return watchers; }, get baskets() { return baskets; }, get bridgeSegs() { return bridgeSegs; }, get gateOpen() { return gateOpen; }, get laserSegs() { return laserSegs; }, get wires() { return wires; }, SOLO, COOP, PLAY, get sandbox() { return sandbox; }, get score() { return score; }, get moonT() { return moonT; }, get buttons() { return buttons; },
 };
 load(0);
 requestAnimationFrame(frame);
