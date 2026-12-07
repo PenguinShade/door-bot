@@ -1,14 +1,14 @@
 # Portal Bots
 
-A kid-friendly 2D puzzle game. A robot shoots a blue door and a red door onto walls, floors and ceilings, and walks in one to come out of the other.
+A kid-friendly 2D puzzle game. A robot shoots a blue portal and a red portal onto walls, floors and ceilings, and walks in one to come out of the other.
 
 The whole game is `index.html`. Open it in a browser to play.
 
 ## Modes
 
-The start menu offers **1 Player** (one robot shoots both doors, 27 rooms), **2 Players** (two robots, 60 rooms of their own) and **Playground** (two robots, three rooms full of toys, no puzzle). In 2 Players, each robot has its own pair of doors: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue doors link only to blue, red only to red, but either robot may walk through any pair. Almost every room needs both players. Each room has a blue exit and a red exit, and each robot must stand on the exit of its own colour at the same time.
+The start menu offers **1 Player** (one robot shoots both portals, 27 rooms), **2 Players** (two robots, 60 rooms of their own) and **Playground** (two robots, three rooms full of toys, no puzzle). In 2 Players, each robot has its own pair of portals: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue portals link only to blue, red only to red, but either robot may walk through any pair. Almost every room needs both players. Each room has a blue exit and a red exit, and each robot must stand on the exit of its own colour at the same time.
 
-**Playground** has no exit and nothing to solve: Toy box, Bounce house and Water park. Both robots have their doors, and the rooms are full of boxes, balls, bounce pads, bubble streams and hoops.
+**Playground** has no exit and nothing to solve: Toy box, Bounce house and Water park. Both robots have their portals, and the rooms are full of boxes, balls, bounce pads, bubble streams and hoops.
 
 - The **red button** drops a new toy from the yellow hatch in the ceiling. Past ten extra toys, the oldest one pops.
 - The **yellow button** turns on moon time for 15 seconds: everything falls slowly and jumps go three times as high. Press it again to stop early.
@@ -23,15 +23,15 @@ The numbers under each mode on the start menu jump straight to that room: click 
 
 With two controllers, each player uses one. With one controller, the keyboard is player 1 and the controller is player 2.
 
-Rooms 15 to 27 in 1 Player and the later 2 Players rooms add a few things. A bubble stream floats robots and boxes along it, goes through linked doors, and stops at glass; press jump to drop out. In 2 Players, a blue panel takes only player 1's doors and a red panel only player 2's. An orange gate is shut while its light target is lit. A gate never shuts on a robot or box standing in it. A robot or box moving fast passes through a bubble stream without being caught. A robot, box or ball that falls in water pops back to where it started.
+Rooms 15 to 27 in 1 Player and the later 2 Players rooms add a few things. A bubble stream floats robots and boxes along it, goes through linked portals, and stops at glass; press jump to drop out. In 2 Players, a blue panel takes only player 1's portals and a red panel only player 2's. An orange gate is shut while its light target is lit. A gate never shuts on a robot or box standing in it. A robot or box moving fast passes through a bubble stream without being caught. A robot, box or ball that falls in water pops back to where it started.
 
 1 Player rooms 20 to 27 and 2 Players rooms 21 to 30 add more:
 
-- **Throwing.** While you carry something, the two door buttons throw it the way you aim, so you can't make a door with your hands full: set it down first. The box button sets it down just in front of you (or throws it if you are aiming up or down). Boxes bounce and slide.
+- **Throwing.** While you carry something, the two portal buttons throw it the way you aim, so you can't make a portal with your hands full: set it down first. The box button sets it down just in front of you (or throws it if you are aiming up or down). Boxes bounce and slide.
 - **Ball and hoop.** A ball in the hoop opens the yellow gates for good.
 - **Watcher.** A purple robot that looks one way along the floor. If it sees you for about half a second, you pop back to your start. A box hides you. It bats away a box thrown at its front: knock it over with a box from behind or dropped on its head. Light in its eye dazzles it, and a dazzled watcher tips over if you bump it from behind.
 - **Mirror box.** Sends light the way its arrow points, which is the way you last pushed while carrying it.
-- **Light bridge.** A lamp shines a walkway that goes on through linked doors. Lying flat it is a floor you can jump up through; hold down and press jump to drop through it. Standing on end it is a wall.
+- **Light bridge.** A lamp shines a walkway that goes on through linked portals. Lying flat it is a floor you can jump up through; hold down and press jump to drop through it. Standing on end it is a wall.
 
 2 Players rooms 31 to 50 add three more:
 
@@ -41,16 +41,16 @@ Rooms 15 to 27 in 1 Player and the later 2 Players rooms add a few things. A bub
 
 2 Players rooms 51 to 60 add six more:
 
-- **Swap button.** A green button with two arrows. When a robot or box lands on it, the two robots trade places. Each keeps its own colour, doors and exit, and whatever it is carrying.
+- **Swap button.** A green button with two arrows. When a robot or box lands on it, the two robots trade places. Each keeps its own colour, portals and exit, and whatever it is carrying.
 - **Clock button.** A button with a clock over it stays down for four seconds after you step off, ticking, and then its gate shuts.
 - **Ceiling button.** A button that hangs from a ceiling. Something has to push up on it: a balloon, or a robot's head in a low tunnel.
-- **Balloon.** It starts tied to a peg. Hold it and you fall slowly, far enough to drift across a wide gap. Let go and it floats straight up, through linked doors too. Stuck under a roof for four seconds it pops and a new one appears on the peg, unless it is holding a ceiling button up. Jump and grab the string to pull one down.
+- **Balloon.** It starts tied to a peg. Hold it and you fall slowly, far enough to drift across a wide gap. Let go and it floats straight up, through linked portals too. Stuck under a roof for four seconds it pops and a new one appears on the peg, unless it is holding a ceiling button up. Jump and grab the string to pull one down.
 - **Wind-up mouse.** A toy that walks until it bumps into something and then turns round. Pick it up and it walks the way you were facing when you set it down. It presses buttons, and the watcher cannot see past it.
 - **Mouse hole.** A low arch in a wall. Only the wind-up mouse fits through.
 
 Room names and hints are hidden. The **Names and hints** switch at the top right of the start menu (or Y on a controller, T on the keyboard) turns them on if you get stuck.
 
-When a room is finished it shows how many doors you placed and how long it took, and remembers your best.
+When a room is finished it shows how many portals you placed and how long it took, and remembers your best.
 
 To point something out to your partner, click a stick on the controller (V for player 1 or N for player 2 on the keyboard): a marker pulses where you are aiming.
 
@@ -61,8 +61,8 @@ To point something out to your partner, click a stick on the controller (V for p
 | Move | Left stick or d-pad | Arrow keys | J and L | Left and right arrows |
 | Aim | Right stick, any direction | Up and down arrows, with left or right for a diagonal | I and K | Up and down arrows |
 | Jump | A | Space | U | Jump |
-| First door (blue; dark in 2 Players), or throw what you carry | Left trigger, left bumper or X | Z | O | Blue button |
-| Second door (red; light in 2 Players), or throw what you carry | Right trigger, right bumper or B | X | P | Red button |
+| First portal (blue; dark in 2 Players), or throw what you carry | Left trigger, left bumper or X | Z | O | Blue button |
+| Second portal (red; light in 2 Players), or throw what you carry | Right trigger, right bumper or B | X | P | Red button |
 | Pick up or set down a box, ball or mirror | Y | C | H | Box |
 | Start the room over | Start | R | R | Round arrow |
 | Back to the menu | Back | Esc | Esc | |

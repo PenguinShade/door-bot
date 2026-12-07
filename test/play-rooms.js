@@ -185,7 +185,7 @@ G.load(R('Special delivery')); { const p=P()[0], bx=G.boxes[0]; G.portals.b1={tx
 G.load(R('Special delivery')); { const p=P()[0], bx=G.boxes[0]; G.portals.b1={tx:0,ty:11,nx:1,ny:0}; G.portals.b2={tx:23,ty:2,nx:-1,ny:0}; to(0,bx.x); pushKey('KeyC'); update(1/60); walkTo(0,'ArrowLeft',()=>p.x>800,300); run(1.5); console.log('C9 walking the box through a door: both splash and pop home, col', col(p), col(bx), 'gate', G.open.h); }
 G.load(R('Special delivery')); { const bx=G.boxes[0]; G.portals.b1={tx:2,ty:0,nx:0,ny:1}; G.portals.b2={tx:23,ty:2,nx:-1,ny:0}; bx.x=100; run(9); console.log('C9 box on the button without the light: gate (should be false)', G.open.h); G.portals.b2=null; run(1.5); console.log('C9 take the bubbles away and the box falls in and pops home, col', col(bx)); }
 // C10 Four doors, one light: up from the floor, across through the window, down onto the target
-G.load(R('Four doors, one light')); { const p=P()[0], q=P()[1], bx=G.boxes[0];
+G.load(R('Four portals, one light')); { const p=P()[0], q=P()[1], bx=G.boxes[0];
 run(.2); console.log('C10 start: purple gate', G.open.h, 'exit gates', G.open.H);
 at(q,18,11); shot('KeyP','KeyI'); console.log('C10 red shooting up from the target hits the shut gate: no door', G.portals.r2===null); at(q,14,11);
 to(1,bx.x); shot('KeyP','KeyL'); shot('KeyO','KeyJ'); pushKey('KeyH'); update(1/60); console.log('C10 red makes the doors, then picks up the box:', bx.held===q, 'C10 red, holding the box, makes a door each side of the window', J(G.portals.r2), J(G.portals.r1));
@@ -201,7 +201,7 @@ console.log('C10 light on', G.receivers[0].lit, 'exit gates', G.open.H);
 hop(0,'ArrowLeft','Space',b=>b.x<230); to(0,200); keys.ArrowLeft=true; keys.Space=true; pushKey('Space'); const a=until(()=>p.done,200); keys.ArrowLeft=false; keys.Space=false;
 to(1,770); keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); const b=until(()=>G.winT>0,200); keys.KeyL=false; keys.KeyU=false;
 console.log('C10 P1 jumps into the blue alcove', a, 'P2 into the red alcove', b, 'C10 end', G.winT>0); }
-G.load(R('Four doors, one light')); { run(.1); const hits={L:{},R:{}}; let alc=0;
+G.load(R('Four portals, one light')); { run(.1); const hits={L:{},R:{}}; let alc=0;
 for (const side of ['L','R']) for (let x = side==='L'?173:533; x <= (side==='L'?427:787); x += 3) for (let y = 463; y >= 356; y -= 9) { const cx=Math.floor(x/40); if ((cx===6||cx===17) && y>440) continue;
 	for (let a = 0; a < 360; a += .5) { const c = G.cast(x, y, Math.cos(a*Math.PI/180), -Math.sin(a*Math.PI/180), side==='L'?0:1); if (!c.ok) continue; const ex=c.tx+c.nx, ey=c.ty+c.ny;
 		if (ey===9 && (ex===1||ex===2||ex===21||ex===22)) alc++; if (side==='L' ? c.tx>=12 : c.tx<=11) hits[side][c.ty]=1; } }

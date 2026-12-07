@@ -55,7 +55,7 @@ let MATE = { b: 'r', r: 'b' };
 const GRAV = 1800, RUN = 240, JUMP = 620, VMAX = 1500, HINT_AFTER = 120;
 
 const SOLO = [
-	{ name: 'Two doors', hint: 'Blue door on one wall, red door on the far wall. Walk in!', map: [
+	{ name: 'Two portals', hint: 'Blue portal on one wall, red portal on the far wall. Walk in!', map: [
 		'########################',
 		'#......................#',
 		'#......................#',
@@ -70,7 +70,7 @@ const SOLO = [
 		'##########........######',
 		'############..*...######',
 		'########################' ] },
-	{ name: 'Look up', hint: 'Hold UP and shoot through the glass. Hold DOWN to put a door under you.', map: [
+	{ name: 'Look up', hint: 'Hold UP and shoot through the glass. Hold DOWN to put a portal under you.', map: [
 		'########################',
 		'#......................#',
 		'#......................#',
@@ -85,7 +85,7 @@ const SOLO = [
 		'#.P....*...............#',
 		'########################',
 		'########################' ] },
-	{ name: 'Falling forever', hint: 'One door on the floor, one on the ceiling right above it.', map: [
+	{ name: 'Falling forever', hint: 'One portal on the floor, one on the ceiling right above it.', map: [
 		'########################',
 		'#......................#',
 		'#..........*...........#',
@@ -100,7 +100,7 @@ const SOLO = [
 		'#.P..................E.#',
 		'########################',
 		'########################' ] },
-	{ name: 'Big jump', hint: 'Door on the wall behind you. Door on the floor far below. Now jump down into it!', map: [
+	{ name: 'Big jump', hint: 'Portal on the wall behind you. Portal on the floor far below. Now jump down into it!', map: [
 		'########################',
 		'#......................X',
 		'#P......*..............X',
@@ -115,7 +115,7 @@ const SOLO = [
 		'###...*.....############',
 		'########################',
 		'########################' ] },
-	{ name: 'Pop up', hint: 'Two doors on the floor. Drop into one from up high and pop out of the other.', map: [
+	{ name: 'Pop up', hint: 'Two portals on the floor. Drop into one from up high and pop out of the other.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X......................X',
 		'X......................X',
@@ -130,7 +130,7 @@ const SOLO = [
 		'XXXXXXX...........XXXXXX',
 		'########################',
 		'########################' ] },
-	{ name: 'The red button', hint: 'Climb up, shoot a door through the glass, and step on the button.', map: [
+	{ name: 'The red button', hint: 'Climb up, shoot a portal through the glass, and step on the button.', map: [
 		'########################',
 		'#......................#',
 		'#......................#',
@@ -175,7 +175,7 @@ const SOLO = [
 		'X.P...O.....W....H...E.X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Special delivery', hint: 'The button is behind glass. Carry the box through your doors.', map: [
+	{ name: 'Special delivery', hint: 'The button is behind glass. Carry the box through your portals.', map: [
 		'########################',
 		'#......................#',
 		'#......................#',
@@ -190,7 +190,7 @@ const SOLO = [
 		'#######.P.O.........H.E#',
 		'########################',
 		'########################' ] },
-	{ name: 'Bounce shot', hint: 'Bounce, and shoot a door at the top of your bounce.', map: [
+	{ name: 'Bounce shot', hint: 'Bounce, and shoot a portal at the top of your bounce.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X......................X',
 		'X......................X',
@@ -205,7 +205,7 @@ const SOLO = [
 		'#.P........*.....XXXXXXX',
 		'####^^##XXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Faster and faster', hint: 'Fall floor to ceiling to go fast. Then shoot a door at the top of the left wall.', map: [
+	{ name: 'Faster and faster', hint: 'Fall floor to ceiling to go fast. Then shoot a portal at the top of the left wall.', map: [
 		'############XXXXXXXXXXXX',
 		'#......................X',
 		'#......................X',
@@ -220,7 +220,7 @@ const SOLO = [
 		'X.P....*.....XXXXXXXXXXX',
 		'#############XXXXXXXXXXX',
 		'########################' ] },
-	{ name: 'Light the way', hint: 'Put one door where the light hits. Put the other under the target on the ceiling.', map: [
+	{ name: 'Light the way', hint: 'Put one portal where the light hits. Put the other under the target on the ceiling.', map: [
 		'XXXXXXXXRXXXXXXXXXXXXXXX',
 		'X................X.....X',
 		'X................X.....X',
@@ -235,7 +235,7 @@ const SOLO = [
 		'X.P..............H...E.X',
 		'XXXXXXX###XXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Box drop', hint: 'A door only opens when both are placed. Set the box on one first. Stuck? Press Start or R.', map: [
+	{ name: 'Box drop', hint: 'A portal only opens when both are placed. Set the box on one first. Stuck? Press Start or R.', map: [
 		'XXXXXXXXXXXXXXXXXX#XXXXX',
 		'X....................X.X',
 		'X....................X.X',
@@ -280,7 +280,7 @@ const SOLO = [
 		'#..P........############',
 		'##########u#############',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Bubble bridge', hint: 'Bubbles go through doors too. Catch them where they stop and let them out of a wall, high up.', map: [
+	{ name: 'Bubble bridge', hint: 'Bubbles go through portals too. Catch them where they stop and let them out of a wall, high up.', map: [
 		'########################',
 		'#......................#',
 		'#......................#',
@@ -325,7 +325,7 @@ const SOLO = [
 		'X.E.k..P.O.............#',
 		'XXXXXXX####u#~~~~~~~~~~#',
 		'XXXXXXXXXXXXXXXXXXXXXXrX' ] },
-	{ name: 'Fall to fly', hint: 'Bubbles give you height. A long fall into a floor door gives you speed. Where should you come out to fly over the water?', map: [
+	{ name: 'Fall to fly', hint: 'Bubbles give you height. A long fall into a floor portal gives you speed. Where should you come out to fly over the water?', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'#......................X',
 		'#......................X',
@@ -340,7 +340,7 @@ const SOLO = [
 		'#P...................E.X',
 		'###u#####~~~~~~XXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Slam dunk', hint: 'The ball in the hoop opens the yellow gate. Put a door on the wall beside the hoop, and drop the ball into a door on the floor.', map: [
+	{ name: 'Slam dunk', hint: 'The ball in the hoop opens the yellow gate. Put a portal on the wall beside the hoop, and drop the ball into a portal on the floor.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X......................#',
 		'X......................#',
@@ -355,7 +355,7 @@ const SOLO = [
 		'XEG..P..o..............X',
 		'XXX######u##~~~~~~~~~~~X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Sneak up', hint: 'The watcher sends you home if it sees you for too long. It cannot see behind it. Throw the box at its back: aim down and toward it, then press a door button.', map: [
+	{ name: 'Sneak up', hint: 'The watcher sends you home if it sees you for too long. It cannot see behind it. Throw the box at its back: aim down and toward it, then press a portal button.', map: [
 		'########################',
 		'#......................#',
 		'#......................#',
@@ -370,7 +370,7 @@ const SOLO = [
 		'#.P.O...S............E.X',
 		'###########XXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Bridge of light', hint: 'The bridge goes through doors. Stand on it and shoot where it ends. Then let it out of a wall, high enough to reach the ledge and low enough to bounce up to.', map: [
+	{ name: 'Bridge of light', hint: 'The bridge goes through portals. Stand on it and shoot where it ends. Then let it out of a wall, high enough to reach the ledge and low enough to bounce up to.', map: [
 		'##################XXXXXX',
 		'#......................X',
 		'#......................X',
@@ -400,7 +400,7 @@ const SOLO = [
 		'#.P...##....E.......s..X',
 		'########XXXXXXXXX######X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Mirror box', hint: 'The mirror box sends light the way its arrow points. Bring the light down to the floor with your doors, and stand the mirror under the target, pointing up.', map: [
+	{ name: 'Mirror box', hint: 'The mirror box sends light the way its arrow points. Bring the light down to the floor with your portals, and stand the mirror under the target, pointing up.', map: [
 		'XXXXXXXXXXXXXXRXXXXXXvXX',
 		'X......................#',
 		'X......................#',
@@ -430,7 +430,7 @@ const SOLO = [
 		'########.......s.....E.X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Mirror on a bridge', hint: 'The mirror has to sit in the light, out over the water, pointing up. Two doors on the far wall can move the bridge up to the light, or the light down to the bridge.', map: [
+	{ name: 'Mirror on a bridge', hint: 'The mirror has to sit in the light, out over the water, pointing up. Two portals on the far wall can move the bridge up to the light, or the light down to the bridge.', map: [
 		'######XXXXXXXXRXXXXXXXXX',
 		'#......................#',
 		'#......................#',
@@ -445,7 +445,7 @@ const SOLO = [
 		'XEH.P..M...............#',
 		'XXX###u##~~~~~~~~~~~~~~#',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'One thing after another', hint: 'Drop the box on the watcher through a door in the ceiling. Float up and put a door beside the hoop. Then your doors can take you over the water, and take the ball to the hoop.', map: [
+	{ name: 'One thing after another', hint: 'Drop the box on the watcher through a portal in the ceiling. Float up and put a portal beside the hoop. Then your portals can take you over the water, and take the ball to the hoop.', map: [
 		'########################',
 		'#......................#',
 		'#....................U.#',
@@ -462,7 +462,7 @@ const SOLO = [
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
 ];
 const COOP = [
-	{ name: 'Your own doors', hint: 'You each have two doors. Shoot one on the near wall and one on the far wall, then walk in.', map: [
+	{ name: 'Your own portals', hint: 'You each have two portals. Shoot one on the near wall and one on the far wall, then walk in.', map: [
 		'########################',
 		'#......................#',
 		'#......................#',
@@ -492,7 +492,7 @@ const COOP = [
 		'Xy.h..W.P..XX.2..H.w.z.X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'A door for a friend', hint: 'Blue: climb up and shoot through the window, then shoot along the floor. Red: walk in.', map: [
+	{ name: 'A portal for a friend', hint: 'Blue: climb up and shoot through the window, then shoot along the floor. Red: walk in.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X..........XX..........X',
 		'X..........XX..........X',
@@ -537,7 +537,7 @@ const COOP = [
 		'X.P.....H.yXXz.H..2....X',
 		'XXXXXXXXXXXXXXXXXXXX#XXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Fling a friend', hint: 'Red: one door on the wall beside you. Stand at the left edge and aim down through the glass for the other. Blue: jump in!', map: [
+	{ name: 'Fling a friend', hint: 'Red: one portal on the wall beside you. Stand at the left edge and aim down through the glass for the other. Blue: jump in!', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X..........XX..........X',
 		'X..........XX..........X',
@@ -567,7 +567,7 @@ const COOP = [
 		'X....P.2..H..O..w......X',
 		'XXuXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Bubble relay', hint: 'Blue panels take only blue doors, red panels only red. Blue catches the bubbles at the top and lets them out somewhere else. Red catches them again and sends them out over the water.', map: [
+	{ name: 'Bubble relay', hint: 'Blue panels take only blue portals, red panels only red. Blue catches the bubbles at the top and lets them out somewhere else. Red catches them again and sends them out over the water.', map: [
 		'##b#####XXXXXXXXXXXXXXXX',
 		'#.......=..............d',
 		'#.......=y.z...........d',
@@ -597,7 +597,7 @@ const COOP = [
 		'#...P.2.O.....h..y.z...X',
 		'##u######A####XXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Four doors, one light', hint: 'The light has to go up, across through the window, and down again: that takes all four doors. The purple gate in its way wants the box on the button, and somebody has to fetch it through a door.', map: [
+	{ name: 'Four portals, one light', hint: 'The light has to go up, across through the window, and down again: that takes all four portals. The purple gate in its way wants the box on the button, and somebody has to fetch it through a portal.', map: [
 		'########################',
 		'#..........##..........#',
 		'#..........##..........#',
@@ -612,7 +612,7 @@ const COOP = [
 		'####w.#.P..==.2O.#..####',
 		'#####A############R#####',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Bridge and beam', hint: 'Bubbles can go through doors, so they can become a bridge. The purple gate wants light on the ceiling target.', map: [
+	{ name: 'Bridge and beam', hint: 'Bubbles can go through portals, so they can become a bridge. The purple gate wants light on the ceiling target.', map: [
 		'##########r###XXXXXXXXXX',
 		'#................h.....X',
 		'#................h.....X',
@@ -627,7 +627,7 @@ const COOP = [
 		'>....P.2......#XXXXXXXXX',
 		'##u###########XXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Height is speed', hint: 'Bubbles give you height. A long fall into a floor door gives you speed. The box is behind the gate, and the gate only opens while the floor button is held.', map: [
+	{ name: 'Height is speed', hint: 'Bubbles give you height. A long fall into a floor portal gives you speed. The box is behind the gate, and the gate only opens while the floor button is held.', map: [
 		'##X######XXXXXXXXXXXXXXX',
 		'#...............H......X',
 		'#...............H......X',
@@ -642,7 +642,7 @@ const COOP = [
 		'#...P.2W.#XXXXXXXXXXXXXX',
 		'##u######XXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Bounce higher', hint: 'The pad throws you back with the speed you hit it, so fall on it from the ceiling. Your own doors only stick on your friend\'s side.', map: [
+	{ name: 'Bounce higher', hint: 'The pad throws you back with the speed you hit it, so fall on it from the ceiling. Your own portals only stick on your friend\'s side.', map: [
 		'XXXXXdXXXXXXXXXXXXbXXXXX',
 		'X..........==..........X',
 		'X..........==..........X',
@@ -657,7 +657,7 @@ const COOP = [
 		'd...P......==......2...b',
 		'XXXXX^XXXXXXXXXXXX^XXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Fall to rise', hint: 'Bubbles for height, a long fall for speed, and a floor door under the chimney to turn down into up. Blue\'s exit is behind the gate, and the gate is only open while someone holds the floor button.', map: [
+	{ name: 'Fall to rise', hint: 'Bubbles for height, a long fall for speed, and a floor portal under the chimney to turn down into up. Blue\'s exit is behind the gate, and the gate is only open while someone holds the floor button.', map: [
 		'#X#######XXXXXXXXXXXXXXX',
 		'#........X........H....X',
 		'#........X........H....X',
@@ -672,7 +672,7 @@ const COOP = [
 		'#...P.2....W...........#',
 		'#u######################',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Two lights', hint: 'Each light needs its own pair of doors. The roof of the little room is a good place to shoot from.', map: [
+	{ name: 'Two lights', hint: 'Each light needs its own pair of portals. The roof of the little room is a good place to shoot from.', map: [
 		'########################',
 		'#......................#',
 		'#......................#',
@@ -702,7 +702,7 @@ const COOP = [
 		'#..W.P.2..O....k.zH..y.X',
 		'########################',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Loop the loop', hint: 'Blue: a door on the floor and a door on the ceiling right above it, and you fall faster and faster. Red: a door on the red panel and a door on the floor next to Blue\'s. Fall a few times, then lean over into the red door.', map: [
+	{ name: 'Loop the loop', hint: 'Blue: a portal on the floor and a portal on the ceiling right above it, and you fall faster and faster. Red: a portal on the red panel and a portal on the floor next to Blue\'s. Fall a few times, then lean over into the red portal.', map: [
 		'XXbbbbbXXXXXXXXXXXXXXXXX',
 		'd......................X',
 		'X......................X',
@@ -747,7 +747,7 @@ const COOP = [
 		'#...P.2..W.............#',
 		'############^###########',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Shade and relay', hint: 'Everything at once: shade the beam so the bubbles reach the top, then send Blue through all four doors.', map: [
+	{ name: 'Shade and relay', hint: 'Everything at once: shade the beam so the bubbles reach the top, then send Blue through all four portals.', map: [
 		'#X######XXXXXXXXXXXXXXXX',
 		'#......#...............X',
 		'#......#...............X',
@@ -762,7 +762,7 @@ const COOP = [
 		'#..P...=..##..2.....O..#',
 		'#ubbbbb#XXXXXXXdXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Catch!', hint: 'To throw, aim, then press a door button: with your hands full, the door buttons throw. Throw the ball over the water. Your friend throws it up into the hoop.', map: [
+	{ name: 'Catch!', hint: 'To throw, aim, then press a portal button: with your hands full, the portal buttons throw. Throw the ball over the water. Your friend throws it up into the hoop.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X......................X',
 		'X......................X',
@@ -807,7 +807,7 @@ const COOP = [
 		'XPOX.....yS==sz.....XO2X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Bridge of light', hint: 'One of you bends the bridge: a door in the lamp nook, a door higher up the same wall. The other makes the lift up to it.', map: [
+	{ name: 'Bridge of light', hint: 'One of you bends the bridge: a portal in the lamp nook, a portal higher up the same wall. The other makes the lift up to it.', map: [
 		'XXXX#####XXXXXXXXXXXXXXX',
 		'X......................X',
 		'X......................X',
@@ -822,7 +822,7 @@ const COOP = [
 		'X...P.2............XXXXX',
 		'##########~~~~~~~~~XXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Mirror, mirror', hint: 'Blue sends the light over the wall with two doors. Red holds the mirror box under it and aims at the target.', map: [
+	{ name: 'Mirror, mirror', hint: 'Blue sends the light over the wall with two portals. Red holds the mirror box under it and aims at the target.', map: [
 		'######v#################',
 		'#...........=..........X',
 		'#...........=..........X',
@@ -837,7 +837,7 @@ const COOP = [
 		'XyH..P......X...2.M..z.X',
 		'########################',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Alley-oop', hint: 'Blue passes the ball through doors. Red drops it into a floor door so it flies out of the wall beside the hoop.', map: [
+	{ name: 'Alley-oop', hint: 'Blue passes the ball through portals. Red drops it into a floor portal so it flies out of the wall beside the hoop.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X..........=...........d',
 		'X..........=...........d',
@@ -1033,7 +1033,7 @@ const COOP = [
 		'X.P2m.X.........s.O..yzX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Bubble basket', hint: 'Bubbles can carry the ball. Blue: a door over the lift and a door on the blue block, so the bubbles run through the hoop. Red: put the ball in the lift.', map: [
+	{ name: 'Bubble basket', hint: 'Bubbles can carry the ball. Blue: a portal over the lift and a portal on the blue block, so the bubbles run through the hoop. Red: put the ball in the lift.', map: [
 		'XXXXXXXXXXXXXXXXXXbXXXXX',
 		'X...............=......X',
 		'X...............=......X',
@@ -1078,7 +1078,7 @@ const COOP = [
 		'X......W....O...w......X',
 		'XX~~~XXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Lights out', hint: 'A watcher cannot see with light in its eye. Blue: one door where the light lands, one on the blue block facing the watcher. Then Red can work in the corridor: a door at its far end and a door over the target.', map: [
+	{ name: 'Lights out', hint: 'A watcher cannot see with light in its eye. Blue: one portal where the light lands, one on the blue block facing the watcher. Then Red can work in the corridor: a portal at its far end and a portal over the target.', map: [
 		'XXXXXXXXXXXXXXXXdXXXXXXX',
 		'X......................X',
 		'X......................X',
@@ -1138,7 +1138,7 @@ const COOP = [
 		'X.P.2...X.....X....XXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Shadow box', hint: 'Nobody can stand on the exits while the watcher is looking. A box right in front of it would hide you both, and bubbles can carry a box: Blue, a door over the lift and a door in the ceiling near the watcher.', map: [
+	{ name: 'Shadow box', hint: 'Nobody can stand on the exits while the watcher is looking. A box right in front of it would hide you both, and bubbles can carry a box: Blue, a portal over the lift and a portal in the ceiling near the watcher.', map: [
 		'XXbXXXXXXXXXXXXXXXbXXXXX',
 		'X......................X',
 		'X......................X',
@@ -1153,7 +1153,7 @@ const COOP = [
 		'X...P.2O..X....yz...s..X',
 		'XXuXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Parasol', hint: 'The orange gate is shut while light is on its target. A box held up in the beam makes shade. The box is behind glass: shoot one door through the window and one on the block, and walk in.', map: [
+	{ name: 'Parasol', hint: 'The orange gate is shut while light is on its target. A box held up in the beam makes shade. The box is behind glass: shoot one portal through the window and one on the block, and walk in.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X.............X........X',
 		'X.............X........X',
@@ -1183,7 +1183,7 @@ const COOP = [
 		'X.Pm2O.X.yz........s...X',
 		'XXXXXXXXXXX~~~~~~~~X~~~X',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Round trip', hint: 'The bubbles up there go the wrong way. Blue: a door where they end and a door lower down the same wall, and they come back under themselves. The pad throws you up into them. Red: the blue gate is in their way.', map: [
+	{ name: 'Round trip', hint: 'The bubbles up there go the wrong way. Blue: a portal where they end and a portal lower down the same wall, and they come back under themselves. The pad throws you up into them. Red: the blue gate is in their way.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X...........X..........X',
 		'X...........X..........X',
@@ -1274,7 +1274,7 @@ const COOP = [
 		'XXXXXX..............HyzX',
 		'XXXXXX~~~~~~~~~~XXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Inside job', hint: 'Red is shut in with the box, and only Blue can make a door in the blue block. A block has two sides. Shoot the outside first, then trade places.', map: [
+	{ name: 'Inside job', hint: 'Red is shut in with the box, and only Blue can make a portal in the blue block. A block has two sides. Shoot the outside first, then trade places.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X.....X............X...X',
 		'X.....X............X...X',
@@ -1319,7 +1319,7 @@ const COOP = [
 		'XX.......h.yz.H.......XX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Air mail', hint: 'Red has the balloon and Blue has the doors. A balloon floats up into a door in the roof, and comes out of the other door still moving. The button is at the far end of the tunnel in the ceiling.', map: [
+	{ name: 'Air mail', hint: 'Red has the balloon and Blue has the portals. A balloon floats up into a portal in the roof, and comes out of the other portal still moving. The button is at the far end of the tunnel in the ceiling.', map: [
 		'XXXXXXXXXXXXXXXXXXXXXXXX',
 		'X............X8........b',
 		'X............XXXXXXXX==X',
@@ -1349,7 +1349,7 @@ const COOP = [
 		'XC:.P2a.....Hf..:cX.hyzX',
 		'XXXXXXX~~~~~~XXXXXXXXXXX',
 		'XXXXXXXXXXXXXXXXXXXXXXXX' ] },
-	{ name: 'Beat the clock', hint: 'Four seconds is not enough to walk it, so build the short cut first. Red: a door by the clock and a door in the roof over the pit. Blue: from down in the pit, a door in its wall and a door high above the gate.', map: [
+	{ name: 'Beat the clock', hint: 'Four seconds is not enough to walk it, so build the short cut first. Red: a portal by the clock and a portal in the roof over the pit. Blue: from down in the pit, a portal in its wall and a portal high above the gate.', map: [
 		'XXXXXXXXXXXddXXXXXXXXXXX',
 		'X..................b...X',
 		'X..................b...X',
@@ -2264,7 +2264,7 @@ function text(s, x, y, size, col, align) { g.font = `700 ${size}px system-ui, sa
 function drawMenu() {
 	g.fillStyle = '#1d2433'; g.fillRect(0, 0, 960, 560);
 	text('Portal Bots', 480, 80, 62, '#ffd43b', 'center');
-	const cards = [['1 Player', 'One robot, both doors', SKIN[0]], ['2 Players', 'Two doors each. Work together.', SKIN[1]], ['Playground', 'No puzzles. Just play!', SKIN[2]]];
+	const cards = [['1 Player', 'One robot, both portals', SKIN[0]], ['2 Players', 'Two portals each. Work together.', SKIN[1]], ['Playground', 'No puzzles. Just play!', SKIN[2]]];
 	g.save(); g.translate(0, -28); // the cards sit high, to leave five rows of room numbers under them
 	cards.forEach((c, i) => {
 		const x = CARD_X[i], mid = x + CARD_W / 2, sel = menuSel === i;
@@ -2293,8 +2293,8 @@ function drawMenu() {
 	text(touch ? 'Tap a card to play, or tap a number to start at that room' : 'Left or right: 1 Player, 2 Players or Playground.  Up or down: room.  A or Space: start.  Y or T: names and hints.', 480, 494, 17, '#fff', 'center');
 	text(`Starting at room ${pickRoom(menuSel) + 1}` + (showHints ? ': ' + ROOMS[menuSel][pickRoom(menuSel)].name : '') + '      ' + padCount + (padCount === 1 ? ' controller found' : ' controllers found') + (padCount ? '' : '. Press a button on each one.'), 480, 512, 15, padCount ? '#8f8' : '#ffd43b', 'center');
 	if (!touch) {
-		text('Stick: move   A: jump   Right stick: aim   Triggers: doors, or throw what you carry   Y: pick up, put down   Click a stick: point   Start: redo   Back: menu', 480, 527, 12, '#9ab', 'center');
-		text('Keyboard: arrows, Space, Z X doors or throw, C box, V point, R redo, Esc menu, M music.   Player 2: J L, I K aim, U jump, O P doors or throw, H box, N point', 480, 540, 12, '#9ab', 'center');
+		text('Stick: move   A: jump   Right stick: aim   Triggers: portals, or throw what you carry   Y: pick up, put down   Click a stick: point   Start: redo   Back: menu', 480, 527, 12, '#9ab', 'center');
+		text('Keyboard: arrows, Space, Z X portals or throw, C box, V point, R redo, Esc menu, M music.   Player 2: J L, I K aim, U jump, O P portals or throw, H box, N point', 480, 540, 12, '#9ab', 'center');
 		text('2 Players with one controller: the keyboard is player 1 and the controller is player 2.', 480, 553, 12, '#9ab', 'center');
 	}
 }
@@ -2414,8 +2414,8 @@ function draw() {
 		text('Yay!', 480, 250, 80, '#ffd43b', 'center');
 		if (result) {
 			const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-			text(`Doors: ${result.d}     Time: ${mmss(result.t)}`, 480, 300, 24, '#fff', 'center');
-			text(result.best ? (result.better ? 'New best!' : `Best: ${result.best.d} doors, ${mmss(result.best.t)}`) : 'First time through!', 480, 332, 18, result.better ? '#8f8' : '#bcd', 'center');
+			text(`Portals: ${result.d}     Time: ${mmss(result.t)}`, 480, 300, 24, '#fff', 'center');
+			text(result.best ? (result.better ? 'New best!' : `Best: ${result.best.d} portals, ${mmss(result.best.t)}`) : 'First time through!', 480, 332, 18, result.better ? '#8f8' : '#bcd', 'center');
 		}
 	}
 	if (screen === 'done') {
