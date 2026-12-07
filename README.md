@@ -6,7 +6,7 @@ The whole game is `index.html`. Open it in a browser to play.
 
 ## Modes
 
-The start menu offers **1 Player** (one robot shoots both doors, 27 rooms), **2 Players** (two robots, 30 rooms of their own, getting harder) and **Playground** (two robots, three rooms full of toys, no puzzle). In 2 Players, each robot has its own pair of doors: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue doors link only to blue, red only to red, but either robot may walk through any pair. The rooms need both players. Each room has a blue exit and a red exit, and each robot must stand on the exit of its own colour at the same time.
+The start menu offers **1 Player** (one robot shoots both doors, 27 rooms), **2 Players** (two robots, 50 rooms of their own) and **Playground** (two robots, three rooms full of toys, no puzzle). In 2 Players, each robot has its own pair of doors: player 1 has dark blue and light blue, player 2 has dark red and light red. Blue doors link only to blue, red only to red, but either robot may walk through any pair. Almost every room needs both players. Each room has a blue exit and a red exit, and each robot must stand on the exit of its own colour at the same time.
 
 **Playground** has no exit and nothing to solve: Toy box, Bounce house and Water park. Both robots have their doors, and the rooms are full of boxes, balls, bounce pads, bubble streams and hoops.
 
@@ -32,6 +32,12 @@ Rooms 15 to 27 in 1 Player and the later 2 Players rooms add a few things. A bub
 - **Watcher.** A purple robot that looks one way along the floor. If it sees you for about half a second, you pop back to your start. A box hides you. It bats away a box thrown at its front: knock it over with a box from behind or dropped on its head. Light in its eye dazzles it, and a dazzled watcher tips over if you bump it from behind.
 - **Mirror box.** Sends light the way its arrow points, which is the way you last pushed while carrying it.
 - **Light bridge.** A lamp shines a walkway that goes on through linked doors. Lying flat it is a floor you can jump up through; hold down and press jump to drop through it. Standing on end it is a wall.
+
+2 Players rooms 31 to 50 add three more:
+
+- **Moon button.** A yellow button with a moon on it. While a robot or box is on it, everything falls slowly, so your friend can jump about three times as high. Step off and things fall as usual.
+- **Dropped where you stood.** A robot the watcher sends home drops what it was carrying right where it stood.
+- **Exits in the air.** Some exits hang above the floor. You only have to be inside yours, not standing in it, at the same moment as your friend.
 
 Room names and hints are hidden. The **Names and hints** switch at the top right of the start menu (or Y on a controller, T on the keyboard) turns them on if you get stuck.
 
