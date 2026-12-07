@@ -524,3 +524,8 @@ G.load(2); run(.3); { const q=P()[0]; keys.ArrowRight=true; const inRiver=until(
 walkTo(0,'ArrowLeft',()=>q.x<9.5*40,400); keys.ArrowDown=true; pushKey('Space'); update(1/60); keys.ArrowDown=false; run(1.5); console.log('PLAY dropping into the pond pops you back to the start', col(q)); }
 for(let i=0;i<3;i++){ G.load(i); run(5); } console.log('PLAY all three playgrounds run for 5 seconds each', true); G.setMode(3); G.load(0); run(.2); { const q=G.players[0]; at(q,10,11); const top=until(()=>q.y<100,400); keys.ArrowRight=true; pushKey('Space'); const shelf=until(()=>q.ground&&row(q)===4,200); keys.ArrowRight=false; console.log('PLAY toy box: the lift takes you to the top', top, 'and you can step off onto the shelf by the hoop', shelf, col(q)); }
 G.setMode(1); G.load(0); }
+// ---- watcher: it charges up at the robot it sees, then fires a beam at where the robot stood
+{ G.setMode(1); const i=G.SOLO.findIndex(l=>l.name==='Sneak up'); G.load(i); run(.1); const w=G.watchers[0], q=G.p, hx=q.x; q.x=w.x+w.dir*100; q.y=w.y; q.vx=0; const sx=q.x; run(.2);
+console.log('ZAP seen for 0.2 s: charging at the robot', w.tgt===q, 'not fired yet', !w.shot, 'charge', (w.seen[0]/.45).toFixed(2)); const fired=until(()=>!!w.shot,60);
+console.log('ZAP then it fires at where the robot stood', fired, w.shot&&Math.round(w.shot.x)===Math.round(sx), 'robot is back at the start', Math.round(q.x)===Math.round(hx), 'after', G.roomT.toFixed(2)); draw(); run(.5); console.log('ZAP the beam fades', !w.shot); G.load(0); }
+

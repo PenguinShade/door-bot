@@ -983,7 +983,7 @@ let pings = [], doorsUsed = 0, result = null;
 const HINT_BTN = { x: 716, y: 16, w: 228, h: 34 };
 let semitters = [], streamSegs = [], kShut = false; // 'k' gate: shut while the 'r' light is on
 let watchers = [], baskets = [], bemitters = [], bridgeSegs = []; // grumpy watchers, ball baskets, light bridges
-const ZAP = .45; // seconds a watcher needs to see you
+const ZAP = .45, SHOT = .35; // seconds a watcher needs to see you, and how long its shot shows
 const BDIRS = { F: 1, f: -1 }; // light bridge lamps: F shines right, f shines left
 
 function load(i) {
@@ -1494,7 +1494,8 @@ function sendHome(q, col) { // splashed or zapped: pop back to where you started
 }
 function watch(dt) {
 	for (const w of watchers) {
-		if (w.out) continue;
+		if (w.shot && (w.shot.t -= dt) <= 0) w.shot = null;
+		if (w.out) { w.tgt = null; w.lvl = 0; continue; }
 		w.dazzle = laserSegs.some(([x0, y0, x1, y1]) => { // light in its eye: it cannot see
 			const vx = x1 - x0, vy = y1 - y0, l2 = vx * vx + vy * vy, t = l2 ? Math.max(0, Math.min(1, ((w.x - x0) * vx + (w.y - y0) * vy) / l2)) : 0;
 			return Math.hypot(x0 + vx * t - w.x, y0 + vy * t - w.y) < 20;
@@ -1506,12 +1507,20 @@ function watch(dt) {
 		for (const s of bridgeSegs) if (s.dy) { const a = (s.x0 - w.x) * w.dir, ya = Math.min(s.y0, s.y0 + s.dy * s.len), yb = Math.max(s.y0, s.y0 + s.dy * s.len); if (a > 0 && a < reach && yb > top && ya < bot) reach = a; }
 		w.reach = reach;
 		for (const q of players) if (w.dazzle && Math.abs(q.x - w.x) < 22 && Math.abs(q.y - w.y) < 30 && (q.x - w.x) * w.dir < -4) { w.out = true; burst(w.x, w.y - 10, '#ffd43b', 18); beep(700, 120, .35, 'square', .07); } // dazzled, it tips over when bumped from behind
-		if (w.out) continue;
+		if (w.out) { w.tgt = null; w.lvl = 0; continue; }
+		w.tgt = null;
 		for (const q of players) {
 			const a = (q.x - w.x) * w.dir, see = !w.dazzle && a > 6 && a - q.w / 2 < reach && q.y + q.h / 2 > top + 2 && q.y - q.h / 2 < bot;
 			w.seen[q.i] = Math.max(0, w.seen[q.i] + (see ? dt : -dt * .5));
-			if (w.seen[q.i] >= ZAP) { w.seen[q.i] = 0; sendHome(q, '#ff6b6b'); beep(900, 100, .3, 'sawtooth', .08); }
+			if (see && (!w.tgt || w.seen[q.i] > w.seen[w.tgt.i])) w.tgt = q; // the one it is charging up at
+			if (w.seen[q.i] >= ZAP) { // charged: it fires
+				w.seen[q.i] = 0; w.shot = { x: q.x, y: q.y, t: SHOT }; if (w.tgt === q) w.tgt = null;
+				burst(w.x + w.dir * 8, w.y - 4, '#ffe3e3', 10); sendHome(q, '#ff6b6b'); beep(1500, 110, .32, 'sawtooth', .09); beep(160, 45, .4, 'square', .07);
+			}
 		}
+		const lvl = w.tgt ? 1 + Math.floor(w.seen[w.tgt.i] / ZAP * 3) : 0; // a rising whine as it charges
+		if (lvl > (w.lvl || 0)) beep(300 + lvl * 220, 420 + lvl * 220, .12, 'sine', .05);
+		w.lvl = lvl;
 	}
 }
 function floatSeg(b) {
@@ -1802,12 +1811,32 @@ function draw() {
 			g.fillStyle = `rgba(255,80,80,${.1 + .3 * hot})`; g.fillRect(w.dir > 0 ? w.x : w.x - w.reach, (w.ty - 1) * T + 4, w.reach, 2 * T - 4);
 			g.strokeStyle = `rgba(255,80,80,${.5 + .5 * hot})`; g.lineWidth = 2; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(w.x, w.y - 6); g.lineTo(w.x + w.dir * w.reach, w.y - 6); g.stroke(); g.setLineDash([]);
 		}
-		g.save(); g.translate(w.x, w.y); if (w.out) { g.translate(0, 8); g.rotate(-w.dir * 1.35); }
+		const charge = w.out || w.dazzle || !w.tgt ? 0 : Math.min(1, w.seen[w.tgt.i] / ZAP), fire = w.shot ? w.shot.t / SHOT : 0, ex = w.x + w.dir * 7, ey = w.y - 4;
+		if (charge > 0) { // charging up: a red line locks on, a ring closes on you, and sparks are pulled into its eye
+			const q = w.tgt;
+			g.save(); g.shadowColor = '#ff3b3b'; g.shadowBlur = 8 + 12 * charge;
+			g.strokeStyle = `rgba(255,50,50,${.35 + .65 * charge})`; g.lineWidth = 1 + 3 * charge; g.beginPath(); g.moveTo(ex, ey); g.lineTo(q.x, q.y); g.stroke();
+			g.lineWidth = 3; g.beginPath(); g.arc(q.x, q.y, 34 - 16 * charge, 0, 7); g.stroke();
+			for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + time * 5, r0 = 26 - 16 * charge, r1 = r0 + 10; g.beginPath(); g.moveTo(q.x + Math.cos(a) * r0, q.y + Math.sin(a) * r0); g.lineTo(q.x + Math.cos(a) * r1, q.y + Math.sin(a) * r1); g.stroke(); }
+			g.fillStyle = '#ffe3e3'; for (let i = 0; i < 7; i++) { const f = 1 - (time * 3 + i / 7) % 1, a = i * 2.4 + time * 2, r = 8 + f * 34; g.globalAlpha = (1 - f) * charge; g.beginPath(); g.arc(ex + Math.cos(a) * r, ey + Math.sin(a) * r, 2.5, 0, 7); g.fill(); }
+			g.globalAlpha = .5 * charge; g.fillStyle = '#ff6b6b'; g.beginPath(); g.arc(ex, ey, 8 + 12 * charge + Math.sin(time * 40) * 2, 0, 7); g.fill();
+			g.restore();
+		}
+		if (fire > 0) { // the shot: a fat beam from its eye to where you stood, and a ring where it hit
+			const { x, y } = w.shot;
+			g.save(); g.lineCap = 'round'; g.shadowColor = '#ff3b3b'; g.shadowBlur = 24;
+			g.strokeStyle = `rgba(255,60,60,${.9 * fire})`; g.lineWidth = 6 + 16 * fire; g.beginPath(); g.moveTo(ex, ey); g.lineTo(x, y); g.stroke();
+			g.strokeStyle = `rgba(255,255,255,${fire})`; g.lineWidth = 2 + 6 * fire; g.stroke();
+			g.lineWidth = 5 * fire + 1; g.strokeStyle = `rgba(255,220,220,${fire})`; g.beginPath(); g.arc(x, y, 10 + (1 - fire) * 46, 0, 7); g.stroke();
+			g.fillStyle = `rgba(255,255,255,${fire})`; g.beginPath(); g.arc(ex, ey, 6 + 12 * fire, 0, 7); g.fill();
+			g.restore();
+		}
+		g.save(); g.translate(w.x + (charge ? Math.sin(time * 70) * 1.5 * charge : 0) - w.dir * 7 * fire, w.y); if (w.out) { g.translate(0, 8); g.rotate(-w.dir * 1.35); } else g.rotate(-w.dir * .25 * fire); // it shakes as it charges and kicks back when it fires
 		g.fillStyle = '#845ef7'; rr(-13, -17, 26, 34, 9); g.fill(); g.strokeStyle = '#5f3dc4'; g.lineWidth = 2; g.stroke();
 		g.fillStyle = '#5f3dc4'; g.fillRect(-9, -24, 18, 8); g.fillRect(-14, -17, 28, 3); // little hat
 		if (w.out) { g.strokeStyle = '#222'; g.lineWidth = 2; g.beginPath(); g.moveTo(w.dir * 2 - 4, -8); g.lineTo(w.dir * 2 + 4, 0); g.moveTo(w.dir * 2 + 4, -8); g.lineTo(w.dir * 2 - 4, 0); g.stroke(); }
 		else if (w.dazzle) { g.strokeStyle = '#222'; g.lineWidth = 3; g.beginPath(); g.moveTo(w.dir * 3 - 6, -4); g.lineTo(w.dir * 3 + 6, -4); g.stroke(); }
-		else { g.fillStyle = '#fff'; g.beginPath(); g.arc(w.dir * 3, -4, 8, 0, 7); g.fill(); g.fillStyle = '#e03131'; g.beginPath(); g.arc(w.dir * 6, -4, 4, 0, 7); g.fill(); g.strokeStyle = '#222'; g.lineWidth = 3; g.beginPath(); g.moveTo(w.dir * 3 - 8, -14); g.lineTo(w.dir * 3 + 8, -10 - w.dir * 0); g.stroke(); }
+		else { g.fillStyle = '#fff'; g.beginPath(); g.arc(w.dir * 3, -4, 8, 0, 7); g.fill(); g.fillStyle = charge > .6 ? '#ff3b3b' : '#e03131'; g.beginPath(); g.arc(w.dir * 6, -4, 4 + 3 * charge, 0, 7); g.fill(); if (charge > .3) { g.fillStyle = '#fff'; g.beginPath(); g.arc(w.dir * 6, -4, 3 * charge, 0, 7); g.fill(); } g.strokeStyle = '#222'; g.lineWidth = 3; g.beginPath(); g.moveTo(w.dir * 3 - 8, -14); g.lineTo(w.dir * 3 + 8, -10 - w.dir * 0); g.stroke(); }
 		g.restore();
 		if (w.out) text('z z', w.x, w.y - 22 + Math.sin(time * 2) * 3, 14, '#fff', 'center');
 	}
