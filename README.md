@@ -33,20 +33,17 @@ Rooms 15 to 27 in 1 Player and the later 2 Players rooms add a few things. A bub
 - **Mirror box.** Sends light the way its arrow points, which is the way you last pushed while carrying it.
 - **Light bridge.** A lamp shines a walkway that goes on through linked portals. Lying flat it is a floor you can jump up through; hold down and press jump to drop through it. Standing on end it is a wall.
 
-2 Players rooms 31 to 50 add three more:
+2 Players rooms 31 to 60 add the parts below. Each one first gets an easy room of its own (the room number is in brackets). The rooms in between mix the new parts with everything above, and they get harder toward room 60.
 
-- **Moon button.** A yellow button with a moon on it. While a robot or box is on it, everything falls slowly, so your friend can jump about three times as high. Step off and things fall as usual.
+- **Moon button** (31). A yellow button with a moon on it. While a robot or box is on it, everything falls slowly, so your friend can jump about three times as high. Step off and things fall as usual.
 - **Dropped where you stood.** A robot the watcher sends home drops what it was carrying right where it stood.
-- **Exits in the air.** Some exits hang above the floor. You only have to be inside yours, not standing in it, at the same moment as your friend.
-
-2 Players rooms 51 to 60 add six more:
-
-- **Swap button.** A green button with two arrows. When a robot or box lands on it, the two robots trade places. Each keeps its own colour, portals and exit, and whatever it is carrying.
-- **Clock button.** A button with a clock over it stays down for four seconds after you step off, ticking, and then its gate shuts.
-- **Ceiling button.** A button that hangs from a ceiling. Something has to push up on it: a balloon, or a robot's head in a low tunnel.
-- **Balloon.** It starts tied to a peg. Hold it and you fall slowly, far enough to drift across a wide gap. Let go and it floats straight up, through linked portals too. Stuck under a roof for four seconds it pops and a new one appears on the peg, unless it is holding a ceiling button up. Jump and grab the string to pull one down.
-- **Wind-up mouse.** A toy that walks until it bumps into something and then turns round. Pick it up and it walks the way you were facing when you set it down. It presses buttons, and the watcher cannot see past it.
-- **Mouse hole.** A low arch in a wall. Only the wind-up mouse fits through.
+- **Swap button** (34). A green button with two arrows. When a robot or box lands on it, the two robots trade places. Each keeps its own colour, portals and exit, and whatever it is carrying.
+- **Exits in the air** (37). Some exits hang above the floor. You only have to be inside yours, not standing in it, at the same moment as your friend.
+- **Clock button** (39). A button with a clock over it stays down for four seconds after you step off, ticking, and then its gate shuts.
+- **Wind-up mouse** (42). A toy that walks until it bumps into something and then turns round. Pick it up and it walks the way you were facing when you set it down. It presses buttons, and the watcher cannot see past it.
+- **Mouse hole** (42). A low arch in a wall. Only the wind-up mouse fits through.
+- **Balloon** (45). It starts tied to a peg. Hold it and you fall slowly, far enough to drift across a wide gap. Let go and it floats straight up, through linked portals too. Stuck under a roof for four seconds it pops and a new one appears on the peg, unless it is holding a ceiling button up. Jump and grab the string to pull one down.
+- **Ceiling button** (45). A button that hangs from a ceiling. Something has to push up on it: a balloon, or a robot's head in a low tunnel.
 
 Room names and hints are hidden. The **Names and hints** switch at the top right of the start menu (or Y on a controller, T on the keyboard) turns them on if you get stuck.
 
