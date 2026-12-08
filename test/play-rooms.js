@@ -611,177 +611,208 @@ jump(1,null,null,90); console.log('C37 red cannot reach the high exit with a pla
 to(0,300); let alone=false; keys.Space=true; pushKey('Space'); for(let i=0;i<50;i++){update(1/60); alone=alone||winNow();} keys.Space=false; console.log('C37 blue jumping alone does not win', !alone); until(()=>p.ground,100);
 walkTo(1,'KeyL',()=>q.x>=655,300);
 let won=false; for(let i=0;i<600&&!won;i++){ if(p.ground&&q.vy<0&&q.y<400&&q.y>330){keys.Space=true;pushKey('Space');} if(p.vy>0) keys.Space=false; update(1/60); won=winNow(); } keys.Space=false; console.log('C37 blue jumps as red rises', 'C37 end', won); }
-// 38 Look out below
-G.load(R('Look out below')); { const p=P()[0], q=P()[1], w=G.watchers[0], bx=G.boxes[0]; run(.3); console.log('C38 start: hidden', w.seen.join(), 'trapdoor', G.open.H);
-to(0,bx.x); press(0,'g'); to(0,566); press(0,'g'); run(.3); console.log('C38 blue sets the box on the trapdoor', col(bx), row(bx)); to(0,480);
-to(1,100); run(.1); const out=until(()=>w.out,120); console.log('C38 red on the button: trapdoor opens, box drops on its head', G.open.H, out);
-to(0,580); const down=until(()=>p.ground&&p.y>450,120); console.log('C38 blue drops through too', down, pos(0));
-hopOn(1,'KeyU','KeyL',165); console.log('C38 to exits', walkTo(0,'ArrowRight',()=>p.done,300), walkTo(1,'KeyL',()=>winNow(),500), 'C38 end', winNow());
-G.load(R('Look out below')); run(.3); hopOn(1,'KeyU','KeyL',165); keys.KeyL=true; const z=until(()=>q.zap>0,200); keys.KeyL=false; console.log('C38 red walking out with the watcher up is sent home', z); }
-// 39 Two mirrors
-G.load(R('Two mirrors')); { const p=P()[0], q=P()[1], m1=G.boxes[0], m2=G.boxes[1]; run(.2); console.log('C39 start: lit', G.receivers[0].lit, 'gates', G.open.H);
-to(0,m1.x); press(0,'g'); to(0,218); hopOn(0,'Space','ArrowLeft',178); console.log('C39 blue on the stand with the mirror', pos(0), m1.held===p); keys.ArrowRight=true; run(.02); keys.ArrowRight=false; p.vx=0; press(0,'g'); run(.3);
-console.log('C39 blue mirror set down in the light pointing right', J(m1.dir), Math.round(m1.x), row(m1), 'lit yet', G.receivers[0].lit);
-to(1,m2.x); press(1,'g'); to(1,742); hopOn(1,'KeyU','KeyL',768); console.log('C39 red on the stand with the mirror', pos(1), m2.held===q); keys.KeyI=true; run(.05); keys.KeyI=false; press(1,'g'); run(.3);
-console.log('C39 red mirror set down pointing up', J(m2.dir), Math.round(m2.x), row(m2), 'lit', G.receivers[0].lit, 'gates', G.open.H);
-console.log('C39 to exits', walkTo(0,'ArrowLeft',()=>p.done,300), walkTo(1,'KeyL',()=>winNow(),300), 'C39 end', winNow()); }
-// 40 Over its head
-G.load(R('Over its head')); { const p=P()[0], q=P()[1], w=G.watchers[0], bx=G.boxes[0]; run(.2);
-hopOn(1,'KeyU','KeyL',245); console.log('C40 red on the block, unseen', pos(1), w.seen[1]===0); keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); run(1.2); keys.KeyL=false; keys.KeyU=false; run(1); console.log('C40 no moon: red jumps off the block and is sent home, col', col(q));
-to(0,180); run(.1); console.log('C40 blue on the moon button', G.moonT>0); to(1,110); keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); let worst=0; const land=until(()=>{ worst=Math.max(worst,w.seen[1]); return q.ground&&q.x>680; },400); keys.KeyL=false; keys.KeyU=false; q.vx=0;
-console.log('C40 red sails over and lands behind the watcher', land, pos(1), 'most it was seen', worst.toFixed(2));
-to(1,bx.x); press(1,'g'); fire(1,'a','d','l'); const out=until(()=>w.out,120); console.log('C40 red throws the box at its back: knocked over', out);
-hopOn(0,'Space','ArrowRight',245); console.log('C40 to exits', walkTo(0,'ArrowRight',()=>p.done,500), walkTo(1,'KeyL',()=>winNow(),300), 'C40 end', winNow());
-let n=0,tot=0; for(let x=60;x<=228;x+=12){ if(Math.abs(x-180)<21) continue; G.load(R('Over its head')); run(.1); const a=P()[0], b=P()[1]; at(a,4,11); b.x=x; run(.1); keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); const ok=until(()=>b.ground&&b.x>680,400); keys.KeyL=false; keys.KeyU=false; tot++; if(ok) n++; } console.log('C40 take-off spots on the floor (12 px apart) that get over with the moon on:', n, 'of', tot); }
-// 41 Bubble basket
-G.load(R('Bubble basket')); { const p=P()[0], q=P()[1], o=G.boxes[0]; run(.2);
-hopOn(0,'Space','ArrowRight',250); to(0,317); fire(0,'a','u','r'); console.log('C41 blue door over the lift', J(G.portals.b1));
-to(0,262); hopOn(0,'Space','ArrowLeft',226); console.log('C41 blue on the block', pos(0)); fire(0,'b','l'); console.log('C41 blue door on the blue block', J(G.portals.b2));
-keys.ArrowLeft=true; pushKey('Space'); const off=until(()=>p.ground&&p.y>450,200); keys.ArrowLeft=false; p.vx=0; console.log('C41 blue hops down out of the bubbles', off, pos(0));
-to(1,o.x); press(1,'g'); to(1,762); press(1,'g'); console.log('C41 red sets the ball down in the lift', !o.held, Math.round(o.x)); const sc=until(()=>G.baskets[0].full,900); console.log('C41 the bubbles carry the ball through the hoop', sc, 'gate', G.gateOpen, 'red still on the bank', pos(1));
-console.log('C41 to exits', walkTo(0,'ArrowLeft',()=>p.done,300), walkTo(1,'KeyL',()=>winNow(),300), 'C41 end', winNow()); }
-// 42 Back to back
-G.load(R('Back to back')); { const p=P()[0], q=P()[1], L=G.watchers[0], Rw=G.watchers[1], b1=G.boxes[0], b2=G.boxes[1]; run(.3);
-to(0,b1.x); press(0,'g'); to(0,330); press(0,'g'); run(1.2); to(0,280); console.log('C42 blue drops the box down the hole: box', col(b1), row(b1), 'left watcher now sees', Math.round(L.reach), 'px');
-keys.ArrowRight=true; const z1=until(()=>p.zap>0,200); keys.ArrowRight=false; run(1); console.log('C42 with only that box down, blue drops in and the other watcher sends it home', z1, pos(0));
-to(1,b2.x); press(1,'g'); to(1,630); press(1,'g'); run(1.2); to(1,680); console.log('C42 red drops the other box: box', col(b2), row(b2), 'right watcher sees', Math.round(Rw.reach), 'px');
-keys.ArrowRight=true; const b=until(()=>p.done||p.zap>0,300); keys.ArrowRight=false; p.vx=0;
-keys.KeyJ=true; const won=until(()=>winNow()||q.zap>0,300); keys.KeyJ=false;
-console.log('C42 both drop in between the boxes, onto the exits', b, 'zapped', p.zap>0, q.zap>0, 'most seen', Math.max(...L.seen,...Rw.seen).toFixed(2), 'C42 end', winNow()); }
-G.load(R('Back to back')); { const p=P()[0], b1=G.boxes[0]; run(.3); to(0,b1.x); press(0,'g'); keys.ArrowRight=true; const z=until(()=>p.zap>0,300); keys.ArrowRight=false; run(1); console.log('C42 blue walking in with the box in hand is sent home, and the box stays down there', z, col(b1), row(b1)); }
-// 43 Home sweet home
-G.load(R('Home sweet home')); { const p=P()[0], q=P()[1], bx=G.boxes[0]; run(.3);
-keys.ArrowLeft=true; const shut=!until(()=>p.x<140,90); keys.ArrowLeft=false; console.log('C43 blue cannot reach the exit: the gate is shut', shut, pos(0));
-walkTo(0,'ArrowRight',()=>p.ground&&p.y>400,300); console.log('C43 blue walks off the perch', pos(0));
-to(0,bx.x+(p.x>bx.x?12:-12)); press(0,'g'); to(0,330); to(0,318); press(0,'g'); run(.5); console.log('C43 blue sets the box on the first button: box', col(bx), 'gate H', G.open.H);
-walkTo(1,'KeyJ',()=>q.ground&&q.y>400,300); to(0,660); run(.2); console.log('C43 red walks off too; blue stands on the second button: gate h', G.open.h);
-const home=walkTo(1,'KeyJ',()=>q.y<200,600); console.log('C43 red walks into the water and pops back home', home, pos(1));
-const z=walkTo(1,'KeyL',()=>q.done,300); console.log('C43 red walks through the open gate to the exit', z);
-const home2=walkTo(0,'ArrowLeft',()=>p.y<200,600); console.log('C43 blue does the same', home2, pos(0)); console.log('C43 end', walkTo(0,'ArrowLeft',()=>winNow(),300)); }
-G.load(R('Home sweet home')); { const p=P()[0], q=P()[1], bx=G.boxes[0]; run(.3); walkTo(0,'ArrowRight',()=>p.ground&&p.y>400,300); to(0,bx.x+(p.x>bx.x?12:-12)); press(0,'g'); to(0,330); to(0,318); press(0,'g'); run(.5); walkTo(0,'ArrowLeft',()=>p.y<200,600); const y=walkTo(0,'ArrowLeft',()=>p.done,300); keys.KeyL=true; const stuck=!until(()=>q.done,200); keys.KeyL=false; console.log('C43 alone: blue gets home with the box on the button', y, 'but red stays shut out', stuck); }
-// 44 Lights out
-G.load(R('Lights out')); { const p=P()[0], q=P()[1], w=G.watchers[0]; run(.2); console.log('C44 start: hidden', w.seen.join(), 'reach', Math.round(w.reach));
-to(0,372); hopOn(0,'Space','ArrowRight',408); console.log('C44 blue on the block, unseen', pos(0), w.seen[0]===0); fire(0,'a','r'); console.log('C44 blue door where the light lands', J(G.portals.b1));
-walkTo(0,'ArrowRight',()=>p.ground&&p.y>450,120); fire(0,'b','l'); run(.05); console.log('C44 blue drops in front of the watcher and shoots the block', J(G.portals.b2), 'watcher dazzled', w.dazzle, 'seen for', w.seen[0].toFixed(2));
-run(1); console.log('C44 blue stands in the corridor a second: still here', pos(0));
-to(1,372); hopOn(1,'KeyU','KeyL',408); walkTo(1,'KeyL',()=>q.ground&&q.y>450,120); to(1,660); fire(1,'b','u'); fire(1,'a','r'); run(.1); console.log('C44 red door over the target and door at the far end', J(G.portals.r2), J(G.portals.r1), 'lit', G.receivers[0].lit, 'gates', G.open.H, 'watcher still dazzled', w.dazzle);
-to(0,462); hopOn(0,'Space','ArrowLeft',432); to(1,462); hopOn(1,'KeyU','KeyJ',432);
-console.log('C44 to exits', walkTo(0,'ArrowLeft',()=>p.done,300), walkTo(1,'KeyJ',()=>winNow(),300), 'C44 end', winNow());
-G.load(R('Lights out')); run(.2); to(1,372); hopOn(1,'KeyU','KeyL',408); walkTo(1,'KeyL',()=>q.ground&&q.y>450,120); const home=until(()=>col(q)===7&&q.zap>0,120); console.log('C44 without the light, red in the corridor is sent home', home); }
-// 45 Bounce pass
-G.load(R('Bounce pass')); { const p=P()[0], q=P()[1], o=G.boxes[0]; run(.2);
-to(0,o.x); press(0,'g'); to(0,225); fire(0,'a','u','r'); const up=until(()=>o.ground&&o.y<320,300); console.log('C45 blue throws up and right from the bank edge: ball on the ledge', up, col(o), row(o));
-to(1,o.x); press(1,'g'); to(1,820); keys.KeyU=true; pushKey('KeyU'); const sc=until(()=>G.baskets[0].full,120); keys.KeyU=false; console.log('C45 red jumps under the hoop with it', sc, 'gate', G.gateOpen); until(()=>q.ground,100);
-console.log('C45 to exits', walkTo(0,'ArrowLeft',()=>p.done,300), walkTo(1,'KeyL',()=>winNow(),300), 'C45 end', winNow());
-let n=0,tot=0, flat=0; for(let x=70;x<=230;x+=10) for(const jt of [-1,.05,.15,.25]) { G.load(R('Bounce pass')); run(.1); const a=P()[0], b=G.boxes[0]; a.x=x; b.held=a; run(.05); if(jt>=0){ keys.Space=true; pushKey('Space'); for(let i=0;i<jt*60;i++) update(1/60); } fire(0,'a','u','r'); keys.Space=false; const ok=until(()=>b.ground&&b.y<320,300); tot++; if(ok) n++; } console.log('C45 up-right throws (spots 10 px apart, standing or jumping) that reach the ledge:', n, 'of', tot);
-let hoop=0; for(let x=70;x<=230;x+=10) for(const jt of [-1,.05,.15,.25]) for(const d of [['u','r'],['r'],['u']]) { G.load(R('Bounce pass')); run(.1); const a=P()[0], b=G.boxes[0]; a.x=x; b.held=a; run(.05); if(jt>=0){ keys.Space=true; pushKey('Space'); for(let i=0;i<jt*60;i++) update(1/60); } fire(0,'a',...d); keys.Space=false; if(until(()=>G.baskets[0].full,300)) hoop++; } console.log('C45 throws from the bank that score by themselves (should be 0):', hoop); }
-// 46 Brave delivery
-G.load(R('Brave delivery')); { const p=P()[0], q=P()[1], w=G.watchers[0], b1=G.boxes[0], b2=G.boxes[1]; run(.2); console.log('C46 start: hidden', w.seen.join(), 'gate', G.open.H);
-to(0,b1.x); press(0,'g'); to(0,342); hopOn(0,'Space','ArrowRight',372); keys.ArrowRight=true; const z=until(()=>p.zap>0,200); keys.ArrowRight=false; run(.5); console.log('C46 blue runs out with a box and is sent home', z, 'box dropped on col', col(b1), 'blue col', col(p), 'gate', G.open.H);
-to(1,b2.x); press(1,'g'); to(1,342); hopOn(1,'KeyU','KeyL',372); walkTo(1,'KeyL',()=>q.ground&&q.y>450,100); run(.5); console.log('C46 red drops down behind the first box and waits: seen', w.seen[1].toFixed(2), pos(1));
-walkTo(1,'KeyL',()=>q.x>=590,100); press(1,'g'); run(.1); console.log('C46 red steps out and sets the box down on the second button: col', col(b2), 'gate', G.open.H, 'seen', w.seen[1].toFixed(2));
-keys.KeyJ=true; until(()=>q.x<515||q.zap>0,100); keys.KeyJ=false; q.vx=0; run(.6); console.log('C46 red back in the shade', pos(1)); to(1,450); hopOn(1,'KeyU','KeyJ',395); console.log('C46 red back over the block', pos(1), 'gate', G.open.H);
-console.log('C46 to exits', walkTo(0,'ArrowLeft',()=>p.done,300), walkTo(1,'KeyJ',()=>winNow(),300), 'C46 end', winNow()); }
-// 47 Stairs of light
-G.load(R('Stairs of light')); { const p=P()[0], q=P()[1]; run(.2); console.log('C47 bridge at the start', J(G.bridgeSegs.map(s=>[s.y0,s.len])));
-to(0,123); jump(0,null,b=>b.onBridge); console.log('C47 blue jumps up onto the bridge', pos(0), p.onBridge); fire(0,'a','r'); fire(0,'b','u','l'); run(.1); console.log('C47 blue: door where it ends, door up the wall behind', J(G.portals.b1), J(G.portals.b2), 'bridge rows', J(G.bridgeSegs.map(s=>s.y0)));
-jump(0,null,b=>b.onBridge&&b.y<360); console.log('C47 blue jumps up to the second step', pos(0));
-to(1,123); jump(1,null,b=>b.onBridge); jump(1,null,b=>b.onBridge&&b.y<360); console.log('C47 red climbs both steps', pos(1)); fire(1,'a','r'); fire(1,'b','u','l'); run(.1); console.log('C47 red: door where the second step ends, door up the wall', J(G.portals.r1), J(G.portals.r2), 'bridge rows', J(G.bridgeSegs.map(s=>s.y0)));
-jump(1,null,b=>b.onBridge&&b.y<280); jump(0,null,b=>b.onBridge&&b.y<280); console.log('C47 both on the top step', pos(0), pos(1));
-console.log('C47 to exits', walkTo(0,'ArrowRight',()=>p.done,500), walkTo(1,'KeyL',()=>winNow(),500), 'C47 end', winNow());
-G.load(R('Stairs of light')); run(.2); to(0,123); jump(0,null,b=>b.onBridge); fire(0,'a','r'); fire(0,'b','u','l'); run(.1); jump(0,null,b=>b.onBridge&&b.y<360); walkTo(0,'ArrowRight',()=>p.x>530,300); keys.ArrowRight=true; keys.Space=true; pushKey('Space'); run(1.5); keys.ArrowRight=false; keys.Space=false; console.log('C47 with only the first step, blue cannot jump to the exits', pos(0), !p.done); }
-// 48 Shadow box
-G.load(R('Shadow box')); { const p=P()[0], q=P()[1], w=G.watchers[0], bx=G.boxes[0]; run(.2); console.log('C48 start: hidden', w.seen.join());
-to(0,317); fire(0,'b','u','r'); console.log('C48 blue door in the ceiling near the watcher', J(G.portals.b2)); to(0,100); fire(0,'a','u'); console.log('C48 blue door over the lift', J(G.portals.b1)); keys.ArrowRight=true; pushKey('Space'); until(()=>p.ground&&p.x>140,200); keys.ArrowRight=false; p.vx=0; console.log('C48 blue steps out of the lift', pos(0));
-to(1,bx.x); press(1,'g'); to(1,122); press(1,'g'); const there=until(()=>bx.ground&&bx.x>700,900); console.log('C48 red sets the box in the lift: it lands in front of the watcher', there, col(bx), 'watcher sees', Math.round(w.reach), 'px');
-to(1,372); hopOn(1,'KeyU','KeyL',408); walkTo(1,'KeyL',()=>q.ground&&q.y>450,120); to(1,660); to(0,372); hopOn(0,'Space','ArrowRight',408); walkTo(0,'ArrowRight',()=>p.ground&&p.y>450,120); const won=walkTo(0,'ArrowRight',()=>winNow(),300);
-console.log('C48 both walk to the exits, unseen', w.seen.join(), pos(0), pos(1), 'C48 end', won);
-G.load(R('Shadow box')); run(.2); to(1,372); hopOn(1,'KeyU','KeyL',408); keys.KeyL=true; const zapped=until(()=>q.zap>0,200); keys.KeyL=false; console.log('C48 without the box, red is sent home', zapped); }
-// 49 Parasol
-G.load(R('Parasol')); { const p=P()[0], q=P()[1], bx=G.boxes[0]; run(.2); console.log('C49 start: gate shut', G.kShut);
-fire(1,'a','l'); fire(1,'b','r'); console.log('C49 red: a door through the window and a door on the block', J(G.portals.r1), J(G.portals.r2)); walkTo(1,'KeyL',()=>q.x<120,120); console.log('C49 red walks in and is in the box room', pos(1));
-to(1,bx.x); press(1,'g'); walkTo(1,'KeyJ',()=>q.x>200,120); console.log('C49 red walks back out with the box', bx.held===q, pos(1));
-press(1,'g'); run(.3); console.log('C49 box on the floor: gate still shut', G.kShut); to(0,bx.x); press(0,'g'); to(0,220); run(.2); console.log('C49 blue holds the box up on the blue exit: gate shut?', G.kShut, 'blue on exit', p.done);
-to(1,342); hopOn(1,'KeyU','KeyL',372); console.log('C49 red over the block and through the gate to the exit', walkTo(1,'KeyL',()=>winNow(),600), 'C49 end', winNow()); }
-// 50 Moonshot
-G.load(R('Moonshot')); { const p=P()[0], q=P()[1], w=G.watchers[0], bx=G.boxes[0]; run(.5); console.log('C50 start: hidden', w.seen.join());
-to(1,bx.x); press(1,'g'); to(1,180); fire(1,'a','u','r'); run(3); console.log('C50 no moon: red throws, watcher still up', !w.out, 'box splashed home, col', col(bx));
-to(0,140); run(.1); console.log('C50 blue on the moon button', G.moonT>0); to(1,bx.x); press(1,'g'); to(1,180); fire(1,'a','u','r'); const out=until(()=>w.out,500); console.log('C50 red throws up and right: the box drops on its head', out);
-hopOn(1,'KeyU','KeyL',288); to(1,420); hopOn(0,'Space','ArrowRight',288); console.log('C50 both hop the block to the exits', pos(1), walkTo(0,'ArrowRight',()=>winNow(),200), 'C50 end', winNow());
-let n=0,tot=0,list=[],stuck=0; for(let x=53;x<=265;x+=8) { if(Math.abs(x-140)<21) continue; G.load(R('Moonshot')); run(.1); const a=P()[0], b=P()[1], o=G.boxes[0], ww=G.watchers[0]; at(a,3,11); b.x=x; o.held=b; run(.1); fire(1,'a','u','r'); tot++; if(until(()=>ww.out,500)){ n++; list.push(x); } else { run(2); if(Math.abs(o.x-o.hx)>30) stuck++; } } console.log('C50 up-right moon throws (spots 8 px apart) that knock it out:', n, 'of', tot, list.join(' '), 'misses that did not come home:', stuck);
-G.load(R('Moonshot')); run(.2); to(0,250); hopOn(0,'Space','ArrowRight',288); keys.ArrowRight=true; const z=until(()=>p.zap>0,300); keys.ArrowRight=false; console.log('C50 walking to the exits with the watcher up sends you home', z); }
-// 51 Round trip
-G.load(R('Round trip')); { const p=P()[0], q=P()[1]; run(.2); console.log('C51 start: gate', G.open.H, 'streams', J(G.streamSegs.map(s=>[s.x0,s.y0,s.dx,s.len])));
-to(0,163); fire(0,'b','u','l'); to(0,243); fire(0,'a','u','l'); run(.1); console.log('C51 blue: door where the bubbles end, door lower down', J(G.portals.b1), J(G.portals.b2), 'lanes', J(G.streamSegs.map(s=>[s.y0,s.dx,s.len])));
-keys.ArrowRight=true; const up=until(()=>p.y<280&&p.vx<0,200); keys.ArrowRight=false; console.log('C51 blue walks onto the pad and is caught going left', up, pos(0)); const back=until(()=>p.vx>100&&Math.abs(p.y-340)<10,300); console.log('C51 through the doors and back the other way on the lower lane', back, pos(0));
-const stuck=until(()=>p.x>450&&p.vx<=1,300); console.log('C51 gate shut: blue stops at it', stuck, pos(0)); run(1.5); console.log('C51 and after a while is', pos(0));
-G.load(R('Round trip')); run(.2); to(1,100); run(.1); console.log('C51 red on the button: gate', G.open.H); to(0,163); fire(0,'b','u','l'); to(0,243); fire(0,'a','u','l'); keys.ArrowRight=true; until(()=>p.y<280&&p.vx<0,200); keys.ArrowRight=false;
-const over=until(()=>p.x>860,600); console.log('C51 blue rides round and over the water to the far wall', over, pos(0)); press(0,'j'); until(()=>p.ground,100); console.log('C51 blue drops onto the far bank', pos(0));
-console.log('C51 to exits', walkTo(0,p.x<860?'ArrowRight':'ArrowLeft',()=>p.done,200), walkTo(1,'KeyL',()=>winNow(),200), 'C51 end', winNow()); }
-// 52 Tick tock
+// 38 Fly-through
+G.load(R('Fly-through')); { const p=P()[0], q=P()[1]; run(.3);
+to(0,220); fire(0,'b','u'); to(0,253); fire(0,'a','d','l'); console.log('C38 blue: a loop, ceiling then floor', J(G.portals.b1), J(G.portals.b2));
+to(0,403); console.log('C38 blue waits in its exit', p.done);
+keys.KeyL=true; until(()=>q.y<300,200); keys.KeyL=false; q.vx=0; let n=0, last=q.y; until(()=>{ if(q.y<last-200) n++; last=q.y; return n>=1&&q.y>150&&q.y<250; },400);
+fire(0,'b','u','l'); console.log('C38 after a full turn, blue moves the ceiling portal high on the wall', J(G.portals.b2), 'blue still in exit', p.done);
+const won=until(()=>winNow(),120); console.log('C38 red flies out over the water and through its exit', pos(1), 'C38 end', won); }
+G.load(R('Fly-through')); { const p=P()[0], q=P()[1]; run(.3);
+to(0,220); fire(0,'b','u'); to(0,253); fire(0,'a','d','l'); to(0,403); keys.KeyL=true; until(()=>q.y<300,200); keys.KeyL=false; q.vx=0; let n=0, last=q.y; until(()=>{ if(q.y<last-200) n++; last=q.y; return n>=1&&q.y>150&&q.y<250; },400);
+to(0,323); fire(0,'b','u','l'); const z=until(()=>q.zap>0||winNow(),200); console.log('C38 a portal lower on the wall: red flies under its exit and splashes', J(G.portals.b2), 'won', winNow(), pos(1)); }
+// 39 Tick tock
 G.load(R('Tick tock')); { const p=P()[0], q=P()[1], tb=G.wbtns[0]; run(.3);
-to(1,330); jump(1,'r',b=>b.x>400); to(1,640); console.log('C52 red hops the block and waits by the gate', pos(1), 'gate', G.open.H);
-to(0,140); run(.1); console.log('C52 blue on the clock button: gate', G.open.H); keys.ArrowRight=true; let t=0; for(let i=0;i<400&&!p.done;i++){ if(p.ground&&p.x>322&&p.x<340){keys.Space=true;pushKey('Space');} if(p.x>420) keys.Space=false; update(1/60); if(p.x>160) t+=1/60; } keys.ArrowRight=false; keys.Space=false; console.log('C52 blue runs, hops the block and gets through', p.done, 'in', t.toFixed(2), 's, clock left', tb.t.toFixed(2));
-console.log('C52 end', walkTo(1,'KeyL',()=>winNow(),300)); }
-G.load(R('Tick tock')); { const p=P()[0]; run(.3); to(0,140); to(0,200); run(3); keys.ArrowRight=true; for(let i=0;i<300;i++){ if(p.ground&&p.x>322&&p.x<340){keys.Space=true;pushKey('Space');} if(p.x>420) keys.Space=false; update(1/60);} keys.ArrowRight=false; keys.Space=false; console.log('C52 dawdle three seconds first and the gate has shut', !G.open.H, pos(0)); }
-// 53 Wind-up
+to(1,330); jump(1,'r',b=>b.x>400); to(1,640); console.log('C39 red hops the block and waits by the gate', pos(1), 'gate', G.open.H);
+to(0,140); run(.1); console.log('C39 blue on the clock button: gate', G.open.H); keys.ArrowRight=true; let t=0; for(let i=0;i<400&&!p.done;i++){ if(p.ground&&p.x>322&&p.x<340){keys.Space=true;pushKey('Space');} if(p.x>420) keys.Space=false; update(1/60); if(p.x>160) t+=1/60; } keys.ArrowRight=false; keys.Space=false; console.log('C39 blue runs, hops the block and gets through', p.done, 'in', t.toFixed(2), 's, clock left', tb.t.toFixed(2));
+console.log('C39 end', walkTo(1,'KeyL',()=>winNow(),300)); }
+G.load(R('Tick tock')); { const p=P()[0]; run(.3); to(0,140); to(0,200); run(3); keys.ArrowRight=true; for(let i=0;i<300;i++){ if(p.ground&&p.x>322&&p.x<340){keys.Space=true;pushKey('Space');} if(p.x>420) keys.Space=false; update(1/60);} keys.ArrowRight=false; keys.Space=false; console.log('C39 dawdle three seconds first and the gate has shut', !G.open.H, pos(0)); }
+// 40 Clockwork slingshot
+G.load(R('Clockwork slingshot')); { const p=P()[0], q=P()[1], tb=G.wbtns[0]; run(.3);
+to(0,140); fire(0,'b','u'); to(0,173); fire(0,'a','d','l'); console.log('C40 blue: a loop next to the start', J(G.portals.b1), J(G.portals.b2));
+to(1,100); keys.KeyL=true; until(()=>q.y<300,200); keys.KeyL=false; q.vx=0; let n=0, last=q.y; until(()=>{ if(q.y<last-200) n++; last=q.y; return n>=1; },400); console.log('C40 red goes round the loop');
+to(0,260); to(0,323); console.log('C40 blue steps on the clock button: the far gate opens', G.open.H, 'clock', tb.t.toFixed(2)); fire(0,'b','u','l'); console.log('C40 and moves the ceiling portal onto the wall', J(G.portals.b2));
+const over=until(()=>q.x>700&&q.ground,300); console.log('C40 red flies through the open gate', over, pos(1), 'clock', tb.t.toFixed(2));
+fire(1,'b','l'); to(1,785); fire(1,'a','d','r'); console.log('C40 red: a portal through the glass on the far left wall, one on the floor here', J(G.portals.r2), J(G.portals.r1));
+keys.ArrowLeft=true; const come=until(()=>p.x>700,300); keys.ArrowLeft=false; keys.ArrowRight=true; until(()=>p.ground&&p.x>800,200); keys.ArrowRight=false; p.vx=0; console.log('C40 blue walks into the wall and comes up by red', come, pos(0));
+to(0,860); console.log('C40 to exits', p.done); keys.KeyL=true; keys.KeyU=true; pushKey('KeyU'); const won=until(()=>winNow(),200); keys.KeyL=false; keys.KeyU=false; console.log('C40 red hops over its own portal to its exit', 'C40 end', won); }
+G.load(R('Clockwork slingshot')); { const p=P()[0], q=P()[1]; run(.3);
+to(0,140); fire(0,'b','u'); to(0,173); fire(0,'a','d','l'); to(1,100); keys.KeyL=true; until(()=>q.y<300,200); keys.KeyL=false; q.vx=0; let n=0, last=q.y; until(()=>{ if(q.y<last-200) n++; last=q.y; return n>=1; },400);
+to(0,220); jump(0,'r',b=>b.x>290); to(0,323); console.log('C40 blue jumps over the clock button', G.open.H); fire(0,'b','u','l'); const wet=until(()=>q.zap>0||q.x>700&&q.ground,300); console.log('C40 without the clock the gate is shut: red bounces off and splashes', wet, pos(1)); }
+// 41 Moon slingshot
+G.load(R('Moon slingshot')); { const p=P()[0], q=P()[1]; run(.3);
+to(0,180); fire(0,'b','u'); to(0,213); fire(0,'a','d','l'); console.log('C41 blue: a loop', J(G.portals.b1), J(G.portals.b2));
+keys.KeyL=true; until(()=>q.y<300,200); keys.KeyL=false; q.vx=0; let n=0, last=q.y; until(()=>{ if(q.y<last-200) n++; last=q.y; return n>=1; },400); console.log('C41 red goes round');
+to(0,372); console.log('C41 blue stands on the moon button', G.moonT); fire(0,'b','u','l'); console.log('C41 and moves the ceiling portal high on the wall', J(G.portals.b2));
+const far=until(()=>q.ground&&q.x>740,400); console.log('C41 red floats right over the water to the high ledge', far, pos(1));
+walkTo(1,'KeyJ',()=>p.x>700,200); run(.1); console.log('C41 red steps on the swap button: they trade places', 'blue', pos(0), 'red', pos(1));
+console.log('C41 to exits', walkTo(0,'ArrowRight',()=>p.done,200), 'C41 end', walkTo(1,'KeyJ',()=>winNow(),300)); }
+G.load(R('Moon slingshot')); { const p=P()[0], q=P()[1]; run(.3);
+to(0,180); fire(0,'b','u'); to(0,213); fire(0,'a','d','l'); keys.KeyL=true; until(()=>q.y<300,200); keys.KeyL=false; q.vx=0; let n=0, last=q.y; until(()=>{ if(q.y<last-200) n++; last=q.y; return n>=1; },400);
+to(0,330); jump(0,'r',b=>b.x>410); to(0,363+40); fire(0,'b','u','l'); const wet=until(()=>q.zap>0||q.ground&&q.x>740,300); console.log('C41 without the moon red drops short and splashes', J(G.portals.b2), wet, pos(1)); }
+// 42 Wind-up
 G.load(R('Wind-up')); { const p=P()[0], q=P()[1], toy=G.boxes[0]; run(.3);
-run(8); console.log('C53 left alone the mouse just paces the floor', col(toy), row(toy), 'gate h', G.open.h);
-to(1,370); jump(1,'r',b=>b.y<440); to(1,420); run(.1); console.log('C53 red hops on the step and stands on the button: trapdoor', G.open.H, pos(1));
-const near=()=>Math.abs(p.x-toy.x)<16; for(let i=0;i<600&&!near();i++){ keys.ArrowLeft=p.x>toy.x+8; keys.ArrowRight=p.x<toy.x-8; update(1/60);} keys.ArrowLeft=keys.ArrowRight=false; press(0,'g'); console.log('C53 blue catches the mouse', !!toy.held);
-to(0,370); jump(0,'r',b=>b.y<440); to(0,460); keys.ArrowRight=true; update(1/60); keys.ArrowRight=false; press(0,'g'); console.log('C53 and sets it down on the step, facing the hole', toy.wdir, pos(0));
-const inpit=until(()=>row(toy)===12,900); run(.3); console.log('C53 the mouse walks through the hole and drops through the trapdoor onto the purple button', inpit, col(toy), 'gate h', G.open.h);
-to(1,380); console.log('C53 to exits', walkTo(1,'KeyJ',()=>q.done,400), 'C53 end', walkTo(0,'ArrowLeft',()=>winNow(),500)); }
-G.load(R('Wind-up')); { const p=P()[0], toy=G.boxes[0]; run(.3); const near=()=>Math.abs(p.x-toy.x)<16; for(let i=0;i<600&&!near();i++){ keys.ArrowLeft=p.x>toy.x+8; keys.ArrowRight=p.x<toy.x-8; update(1/60);} keys.ArrowLeft=keys.ArrowRight=false; press(0,'g'); to(0,370); jump(0,'r',b=>b.y<440); to(0,460); keys.ArrowRight=true; update(1/60); keys.ArrowRight=false; press(0,'g'); const far=until(()=>col(toy)>=21,900); const back=until(()=>col(toy)<=12,1200); console.log('C53 with nobody on the button the mouse walks over the trapdoor to the end and comes back out', far, back, 'gate h', G.open.h); }
-// 54 Let it go
+run(8); console.log('C42 left alone the mouse just paces the floor', col(toy), row(toy), 'gate h', G.open.h);
+to(1,370); jump(1,'r',b=>b.y<440); to(1,420); run(.1); console.log('C42 red hops on the step and stands on the button: trapdoor', G.open.H, pos(1));
+const near=()=>Math.abs(p.x-toy.x)<16; for(let i=0;i<600&&!near();i++){ keys.ArrowLeft=p.x>toy.x+8; keys.ArrowRight=p.x<toy.x-8; update(1/60);} keys.ArrowLeft=keys.ArrowRight=false; press(0,'g'); console.log('C42 blue catches the mouse', !!toy.held);
+to(0,370); jump(0,'r',b=>b.y<440); to(0,460); keys.ArrowRight=true; update(1/60); keys.ArrowRight=false; press(0,'g'); console.log('C42 and sets it down on the step, facing the hole', toy.wdir, pos(0));
+const inpit=until(()=>row(toy)===12,900); run(.3); console.log('C42 the mouse walks through the hole and drops through the trapdoor onto the purple button', inpit, col(toy), 'gate h', G.open.h);
+to(1,380); console.log('C42 to exits', walkTo(1,'KeyJ',()=>q.done,400), 'C42 end', walkTo(0,'ArrowLeft',()=>winNow(),500)); }
+G.load(R('Wind-up')); { const p=P()[0], toy=G.boxes[0]; run(.3); const near=()=>Math.abs(p.x-toy.x)<16; for(let i=0;i<600&&!near();i++){ keys.ArrowLeft=p.x>toy.x+8; keys.ArrowRight=p.x<toy.x-8; update(1/60);} keys.ArrowLeft=keys.ArrowRight=false; press(0,'g'); to(0,370); jump(0,'r',b=>b.y<440); to(0,460); keys.ArrowRight=true; update(1/60); keys.ArrowRight=false; press(0,'g'); const far=until(()=>col(toy)>=21,900); const back=until(()=>col(toy)<=12,1200); console.log('C42 with nobody on the button the mouse walks over the trapdoor to the end and comes back out', far, back, 'gate h', G.open.h); }
+// 43 Clockwork mouse
+G.load(R('Clockwork mouse')); { const p=P()[0], q=P()[1], toy=G.boxes[0], C=G.wbtns.find(w=>w.timer); run(.3);
+run(2); console.log('C43 the mouse paces in its pen', col(toy), 'gate', G.open.H);
+to(0,460); fire(0,'b','u'); console.log('C43 blue shoots up through the glass floor of the box at its roof', J(G.portals.b2));
+to(0,300); fire(0,'a','d'); console.log('C43 and down through the glass floor at the tunnel', J(G.portals.b1), pos(0));
+to(1,260); run(.1); console.log('C43 red stands on the purple button: the pen opens', G.open.h);
+const inbox=until(()=>row(toy)<=5,900); console.log('C43 the mouse walks into the tunnel, drops into the portal and lands in the glass box', inbox, col(toy), row(toy));
+to(1,500); run(1); let shut=0; for(let i=0;i<600;i++){ update(1/60); if(!G.open.H) shut++; } console.log('C43 pacing back and forth it keeps the clock going: frames shut in 10 s', shut, 'clock', C.t.toFixed(2));
+console.log('C43 to exits', walkTo(0,'ArrowRight',()=>p.done,300), 'C43 end', walkTo(1,'KeyL',()=>winNow(),400)); }
+G.load(R('Clockwork mouse')); { const toy=G.boxes[0]; run(.3); to(1,260); run(8); console.log('C43 without a portal the mouse paces in the tunnel, and the gate stays shut', col(toy), row(toy), G.open.H); }
+// 44 Stand-in
+G.load(R('Stand-in')); { const p=P()[0], q=P()[1], toy=G.boxes[0]; run(.3);
+to(1,347); fire(1,'b','d','r'); console.log('C44 red shoots through its glass floor onto the shelf', J(G.portals.r2));
+to(1,163); fire(1,'a','d','r'); console.log('C44 and down onto the side of the low wall', J(G.portals.r1));
+to(1,220); console.log('C44 red waits on blue\'s exit', pos(1));
+to(0,560); hopOn(0,'Space','ArrowLeft',500); console.log('C44 blue climbs onto the low wall', pos(0));
+const out=until(()=>row(toy)===11&&toy.x<420,900); console.log('C44 the mouse drops through the portals and walks at the watcher', out, col(toy));
+walkTo(0,'ArrowLeft',()=>p.ground&&p.y>440,60); let z=0;
+const ok=until(()=>{ keys.ArrowLeft=p.x>toy.x+34&&p.x>260; if(Math.abs(p.x-260)<4) z++; return winNow()||G.swapFx; },900); keys.ArrowLeft=false;
+console.log('C44 blue sneaks behind it onto red\'s exit; the mouse steps on the swap button', ok, 'blue', pos(0), 'red', pos(1), 'C44 end', winNow()); }
+G.load(R('Stand-in')); { const p=P()[0]; run(.3); to(0,560); hopOn(0,'Space','ArrowLeft',500); const z=walkTo(0,'ArrowLeft',()=>p.zap>0,400); console.log('C44 without the mouse in front the watcher zaps blue', z, pos(0)); }
+G.load(R('Stand-in')); { const toy=G.boxes[0]; run(8); console.log('C44 without portals the mouse paces on its shelf', col(toy), row(toy)); }
+// 45 Let it go
 G.load(R('Let it go')); { const p=P()[0], q=P()[1], bal=G.boxes[0], cb=G.wbtns[0]; run(.3);
-keys.KeyL=true; until(()=>q.x>300,200); const wet=until(()=>q.x<200,300); keys.KeyL=false; console.log('C54 without the balloon red drops in the water and comes home', wet, pos(1));
-to(0,bal.x-8); press(0,'g'); keys.ArrowRight=true; until(()=>p.x>260,200); const land=until(()=>p.ground,600); keys.ArrowRight=false; p.vx=0; console.log('C54 blue walks off with the balloon and drifts over the water', land, pos(0));
-to(0,650); press(0,'g'); const pop=until(()=>bal.tied,900); console.log('C54 blue lets go under the open sky: the balloon pops and is back on its peg', pop, col(bal), row(bal));
-to(1,bal.x-8); press(1,'g'); keys.KeyL=true; until(()=>q.x>260,200); until(()=>q.ground,600); keys.KeyL=false; q.vx=0; to(1,740); keys.KeyL=true; update(1/60); keys.KeyL=false; press(1,'g'); const up=until(()=>cb.down,400); run(5); console.log('C54 red brings it over and lets go under the ceiling button: it stays', up, cb.down, 'gate', G.open.H);
-console.log('C54 to exits', walkTo(0,'ArrowRight',()=>p.done,400), 'C54 end', walkTo(1,'KeyL',()=>winNow(),400)); }
-G.load(R('Let it go')); { const p=P()[0], bal=G.boxes[0], cb=G.wbtns[0]; run(.3); to(0,bal.x-8); press(0,'g'); keys.ArrowRight=true; until(()=>p.x>260,200); until(()=>p.ground,600); keys.ArrowRight=false; p.vx=0; to(0,740); keys.ArrowRight=true; update(1/60); keys.ArrowRight=false; press(0,'g'); until(()=>cb.down,400); to(0,740); let got=false; keys.Space=true; pushKey('Space'); for(let i=0;i<50&&!got;i++){ update(1/60); pushKey('KeyC'); update(1/60); got=!!bal.held; } keys.Space=false; until(()=>p.ground,100); console.log('C54 a balloon on the ceiling button can be pulled down again by its string', got, 'gate', G.open.H); }
-// 55 Inside job
+keys.KeyL=true; until(()=>q.x>300,200); const wet=until(()=>q.x<200,300); keys.KeyL=false; console.log('C45 without the balloon red drops in the water and comes home', wet, pos(1));
+to(0,bal.x-8); press(0,'g'); keys.ArrowRight=true; until(()=>p.x>260,200); const land=until(()=>p.ground,600); keys.ArrowRight=false; p.vx=0; console.log('C45 blue walks off with the balloon and drifts over the water', land, pos(0));
+to(0,650); press(0,'g'); const pop=until(()=>bal.tied,900); console.log('C45 blue lets go under the open sky: the balloon pops and is back on its peg', pop, col(bal), row(bal));
+to(1,bal.x-8); press(1,'g'); keys.KeyL=true; until(()=>q.x>260,200); until(()=>q.ground,600); keys.KeyL=false; q.vx=0; to(1,740); keys.KeyL=true; update(1/60); keys.KeyL=false; press(1,'g'); const up=until(()=>cb.down,400); run(5); console.log('C45 red brings it over and lets go under the ceiling button: it stays', up, cb.down, 'gate', G.open.H);
+console.log('C45 to exits', walkTo(0,'ArrowRight',()=>p.done,400), 'C45 end', walkTo(1,'KeyL',()=>winNow(),400)); }
+G.load(R('Let it go')); { const p=P()[0], bal=G.boxes[0], cb=G.wbtns[0]; run(.3); to(0,bal.x-8); press(0,'g'); keys.ArrowRight=true; until(()=>p.x>260,200); until(()=>p.ground,600); keys.ArrowRight=false; p.vx=0; to(0,740); keys.ArrowRight=true; update(1/60); keys.ArrowRight=false; press(0,'g'); until(()=>cb.down,400); to(0,740); let got=false; keys.Space=true; pushKey('Space'); for(let i=0;i<50&&!got;i++){ update(1/60); pushKey('KeyC'); update(1/60); got=!!bal.held; } keys.Space=false; until(()=>p.ground,100); console.log('C45 a balloon on the ceiling button can be pulled down again by its string', got, 'gate', G.open.H); }
+// 46 Moon glider
+G.load(R('Moon glider')); { const p=P()[0], q=P()[1], bal=G.boxes[0]; run(.3);
+to(1,60); console.log('C46 red holds the moon button', G.moonT>0);
+to(0,160); press(0,'g'); console.log('C46 blue takes the balloon', bal.held===p);
+to(0,215); keys.ArrowRight=true; keys.Space=true; pushKey('Space'); const far=until(()=>p.ground,600); keys.ArrowRight=false; keys.Space=false; p.vx=0; console.log('C46 blue jumps high and drifts over the water', far, pos(0));
+press(0,'g'); run(.2); to(0,820); run(.1); console.log('C46 blue lets the balloon go and stands on the blue button: a bridge of light', G.open.H, G.bridgeSegs?G.bridgeSegs.length:'');
+to(1,230); hopOn(1,'KeyU','KeyL',300); console.log('C46 red jumps up onto the bridge', pos(1)); walkTo(1,'KeyL',()=>q.x>680,300); hopOn(1,"KeyU","KeyL",830); console.log('C46 red walks it and hops up to the ledge', pos(1), q.y);
+console.log('C46 to exits', walkTo(1,'KeyL',()=>q.done,200), 'C46 end', walkTo(0,'ArrowRight',()=>winNow(),300)); }
+G.load(R('Moon glider')); { const p=P()[0]; run(.3); to(1,60); to(0,215); keys.ArrowRight=true; keys.Space=true; pushKey('Space'); until(()=>p.ground||p.zap>0,600); keys.ArrowRight=false; keys.Space=false; console.log('C46 on the moon without the balloon blue splashes', pos(0), p.zap>0); }
+G.load(R('Moon glider')); { const p=P()[0]; run(.3); to(0,160); press(0,'g'); to(0,215); keys.ArrowRight=true; keys.Space=true; pushKey('Space'); until(()=>p.ground||p.zap>0,900); keys.ArrowRight=false; keys.Space=false; console.log('C46 with the balloon but no moon blue drifts into the water', pos(0), p.zap>0); }
+// 47 Balloon post
+G.load(R('Balloon post')); { const p=P()[0], q=P()[1], bal=G.boxes[0]; run(.3);
+to(0,403); fire(0,'a','u','l'); to(0,500); fire(0,'b','u'); console.log('C47 blue: a portal at the start of the tunnel, through its glass floor, and one under the high block', J(G.portals.b1), J(G.portals.b2));
+to(1,397); fire(1,'a','u','r'); to(1,637); fire(1,'b','u','r'); console.log('C47 red: a portal at the end of the tunnel and one in the side of the shaft', J(G.portals.r1), J(G.portals.r2));
+to(1,160); press(1,'g'); to(1,500); press(1,'g'); console.log('C47 red lets the balloon go under the high block', bal.held);
+const up=until(()=>G.open.H,900); console.log('C47 it floats up through blue\'s portals, it slides along the tunnel into red\'s, and it rises onto the button', up, col(bal), row(bal));
+run(6); console.log('C47 and it stays there', G.open.H);
+console.log('C47 to exits', walkTo(0,'ArrowRight',()=>p.done,400), 'C47 end', walkTo(1,'KeyL',()=>winNow(),400)); }
+G.load(R('Balloon post')); { const bal=G.boxes[0]; run(.3); to(0,403); fire(0,'a','u','l'); to(0,500); fire(0,'b','u'); to(1,160); press(1,'g'); to(1,500); press(1,'g'); let far=0; until(()=>{far=Math.max(far,bal.x); return bal.tied;},900); console.log('C47 without red\'s portals the balloon stops at the end of the tunnel and pops back to its peg', far.toFixed(0), bal.tied, G.open.H); }
+// 48 Mouse cannon
+G.load(R('Mouse cannon')); { const p=P()[0], q=P()[1], toy=G.boxes[0]; run(.3);
+to(0,480); hopOn(0,'Space','ArrowLeft',380); walkTo(0,'ArrowLeft',()=>p.ground&&p.y>440,200); console.log('C48 blue hops over the pen', pos(0));
+to(0,180); fire(0,'b','u'); to(0,203); fire(0,'a','d','l'); console.log('C48 blue makes a loop over the blue floor', J(G.portals.b1), J(G.portals.b2));
+to(1,460); run(.1); console.log('C48 red stands on the purple button and lets the mouse out', G.open.h);
+to(0,280); hopOn(0,'Space','ArrowRight',323); console.log('C48 blue waits on the roof of the pen', pos(0)); let n=0, last=toy.y; const fast=until(()=>{ if(toy.y<last-200) n++; last=toy.y; return n>=2; },900); console.log('C48 the mouse walks into the loop and falls round and round', fast, Math.round(toy.vy));
+fire(0,'b','u','l'); console.log('C48 blue moves the ceiling portal high on the wall', J(G.portals.b2));
+const cup=until(()=>toy.ground&&toy.y<360,300); console.log('C48 the mouse flies over and lands in the cup', cup, col(toy), row(toy));
+run(1); let shut=0; for(let i=0;i<600;i++){ update(1/60); if(!G.open.H) shut++; } console.log('C48 it paces over the clock: frames shut in 10 s', shut);
+console.log('C48 to exits', walkTo(0,'ArrowRight',()=>p.done,300), 'C48 end', walkTo(1,'KeyL',()=>winNow(),300)); }
+G.load(R('Mouse cannon')); { const p=P()[0], toy=G.boxes[0]; run(.3); to(0,480); hopOn(0,'Space','ArrowLeft',380); walkTo(0,'ArrowLeft',()=>p.ground&&p.y>440,200); to(0,180); fire(0,'b','u'); to(0,203); fire(0,'a','d','l'); to(1,460); to(0,310); let n=0, last=toy.y; until(()=>{ if(toy.y<last-200) n++; last=toy.y; return n>=2; },900); fire(0,'b','u','l'); until(()=>toy.ground,300); run(1); console.log('C48 from the floor the portal goes too low on the wall: it hits the side of the cup and falls', J(G.portals.b2), col(toy), row(toy), G.open.H); }
+// 49 Stage fright
+G.load(R('Stage fright')); { const p=P()[0], q=P()[1]; run(.3);
+to(1,723); fire(1,'a','u','l'); fire(1,'b','r'); run(.1); console.log('C49 red catches the light in the roof and lets it out of the wall: the target lights and the lamp shines', J(G.portals.r1), J(G.portals.r2), G.open.H);
+to(0,837); fire(0,'a','u','r'); to(0,680); fire(0,'b','u','l'); run(.1); console.log('C49 blue sends the bridge through its portals: it comes down from the roof', J(G.portals.b1), J(G.portals.b2), G.bridgeSegs.filter(s=>s.dy).length);
+const w=G.watchers[0]; console.log('C49 the watcher sees only as far as', Math.round(w.reach));
+walkTo(0,'ArrowLeft',()=>p.ground&&p.y>440,200); walkTo(1,'KeyJ',()=>q.ground&&q.y>440,200); run(.6); console.log('C49 both drop to the floor behind the curtain', pos(0), pos(1), 'zapped', p.zap>0||q.zap>0);
+console.log('C49 to exits', walkTo(0,'ArrowRight',()=>p.done,300), 'C49 end', walkTo(1,'KeyL',()=>winNow(),300)); }
+G.load(R('Stage fright')); { const p=P()[0]; run(.3); to(0,680); walkTo(0,'ArrowLeft',()=>p.ground&&p.y>440,200); const z=until(()=>p.zap>0,120); console.log('C49 without the curtain the watcher zaps blue back up', z, pos(0)); }
+// 50 Mirror in a bottle
+G.load(R('Mirror in a bottle')); { const p=P()[0], q=P()[1], m=G.boxes[0]; run(.3);
+to(1,237); fire(1,'a','d','l'); fire(1,'b','l'); run(.1); console.log('C50 red shoots through the glass: the light now crosses its room', J(G.portals.r1), J(G.portals.r2), G.laserSegs.length);
+to(0,560); press(0,'g'); console.log('C50 blue picks up the mirror box', m.held===p);
+to(0,660); run(.1); console.log('C50 blue steps on the swap button holding it', 'blue', pos(0), 'red', pos(1), m.held===p);
+to(0,326); keys.ArrowRight=true; update(1/60); keys.ArrowRight=false; keys.ArrowUp=true; run(.1); press(0,'g'); keys.ArrowUp=false; run(.2); console.log('C50 blue sets it down in the light, arrow up: the target lights', J(m.dir), col(m), G.receivers[0].lit, 'gate', G.open.H);
+to(1,700); to(1,650); run(.1); console.log('C50 red steps off the swap button and on again', 'blue', pos(0), 'red', pos(1));
+console.log('C50 to exits', walkTo(0,'ArrowRight',()=>p.done,400), 'C50 end', walkTo(1,'KeyL',()=>winNow(),300)); }
+G.load(R('Mirror in a bottle')); { const p=P()[0], q=P()[1], m=G.boxes[0]; run(.3); to(1,237); fire(1,'a','d','l'); fire(1,'b','l'); to(0,560); press(0,'g'); keys.ArrowUp=true; to(0,326); jump(0,null); jump(0,null); keys.ArrowUp=false; console.log('C50 a mirror held up outside cannot reach the light', G.receivers[0].lit, G.open.H); }
+// 51 Knock knock
+G.load(R('Knock knock')); { const p=P()[0], q=P()[1], box=G.boxes[0], w=G.watchers[0]; run(.3);
+to(0,197); fire(0,'b','u','r'); to(0,180); fire(0,'a','u'); console.log('C51 blue: a portal in the roof right over the watcher, and one in the roof here', J(G.portals.b2), J(G.portals.b1));
+to(1,60); console.log('C51 red holds the moon button', G.moonT>0);
+to(0,250); press(0,'g'); to(0,180); keys.ArrowUp=true; update(1/60); press(0,'g'); keys.ArrowUp=false; console.log('C51 blue throws the box straight up', box.held, Math.round(box.vy));
+const ko=until(()=>w.out,240); console.log('C51 it goes into the roof, drops out over the watcher and knocks it over', ko, col(box), row(box));
+to(1,420); hopOn(1,'KeyU','KeyL',500); hopOn(1,'KeyU','KeyL',540); hopOn(1,'KeyU','KeyL',575); console.log('C51 red climbs the steps', pos(1));
+console.log('C51 to exits', walkTo(1,'KeyL',()=>q.done,300)); to(0,420); hopOn(0,'Space','ArrowRight',500); hopOn(0,'Space','ArrowRight',540); hopOn(0,'Space','ArrowRight',575); console.log('C51 end', walkTo(0,'ArrowRight',()=>winNow(),300)); }
+G.load(R('Knock knock')); { const p=P()[0], box=G.boxes[0], w=G.watchers[0]; run(.3); to(0,197); fire(0,'b','u','r'); to(0,180); fire(0,'a','u'); to(0,250); press(0,'g'); to(0,180); keys.ArrowUp=true; update(1/60); press(0,'g'); keys.ArrowUp=false; run(2); console.log('C51 without the moon the box falls back short of the roof', w.out, row(box)); }
+G.load(R('Knock knock')); { const q=P()[1]; run(.3); to(1,420); hopOn(1,'KeyU','KeyL',500); hopOn(1,'KeyU','KeyL',540); hopOn(1,'KeyU','KeyL',575); const z=walkTo(1,'KeyL',()=>q.zap>0,200); console.log('C51 walking up to the exits the watcher zaps red', z); }
+// 52 Double duty
+G.load(R('Double duty')); { const p=P()[0], q=P()[1], m=G.boxes[0]; run(.3);
+to(1,323); fire(1,'a','u','l'); fire(1,'b','r'); run(.1); console.log('C52 red catches the light on the left wall and lets it out low on the right, along the floor', J(G.portals.r1), J(G.portals.r2));
+to(0,680); press(0,'g'); to(0,510); keys.ArrowUp=true; run(.1); press(0,'g'); keys.ArrowUp=false; run(.2); console.log('C52 blue sets the mirror on the button, arrow up', col(m), J(m.dir), 'button', G.wbtns.find(w=>!w.timer).down, 'target', G.receivers[0].lit, 'gate', G.open.H);
+to(1,200); to(0,780); run(.1); console.log('C52 red waits by the gate; blue presses the clock', G.open.H); const t0=G.roomT;
+console.log('C52 to exits', walkTo(1,'KeyJ',()=>q.done,300), 'C52 end', walkTo(0,'ArrowLeft',()=>winNow(),400), 'in', (G.roomT-t0).toFixed(1), 's'); }
+G.load(R('Double duty')); { const p=P()[0], q=P()[1], m=G.boxes[0]; run(.3); to(1,323); fire(1,'a','u','l'); fire(1,'b','r'); to(0,680); press(0,'g'); to(0,510); run(.1); press(0,'g'); run(.2); to(0,780); run(.1); console.log('C52 with its arrow along the floor the button is down but the target is dark', J(m.dir), G.receivers[0].lit, G.open.H); }
+// 53 Inside job
 G.load(R('Inside job')); { const p=P()[0], q=P()[1], bx=G.boxes[0]; run(.3);
-fire(0,'a','l'); console.log('C55 blue shoots the outside of the blue block', J(G.portals.b1));
-keys.ArrowRight=true; const sw=until(()=>p.x<200,200); keys.ArrowRight=false; p.vx=0; q.vx=0; console.log('C55 blue steps on the swap button: now blue is shut in', sw, pos(0), 'red', pos(1));
-fire(0,'b','r'); console.log('C55 blue shoots the inside of the same block', J(G.portals.b2));
-to(0,bx.x-8); press(0,'g'); keys.ArrowRight=true; const out=until(()=>p.x>300,200); until(()=>p.x>=598,300); keys.ArrowRight=false; p.vx=0; press(0,'g'); run(.3); console.log('C55 blue carries the box out through the wall and sets it on the button', out, col(bx), 'gate', G.open.H);
-console.log('C55 blue to its exit', walkTo(0,'ArrowRight',()=>p.done,400)); keys.KeyJ=true; const inn=until(()=>q.x<240,300); const won=until(()=>winNow(),300); keys.KeyJ=false; console.log('C55 red walks back in through the wall to its exit', inn, 'C55 end', won); }
-G.load(R('Inside job')); { const p=P()[0], q=P()[1]; run(.3); keys.ArrowRight=true; until(()=>p.x<200,200); keys.ArrowRight=false; p.vx=0; q.vx=0; fire(0,'b','r'); fire(0,'a','l'); console.log('C55 trade first and blue can only reach the inside of the block', J(G.portals.b1), J(G.portals.b2)); }
-// 56 Mouse parade
-G.load(R('Mouse parade')); { const p=P()[0], q=P()[1], toy=G.boxes[0], w=G.watchers[0]; run(.3);
-jump(1,'r',b=>b.x>170); jump(0,'r',b=>b.x>170); let worst=0, won=false;
-for(let i=0;i<1200&&!won;i++){ const tr=Math.min(700,toy.x-34), tb=Math.min(660,toy.x-64); keys.KeyL=q.x<tr-4; keys.ArrowRight=p.x<tb-4; update(1/60); worst=Math.max(worst,...w.seen); won=winNow(); }
-keys.KeyL=keys.ArrowRight=false; console.log('C56 both hop the block and walk behind the mouse to the exits', 'most seen', worst.toFixed(2), 'C56 end', won); }
-G.load(R('Mouse parade')); { const q=P()[1]; run(.3); jump(1,'r',b=>b.x>170); keys.KeyL=true; const z=until(()=>q.zap>0,300); keys.KeyL=false; console.log('C56 run past the mouse and the watcher sends you home', z); }
-// 57 Double time
+fire(0,'a','l'); console.log('C53 blue shoots the outside of the blue block', J(G.portals.b1));
+keys.ArrowRight=true; const sw=until(()=>p.x<200,200); keys.ArrowRight=false; p.vx=0; q.vx=0; console.log('C53 blue steps on the swap button: now blue is shut in', sw, pos(0), 'red', pos(1));
+fire(0,'b','r'); console.log('C53 blue shoots the inside of the same block', J(G.portals.b2));
+to(0,bx.x-8); press(0,'g'); keys.ArrowRight=true; const out=until(()=>p.x>300,200); until(()=>p.x>=598,300); keys.ArrowRight=false; p.vx=0; press(0,'g'); run(.3); console.log('C53 blue carries the box out through the wall and sets it on the button', out, col(bx), 'gate', G.open.H);
+console.log('C53 blue to its exit', walkTo(0,'ArrowRight',()=>p.done,400)); keys.KeyJ=true; const inn=until(()=>q.x<240,300); const won=until(()=>winNow(),300); keys.KeyJ=false; console.log('C53 red walks back in through the wall to its exit', inn, 'C53 end', won); }
+G.load(R('Inside job')); { const p=P()[0], q=P()[1]; run(.3); keys.ArrowRight=true; until(()=>p.x<200,200); keys.ArrowRight=false; p.vx=0; q.vx=0; fire(0,'b','r'); fire(0,'a','l'); console.log('C53 trade first and blue can only reach the inside of the block', J(G.portals.b1), J(G.portals.b2)); }
+// 54 Double time
 const dtB=(p,gate)=>{ let st=0; return ()=>{ const k=K[0]; if(st===0){ keys[k.l]=true; if(p.x<108){ st=1; keys[k.l]=false; } } else keys[k.r]=!p.done&&(!gate||p.x<330); return p.done; }; };
 const dtR=(q,gate)=>{ let st=0; return ()=>{ const k=K[1]; if(st===0){ keys[k.r]=true; if(q.x>852){ st=1; keys[k.r]=false; } } else keys[k.l]=!q.done&&(!gate||q.x>630); return q.done; }; };
 G.load(R('Double time')); { const p=P()[0], q=P()[1]; run(.3);
-to(0,340); to(1,620); run(.2); console.log('C57 each on a clock button: gates', G.open.H, G.open.h);
-const n=drive([dtB(p),dtR(q)],600); for(const k of K) keys[k.l]=keys[k.r]=false; console.log('C57 both step off together, go down the stairs and run in', (n/60).toFixed(2), 's', 'C57 end', winNow()); }
+to(0,340); to(1,620); run(.2); console.log('C54 each on a clock button: gates', G.open.H, G.open.h);
+const n=drive([dtB(p),dtR(q)],600); for(const k of K) keys[k.l]=keys[k.r]=false; console.log('C54 both step off together, go down the stairs and run in', (n/60).toFixed(2), 's', 'C54 end', winNow()); }
 G.load(R('Double time')); { const p=P()[0], q=P()[1]; run(.3); to(0,340); to(1,620); run(.2);
-const b0=dtB(p); drive([b0],150); const n=drive([b0,dtR(q,1)],400); console.log('C57 red two and a half seconds late: the gate has shut on it', pos(0), pos(1), 'done', p.done, q.done, 'gates', G.open.H, G.open.h); }
+const b0=dtB(p); drive([b0],150); const n=drive([b0,dtR(q,1)],400); console.log('C54 red two and a half seconds late: the gate has shut on it', pos(0), pos(1), 'done', p.done, q.done, 'gates', G.open.H, G.open.h); }
 G.load(R('Double time')); { const p=P()[0], q=P()[1]; run(.3); to(0,340); run(.2);
-drive([dtB(p,1)],300); keys.ArrowRight=false; keys.ArrowLeft=false; console.log('C57 blue goes alone: its own gate stays shut', pos(0), 'gate h', G.open.h, 'done', p.done);
-to(1,620); run(.2); drive([dtR(q,1)],300); keys.KeyJ=false; keys.KeyL=false; console.log('C57 red follows too late: shut out too', pos(1), 'gate H', G.open.H, 'done', q.done);
-to(0,100); jump(0,'l',b=>b.ground&&b.y<430); const s1=pos(0); jump(0,'r',b=>b.ground&&b.y<350); console.log('C57 the stairs take blue back up', s1, pos(0)); }
-// 58 Air mail
-G.load(R('Air mail')); { const p=P()[0], q=P()[1], bal=G.boxes[0], cb=G.wbtns[0]; run(.3);
-to(0,325); fire(0,'a','u','l'); to(0,517); fire(0,'b','u','r'); console.log('C58 blue: a door in the roof of the glass room, a door at the end of the tunnel', J(G.portals.b1), J(G.portals.b2));
-to(1,bal.x-8); press(1,'g'); to(1,G.portals.b1.tx*40+20); press(1,'g'); const up=until(()=>cb.down,600); run(5); console.log('C58 red lets the balloon go under the door: it slides along the tunnel to the button and stays', up, col(bal), row(bal), 'gate', G.open.H);
-console.log('C58 to exits', walkTo(1,'KeyL',()=>q.done,600), 'C58 end', walkTo(0,'ArrowRight',()=>winNow(),400)); }
-G.load(R('Air mail')); { const q=P()[1], bal=G.boxes[0]; run(.3); to(1,bal.x-8); press(1,'g'); to(1,70); press(1,'g'); const pop=until(()=>bal.tied,900); console.log('C58 let go with no door above and it pops and comes back', pop, col(bal)); keys.KeyL=true; run(1); keys.KeyL=false; console.log('C58 red is shut in', pos(1)); }
-// 59 Slow fuse
+drive([dtB(p,1)],300); keys.ArrowRight=false; keys.ArrowLeft=false; console.log('C54 blue goes alone: its own gate stays shut', pos(0), 'gate h', G.open.h, 'done', p.done);
+to(1,620); run(.2); drive([dtR(q,1)],300); keys.KeyJ=false; keys.KeyL=false; console.log('C54 red follows too late: shut out too', pos(1), 'gate H', G.open.H, 'done', q.done);
+to(0,100); jump(0,'l',b=>b.ground&&b.y<430); const s1=pos(0); jump(0,'r',b=>b.ground&&b.y<350); console.log('C54 the stairs take blue back up', s1, pos(0)); }
+// 55 Slow fuse
 G.load(R('Slow fuse')); { const p=P()[0], q=P()[1], toy=G.boxes[0], C1=G.wbtns.find(w=>w.ch==='H'), C2=G.wbtns.find(w=>w.ch==='h'); run(.1);
-to(0,140); to(1,255); const lit=until(()=>C1.down,600); console.log('C59 the mouse walks into its hole and presses the clock: bridge on', lit, G.open.H);
+to(0,140); to(1,255); const lit=until(()=>C1.down,600); console.log('C55 the mouse walks into its hole and presses the clock: bridge on', lit, G.open.H);
 let got=false; const blue=()=>{ if(!got){ if(toy.wdir>0&&Math.abs(toy.x-p.x)<54){ pushKey('KeyC'); got=true; } return false; } return auto0(); };
 const auto0=auto(0,'r',b=>b.x>585&&b.ground), auto1=auto(1,'r',b=>b.x>620&&b.ground);
-const n=drive([blue,auto1],600); console.log('C59 red runs over; blue catches the mouse as it comes out and runs too', (n/60).toFixed(2), 's', pos(0), pos(1), 'holding', !!toy.held, 'clock left', C1.t.toFixed(2));
-keys.ArrowRight=true; update(1/60); keys.ArrowRight=false; press(0,'g'); const c2=until(()=>C2.down,600); console.log('C59 blue sets the mouse down facing the second hole: gate', c2, G.open.h);
-const m=drive([auto(0,'r',b=>b.done),auto(1,'r',b=>b.done)],600); console.log('C59 both climb over and get in', (m/60).toFixed(2), 's', 'C59 end', winNow()); }
-G.load(R('Slow fuse')); { const p=P()[0], q=P()[1], toy=G.boxes[0], C1=G.wbtns.find(w=>w.ch==='H'); run(.1); to(0,140); until(()=>C1.down,600); until(()=>toy.wdir>0&&Math.abs(toy.x-p.x)<54,600); pushKey('KeyC'); update(1/60); until(()=>!C1.down,600); keys.KeyL=true; const wet=until(()=>q.x>300,200)&&until(()=>q.x<240,300); keys.KeyL=false; console.log('C59 hold the mouse until the clock runs out: no bridge, and red is sent home', !!toy.held, G.open.H, wet, pos(1)); }
+const n=drive([blue,auto1],600); console.log('C55 red runs over; blue catches the mouse as it comes out and runs too', (n/60).toFixed(2), 's', pos(0), pos(1), 'holding', !!toy.held, 'clock left', C1.t.toFixed(2));
+keys.ArrowRight=true; update(1/60); keys.ArrowRight=false; press(0,'g'); const c2=until(()=>C2.down,600); console.log('C55 blue sets the mouse down facing the second hole: gate', c2, G.open.h);
+const m=drive([auto(0,'r',b=>b.done),auto(1,'r',b=>b.done)],600); console.log('C55 both climb over and get in', (m/60).toFixed(2), 's', 'C55 end', winNow()); }
+G.load(R('Slow fuse')); { const p=P()[0], q=P()[1], toy=G.boxes[0], C1=G.wbtns.find(w=>w.ch==='H'); run(.1); to(0,140); until(()=>C1.down,600); until(()=>toy.wdir>0&&Math.abs(toy.x-p.x)<54,600); pushKey('KeyC'); update(1/60); until(()=>!C1.down,600); keys.KeyL=true; const wet=until(()=>q.x>300,200)&&until(()=>q.x<240,300); keys.KeyL=false; console.log('C55 hold the mouse until the clock runs out: no bridge, and red is sent home', !!toy.held, G.open.H, wet, pos(1)); }
+// 56 Shadow box
+G.load(R('Shadow box')); { const p=P()[0], q=P()[1], w=G.watchers[0], bx=G.boxes[0]; run(.2); console.log('C56 start: hidden', w.seen.join());
+to(0,317); fire(0,'b','u','r'); console.log('C56 blue door in the ceiling near the watcher', J(G.portals.b2)); to(0,100); fire(0,'a','u'); console.log('C56 blue door over the lift', J(G.portals.b1)); keys.ArrowRight=true; pushKey('Space'); until(()=>p.ground&&p.x>140,200); keys.ArrowRight=false; p.vx=0; console.log('C56 blue steps out of the lift', pos(0));
+to(1,bx.x); press(1,'g'); to(1,122); press(1,'g'); const there=until(()=>bx.ground&&bx.x>700,900); console.log('C56 red sets the box in the lift: it lands in front of the watcher', there, col(bx), 'watcher sees', Math.round(w.reach), 'px');
+to(1,372); hopOn(1,'KeyU','KeyL',408); walkTo(1,'KeyL',()=>q.ground&&q.y>450,120); to(1,660); to(0,372); hopOn(0,'Space','ArrowRight',408); walkTo(0,'ArrowRight',()=>p.ground&&p.y>450,120); const won=walkTo(0,'ArrowRight',()=>winNow(),300);
+console.log('C56 both walk to the exits, unseen', w.seen.join(), pos(0), pos(1), 'C56 end', won);
+G.load(R('Shadow box')); run(.2); to(1,372); hopOn(1,'KeyU','KeyL',408); keys.KeyL=true; const zapped=until(()=>q.zap>0,200); keys.KeyL=false; console.log('C56 without the box, red is sent home', zapped); }
+// 57 Round trip
+G.load(R('Round trip')); { const p=P()[0], q=P()[1]; run(.2); console.log('C57 start: gate', G.open.H, 'streams', J(G.streamSegs.map(s=>[s.x0,s.y0,s.dx,s.len])));
+to(0,163); fire(0,'b','u','l'); to(0,243); fire(0,'a','u','l'); run(.1); console.log('C57 blue: door where the bubbles end, door lower down', J(G.portals.b1), J(G.portals.b2), 'lanes', J(G.streamSegs.map(s=>[s.y0,s.dx,s.len])));
+keys.ArrowRight=true; const up=until(()=>p.y<280&&p.vx<0,200); keys.ArrowRight=false; console.log('C57 blue walks onto the pad and is caught going left', up, pos(0)); const back=until(()=>p.vx>100&&Math.abs(p.y-340)<10,300); console.log('C57 through the doors and back the other way on the lower lane', back, pos(0));
+const stuck=until(()=>p.x>450&&p.vx<=1,300); console.log('C57 gate shut: blue stops at it', stuck, pos(0)); run(1.5); console.log('C57 and after a while is', pos(0));
+G.load(R('Round trip')); run(.2); to(1,100); run(.1); console.log('C57 red on the button: gate', G.open.H); to(0,163); fire(0,'b','u','l'); to(0,243); fire(0,'a','u','l'); keys.ArrowRight=true; until(()=>p.y<280&&p.vx<0,200); keys.ArrowRight=false;
+const over=until(()=>p.x>860,600); console.log('C57 blue rides round and over the water to the far wall', over, pos(0)); press(0,'j'); until(()=>p.ground,100); console.log('C57 blue drops onto the far bank', pos(0));
+console.log('C57 to exits', walkTo(0,p.x<860?'ArrowRight':'ArrowLeft',()=>p.done,200), walkTo(1,'KeyL',()=>winNow(),200), 'C57 end', winNow()); }
+// 58 Parasol
+G.load(R('Parasol')); { const p=P()[0], q=P()[1], bx=G.boxes[0]; run(.2); console.log('C58 start: gate shut', G.kShut);
+fire(1,'a','l'); fire(1,'b','r'); console.log('C58 red: a door through the window and a door on the block', J(G.portals.r1), J(G.portals.r2)); walkTo(1,'KeyL',()=>q.x<120,120); console.log('C58 red walks in and is in the box room', pos(1));
+to(1,bx.x); press(1,'g'); walkTo(1,'KeyJ',()=>q.x>200,120); console.log('C58 red walks back out with the box', bx.held===q, pos(1));
+press(1,'g'); run(.3); console.log('C58 box on the floor: gate still shut', G.kShut); to(0,bx.x); press(0,'g'); to(0,220); run(.2); console.log('C58 blue holds the box up on the blue exit: gate shut?', G.kShut, 'blue on exit', p.done);
+to(1,342); hopOn(1,'KeyU','KeyL',372); console.log('C58 red over the block and through the gate to the exit', walkTo(1,'KeyL',()=>winNow(),600), 'C58 end', winNow()); }
+// 59 Home sweet home
+G.load(R('Home sweet home')); { const p=P()[0], q=P()[1], bx=G.boxes[0]; run(.3);
+keys.ArrowLeft=true; const shut=!until(()=>p.x<140,90); keys.ArrowLeft=false; console.log('C59 blue cannot reach the exit: the gate is shut', shut, pos(0));
+walkTo(0,'ArrowRight',()=>p.ground&&p.y>400,300); console.log('C59 blue walks off the perch', pos(0));
+to(0,bx.x+(p.x>bx.x?12:-12)); press(0,'g'); to(0,330); to(0,318); press(0,'g'); run(.5); console.log('C59 blue sets the box on the first button: box', col(bx), 'gate H', G.open.H);
+walkTo(1,'KeyJ',()=>q.ground&&q.y>400,300); to(0,660); run(.2); console.log('C59 red walks off too; blue stands on the second button: gate h', G.open.h);
+const home=walkTo(1,'KeyJ',()=>q.y<200,600); console.log('C59 red walks into the water and pops back home', home, pos(1));
+const z=walkTo(1,'KeyL',()=>q.done,300); console.log('C59 red walks through the open gate to the exit', z);
+const home2=walkTo(0,'ArrowLeft',()=>p.y<200,600); console.log('C59 blue does the same', home2, pos(0)); console.log('C59 end', walkTo(0,'ArrowLeft',()=>winNow(),300)); }
+G.load(R('Home sweet home')); { const p=P()[0], q=P()[1], bx=G.boxes[0]; run(.3); walkTo(0,'ArrowRight',()=>p.ground&&p.y>400,300); to(0,bx.x+(p.x>bx.x?12:-12)); press(0,'g'); to(0,330); to(0,318); press(0,'g'); run(.5); walkTo(0,'ArrowLeft',()=>p.y<200,600); const y=walkTo(0,'ArrowLeft',()=>p.done,300); keys.KeyL=true; const stuck=!until(()=>q.done,200); keys.KeyL=false; console.log('C59 alone: blue gets home with the box on the button', y, 'but red stays shut out', stuck); }
 // 60 Beat the clock
 G.load(R('Beat the clock')); { const p=P()[0], q=P()[1], tb=G.wbtns[0]; run(.3);
 to(1,75); fire(1,'a','l'); fire(1,'b','u','r'); console.log('C60 red: a door by the clock, a door in the roof over the pit', J(G.portals.r1), J(G.portals.r2));
