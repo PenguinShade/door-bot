@@ -640,16 +640,21 @@ G.load(R('Clockwork slingshot')); { const p=P()[0], q=P()[1]; run(.3);
 to(0,140); fire(0,'b','u'); to(0,173); fire(0,'a','d','l'); to(1,100); keys.KeyL=true; until(()=>q.y<300,200); keys.KeyL=false; q.vx=0; let n=0, last=q.y; until(()=>{ if(q.y<last-200) n++; last=q.y; return n>=1; },400);
 to(0,220); jump(0,'r',b=>b.x>290); to(0,323); console.log('C40 blue jumps over the clock button', G.open.H); fire(0,'b','u','l'); const wet=until(()=>q.zap>0||q.x>700&&q.ground,300); console.log('C40 without the clock the gate is shut: red bounces off and splashes', wet, pos(1)); }
 // 41 Moon slingshot
-G.load(R('Moon slingshot')); { const p=P()[0], q=P()[1]; run(.3);
-to(0,180); fire(0,'b','u'); to(0,213); fire(0,'a','d','l'); console.log('C41 blue: a loop', J(G.portals.b1), J(G.portals.b2));
-keys.KeyL=true; until(()=>q.y<300,200); keys.KeyL=false; q.vx=0; let n=0, last=q.y; until(()=>{ if(q.y<last-200) n++; last=q.y; return n>=1; },400); console.log('C41 red goes round');
-to(0,372); console.log('C41 blue stands on the moon button', G.moonT); fire(0,'b','u','l'); console.log('C41 and moves the ceiling portal high on the wall', J(G.portals.b2));
-const far=until(()=>q.ground&&q.x>740,400); console.log('C41 red floats right over the water to the high ledge', far, pos(1));
-walkTo(1,'KeyJ',()=>p.x>700,200); run(.1); console.log('C41 red steps on the swap button: they trade places', 'blue', pos(0), 'red', pos(1));
-console.log('C41 to exits', walkTo(0,'ArrowRight',()=>p.done,200), 'C41 end', walkTo(1,'KeyJ',()=>winNow(),300)); }
-G.load(R('Moon slingshot')); { const p=P()[0], q=P()[1]; run(.3);
-to(0,180); fire(0,'b','u'); to(0,213); fire(0,'a','d','l'); keys.KeyL=true; until(()=>q.y<300,200); keys.KeyL=false; q.vx=0; let n=0, last=q.y; until(()=>{ if(q.y<last-200) n++; last=q.y; return n>=1; },400);
-to(0,330); jump(0,'r',b=>b.x>410); to(0,363+40); fire(0,'b','u','l'); const wet=until(()=>q.zap>0||q.ground&&q.x>740,300); console.log('C41 without the moon red drops short and splashes', J(G.portals.b2), wet, pos(1)); }
+G.load(R('Moon slingshot')); { const p=P()[0], q=P()[1], box=G.boxes[0]; run(.2);
+to(0,140); fire(0,'b','u'); to(0,175); fire(0,'a','d','l'); run(.2); console.log('C41 blue sets up a loop', J(G.portals.b1), J(G.portals.b2), pos(0));
+press(0,'g'); hopOn(0,'Space','ArrowRight',262); until(()=>p.ground,200); to(0,262); press(0,'g'); run(.3); to(0,195); console.log('C41 blue puts the box on the moon button', col(box), row(box), G.moonT>0);
+hopOn(1,'KeyU','KeyL',220); until(()=>q.ground,200); to(1,220); fire(1,'b','u'); to(1,255); fire(1,'a','d','l'); run(.2); console.log('C41 red sets up its own loop and leaves it empty', J(G.portals.r1), J(G.portals.r2), pos(1));
+hopOn(1,'KeyU','KeyJ',175); until(()=>q.ground||q.y>480,200); walkTo(1,'KeyJ',()=>q.y>500||q.y<300,200); run(2); console.log('C41 red jumps over its own loop and into blue\'s', pos(1), Math.round(q.vy));
+until(()=>q.vy>1450&&q.y<250&&q.y>150,600); fire(0,'b','u','l'); console.log('C41 blue moves its roof portal to the wall: red shoots out', J(G.portals.b2));
+const over=until(()=>q.ground&&q.x>820,400); console.log('C41 on the moon red flies all the way over the water', over, pos(1));
+hopOn(0,'Space','ArrowRight',215); until(()=>p.y>500||p.y<300,200); run(1); console.log('C41 blue jumps into red\'s loop', pos(0));
+keys.KeyU=true; pushKey('KeyU'); until(()=>q.y<280,200); keys.KeyU=false; walkTo(1,'KeyL',()=>q.x>885,100); until(()=>q.ground,300); console.log('C41 red moon-jumps onto the post: its exit', pos(1), q.done);
+until(()=>p.vy>1450&&p.y<250&&p.y>150,600); fire(1,'b','l'); console.log('C41 red, from over there, moves its roof portal to the wall: blue shoots out', J(G.portals.r2), pos(1));
+console.log('C41 end', until(()=>winNow(),400), pos(0)); }
+G.load(R('Moon slingshot')); { const p=P()[0], q=P()[1], box=G.boxes[0]; run(.2);
+to(0,140); fire(0,'b','u'); to(0,175); fire(0,'a','d','l'); to(0,195); hopOn(1,'KeyU','KeyL',175); walkTo(1,'KeyJ',()=>q.y>500||q.y<300,200); run(1.5);
+until(()=>q.vy>1450&&q.y<250&&q.y>150,600); fire(0,'b','u','l'); const wet=until(()=>q.zap>0||row(q)==11&&q.x<100||q.ground&&q.x>820,400); console.log('C41 without the moon the same fling drops into the water and red pops home', wet, pos(1));
+box.x=262; box.y=440; run(.5); p.x=266; p.y=463; run(.2); jump(0,'r'); console.log('C41 and with the moon on, a jump from the water\'s edge falls short too', G.moonT>0, pos(0)); }
 // 42 Wind-up
 G.load(R('Wind-up')); { const p=P()[0], q=P()[1], toy=G.boxes[0]; run(.3);
 run(8); console.log('C42 left alone the mouse just paces the floor', col(toy), row(toy), 'gate h', G.open.h);
